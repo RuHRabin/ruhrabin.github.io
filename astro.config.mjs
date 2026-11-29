@@ -9,6 +9,6 @@ export default defineConfig({
   integrations: [sitemap()],
   compressHTML: true,
   build: { inlineStylesheets: 'auto' },
-  vite: { build: { sourcemap: true, target: ['edge88', 'firefox78', 'chrome87', 'safari14'] } },
+  vite: { build: { sourcemap: false, target: ['edge88', 'firefox78', 'chrome87', 'safari14'] } },
   devToolbar: { enabled: false },
 });
