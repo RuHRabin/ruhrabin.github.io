@@ -54,6 +54,9 @@ if (!off) {
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fx.send(sizeMsg()); const p = innerWidth < innerHeight * 0.9; if (p !== portrait) { portrait = p; sendWordmark(); } }, 120); });
   const cb = $('#bsnd'); if (cb) cb.addEventListener('change', () => { Sfx.set(cb.checked); syncSnd(); if (cb.checked) Sfx.power(); });
   const skip = () => { skipped = true; fx.send({ t: 'skip' }); };
+  // people who already watched the full intro get the quick version: it still plays, but without the forced wait
+  let seen = false; try { seen = localStorage.getItem('rr-seen') === '1'; } catch (e) {}
+  if (seen) skip();
   const sk = $('#bskip'); if (sk) sk.addEventListener('click', skip);
   document.addEventListener('keydown', (e) => { if (root.classList.contains('boot') && (e.key === 'Escape' || e.key === 'Enter')) skip(); });
   setTimeout(() => root.classList.remove('boot'), 25000); // just in case something hangs, never leave the loader up forever
@@ -72,6 +75,7 @@ export const Loader = {
     Sfx.boom && Sfx.boom();
     const revealed = new Promise((res) => { revealRes = res; setTimeout(res, 3500); });
     fx.send({ t: 'ignite', skip: skipped }); await revealed; // resolves in the middle of the flash, when the warp is at full speed
+    try { localStorage.setItem('rr-seen', '1'); } catch (e) {}
     Sfx.chime(); root.classList.remove('boot'); el.classList.add('out'); // show the scene under the fading overlay, then the 3D jump starts
     setTimeout(() => { fx.close(); el.remove(); }, 1200);
   },
