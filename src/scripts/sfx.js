@@ -101,7 +101,7 @@ function ambStop() {
 
 export function audioHandle() { if (!init()) return null; return { ac, out: mg, rv, samples }; }
 export const Sfx = {
-  set(v) { on = v; if (v) { ctx(); ambStart(); } else ambStop(); window.dispatchEvent(new CustomEvent('sfx:toggle', { detail: v })); },
+  set(v) { on = v; try { localStorage.setItem('rr-snd', v ? '1' : '0'); } catch {} if (v) { ctx(); ambStart(); } else ambStop(); window.dispatchEvent(new CustomEvent('sfx:toggle', { detail: v })); },
   get on() { return on; },
   // layered mechanical switch: click, bottom-out thock, case resonance, plate ping (+ stabilizer rattle)
   keyDown(k) {
@@ -133,8 +133,26 @@ export const Sfx = {
   wind(v) { if (!wind || !ac) return; const q = Math.round(Math.min(3, v) * 40); if (q === lastW) return; lastW = q; const t = ac.currentTime; wind.gain.setTargetAtTime(Math.min(0.07, v * 0.03), t, 0.1); if (amb) amb.wf.frequency.setTargetAtTime(450 + Math.min(3, v) * 450, t, 0.1); },
 };
 
+// page changes: a sound-on visitor stays sound-on on the next page. browsers only let audio start after a click or key press,
+// so the engine is armed now and resumes on the first gesture (scrolling alone doesn't count as one).
+(function restore() {
+  let pref = null; try { pref = localStorage.getItem('rr-snd'); } catch {}
+  if (pref !== '1') return;
+  Sfx.set(true);
+  const wake = (e) => { if (ac && ac.state !== 'running' && document.visibilityState === 'visible') ac.resume(); };
+  ['pointerdown', 'keydown', 'touchend'].forEach((t) => addEventListener(t, wake, { capture: true, passive: true }));
+})();
+// pause everything while the tab is hidden: timers get throttled in the background, which made the music stutter, and it saves battery
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { if (ac.state === 'running') ac.suspend(); } else if (on) ac.resume(); });
+// a soft whoosh when leaving for another page of the site (the view transition plays at the same time)
+document.addEventListener('click', (e) => {
+  const a = on && e.target.closest && e.target.closest('a[href^="/"]'); if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const u = new URL(a.href, location.href); if (u.pathname !== location.pathname) Sfx.whoosh();
+}, true);
 export function syncSnd() { const b = $('#snd'); if (!b) return; b.textContent = Sfx.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(Sfx.on)); }
 export function setSound(v) { Sfx.set(v); syncSnd(); if (v) Sfx.chime(); }
+syncSnd();
 $('#snd')?.addEventListener('click', () => setSound(!Sfx.on));
 document.addEventListener('click', (e) => { if (Sfx.on && e.target.closest && e.target.closest('button,a.btn,.nl,.qk a')) Sfx.click(); });
-document.addEventListener('pointerover', (e) => { if (Sfx.on && e.target.closest && e.target.closest('.btn,.nl,.sbtn,.qs button,.mrow,.skin button,.qk a,.qk button,#menu a,.tl,.chip')) Sfx.hover(); });
+// hover ticks only for a real mouse: on phones a tap fires pointerover too, which doubled every click sound
+document.addEventListener('pointerover', (e) => { if (Sfx.on && e.pointerType === 'mouse' && e.target.closest && e.target.closest('.btn,.nl,.sbtn,.qs button,.mrow,.skin button,.qk a,.qk button,#menu a,.tl,.chip,.chipf')) Sfx.hover(); });

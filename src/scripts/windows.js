@@ -78,4 +78,5 @@ function setup(w) {
   bar.addEventListener('dblclick', (e) => { if (!e.target.closest('button')) maximize(w); });
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && maxed) maximize(maxed, false); });
-$$('.win').forEach(setup);
+export function wmScan(root) { $$('.win', root).forEach(setup); }
+wmScan();

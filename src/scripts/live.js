@@ -28,6 +28,9 @@ async function loadCalendar() {
   if (EP) { try { return calendar(await j(EP + '/contributions?user=' + USER)); } catch {} }
   return calendar(await j('https://github-contributions-api.jogruber.de/v4/' + USER + '?y=last'));
 }
+export const normRepos = (r) => r.filter((x) => !x.fork && !x.archived).map((x) => ({ n: x.name, d: x.description || '', l: x.language || '', u: (x.pushed_at || '').slice(0, 10), s: x.stargazers_count, f: x.forks_count || 0, h: x.homepage || '', t: x.topics || [] }));
+// used by the /work page: same request and cache as the home page, so a visitor who saw one page gets the other for free
+export async function fetchRepos() { const r = await cached('gh:repos', () => j('https://api.github.com/users/' + USER + '/repos?per_page=100&sort=pushed')); return Array.isArray(r) ? normRepos(r) : null; }
 export async function fetchLive() {
   const [user, repos, events, cal] = await Promise.allSettled([
     cached('gh:user', () => j('https://api.github.com/users/' + USER)),
@@ -37,7 +40,7 @@ export async function fetchLive() {
   ]);
   const ok = (r) => r.status === 'fulfilled' ? r.value : null, out = {};
   const u = ok(user); if (u && typeof u.followers === 'number') out.user = { followers: u.followers, following: u.following, repos: u.public_repos };
-  const r = ok(repos); if (Array.isArray(r)) out.repos = r.filter((x) => !x.fork).map((x) => ({ n: x.name, d: x.description || '', l: x.language || '', u: (x.pushed_at || '').slice(0, 10), s: x.stargazers_count }));
+  const r = ok(repos); if (Array.isArray(r)) out.repos = normRepos(r);
   const e = ok(events); if (Array.isArray(e)) out.events = e;
   const c = ok(cal); if (c && c.w) out.cal = c;
   return Object.keys(out).length ? out : null;

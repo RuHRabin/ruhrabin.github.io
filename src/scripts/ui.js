@@ -55,7 +55,7 @@ tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick)
   function active(id){cur=null;nls.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.setAttribute('aria-current',on?'true':'false');if(on)cur=a});place(cur)}
   window.__nav=function(){place(cur)};addEventListener('resize',window.__nav);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(window.__nav);
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)active(x.target.id)})},{rootMargin:'-45% 0px -50% 0px'});
-    ['hero','manifesto','focus','stack','archive','terminal','about','contact'].forEach(function(id){var e=document.getElementById(id);if(e)io.observe(e)})}
+    ['hero','manifesto','focus','selected','stack','archive','terminal','about','contact'].forEach(function(id){var e=document.getElementById(id);if(e)io.observe(e)})}
   function openMenu(v){menu.classList.toggle('open',v);mb.setAttribute('aria-expanded',String(v));mb.setAttribute('aria-label',v?'Close menu':'Open menu');lockScroll(v)}
   mb.addEventListener('click',function(){openMenu(!menu.classList.contains('open'))});
   $$('#menu a').forEach(function(a){a.addEventListener('click',function(){openMenu(false)})});

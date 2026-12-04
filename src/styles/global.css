@@ -41,9 +41,9 @@ main,footer{position:relative;z-index:1}
 [data-skin="mac"] .rr{width:20px;height:20px;border-radius:50%}
 #ws{position:relative;display:flex;justify-content:center;gap:2px;min-width:0}
 .nl{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:99px;font:600 .9rem var(--sans);color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .25s}
-.nl:hover{color:var(--ink)}.nl[aria-current="true"]{color:var(--on-a)}
+.nl:hover{color:var(--ink)}.nl[aria-current="true"],.nl[aria-current="page"]{color:var(--on-a)}
 #navhl{position:absolute;left:0;top:50%;height:34px;margin-top:-17px;width:100px;transform-origin:0 50%;border-radius:99px;background:var(--a);opacity:0;z-index:0;transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .3s}
-[data-skin="mac"] .nl{font:400 .88rem var(--sans)}[data-skin="mac"] .nl[aria-current="true"]{color:var(--ink)}[data-skin="mac"] #navhl{background:var(--fill-3);height:28px;margin-top:-14px}
+[data-skin="mac"] .nl{font:400 .88rem var(--sans)}[data-skin="mac"] .nl[aria-current="true"],[data-skin="mac"] .nl[aria-current="page"]{color:var(--ink)}[data-skin="mac"] #navhl{background:var(--fill-3);height:28px;margin-top:-14px}
 .bctl{display:flex;align-items:center;gap:8px}
 .skin{display:flex;gap:2px;border-radius:99px;padding:3px;box-shadow:inset 0 0 0 1px var(--bd)}
 .skin button{font:600 .85rem var(--sans);color:var(--muted);background:none;border:0;border-radius:99px;padding:0 12px;min-height:34px;cursor:pointer;transition:background .25s,color .25s;white-space:nowrap}
@@ -302,3 +302,34 @@ html.boot #cur,html.boot #cur2{display:none}
 @media(min-width:1200px){.abn{font-size:20px}#ahm{font-size:15px}}
 button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
 p,li{text-wrap:pretty}
+/* selected work */
+.pj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.pjc{display:flex;flex-direction:column}.pjc .wb{display:flex;flex-direction:column;flex:1}
+.pjc h3{font:800 clamp(1.6rem,3vw,2.4rem)/1 var(--head);letter-spacing:-.04em;margin:0 0 14px}
+.pk{display:flex;gap:12px;align-items:center;margin:0 0 12px;font:500 .8rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pl{color:var(--ok);text-transform:none;letter-spacing:0}
+.pd{color:var(--muted);margin:0 0 20px;max-width:62ch}
+.pt{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 24px;padding:0}
+.pt li{font:500 .78rem var(--mono);color:var(--ink);padding:5px 11px;border-radius:99px;background:var(--fill);box-shadow:inset 0 0 0 1px var(--bd)}
+.pf{margin-top:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.pa{display:flex;gap:10px;flex-wrap:wrap}.pa .btn{min-height:44px;padding:0 20px;font-size:.92rem}
+.pm{margin:0;display:flex;gap:14px;font:500 .8rem var(--mono);color:var(--muted)}
+.pjc.big{grid-column:span 1}.pjc.big h3{font-size:clamp(2rem,4vw,3.2rem)}
+.pjc:hover{box-shadow:var(--sh),inset 0 0 0 1px var(--a)}
+.pmore{margin:22px 0 0}.pmore a{color:var(--a);font-weight:600;text-decoration:none}.pmore a:hover{text-decoration:underline}
+.mrow small{display:inline-block;min-width:11.5em;margin-right:12px;font:500 .72rem var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+@media (max-width:860px){.pj{grid-template-columns:1fr}.mrow small{display:none}}
+/* page-to-page transitions (Chrome, Edge, Safari 18.2+; other browsers just load the page).
+   linux: the old desktop slides away and the new one slides in. macOS: a soft zoom with a blur, like switching Spaces. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+::view-transition-old(root){animation-name:vt-out-l}::view-transition-new(root){animation-name:vt-in-l}
+[data-skin="mac"]::view-transition-old(root){animation-name:vt-out-m}[data-skin="mac"]::view-transition-new(root){animation-name:vt-in-m;animation-timing-function:cubic-bezier(.2,1,.3,1);animation-duration:.7s}
+@keyframes vt-out-l{to{opacity:0;transform:translateX(-7%)}}
+@keyframes vt-in-l{from{opacity:0;transform:translateX(7%)}}
+@keyframes vt-out-m{to{opacity:0;transform:scale(.92);filter:blur(8px)}}
+@keyframes vt-in-m{from{opacity:0;transform:scale(1.06);filter:blur(10px)}}
+#bar{view-transition-name:bar}
+::view-transition-group(bar){animation-duration:.45s}
+.lt2{color:var(--a)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

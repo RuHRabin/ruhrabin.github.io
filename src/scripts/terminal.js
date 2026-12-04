@@ -13,13 +13,14 @@ $$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var 
   var log=$('#log'),inp=$('#ti'),hist=[],hi=0;
   function out(t,c){log.appendChild(h('div',c||'',t));log.scrollTop=log.scrollHeight}
   var C={
-   help:function(){return'help  whoami  skills  github  projects  neofetch  contact  theme mac|linux  sound on|off  music on|off  volume 0-100  windows  reopen  warp  clear'},
+   help:function(){return'help  whoami  skills  github  projects  work  neofetch  contact  theme mac|linux  sound on|off  music on|off  volume 0-100  windows  reopen  warp  clear'},
    whoami:function(){return'rakib-ul-hasan-rabin\nPython developer, AI enthusiast, Linux & OS tinkerer\nBangladesh'},
    skills:function(){return'python  bash  c  typescript\npytorch  tensorflow  scikit-learn  huggingface\nfastapi  supabase  firebase  docker\nnextjs  git  github  arch-linux'},
    github:function(){var s=state.gh||{};return'github.com/RuHRabin\n'+s.total+' contributions in the last year\n'+s.days+' active days, longest streak '+s.long+' days · busiest day '+s.best+'\n'+s.repos+' repositories · '+s.followers+' followers'},
    projects:function(){return REPOS.map(function(r){return r.n+'  ('+r.l+', '+ago(r.u)+')'}).join('\n')},
    neofetch:function(){return'rabin@ruhrbin\n-------------\nOS      Arch Linux\nShell   Bash\nLangs   Python, C, TypeScript\nFocus   AI / ML, systems, automation\nBase    Bangladesh\nStatus  Available for work'},
    contact:function(){return'rabin@ruhrbin.site\ncontact@ruhrbin.site\ngithub.com/RuHRabin\nx.com/RuHRabin'},
+   work:function(){setTimeout(function(){location.href='/work'},500);return'cd ~/work … opening every project, synced from GitHub'},
    warp:function(){state.warp=1;Sfx.whoosh();return'Engaging warp drive...'},
    clear:function(){log.textContent='';return null},
    sound:function(a){if(a==='on'||a==='off'){setSound(a==='on');return'Sound '+a}return'usage: sound on|off'},

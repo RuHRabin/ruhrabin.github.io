@@ -1,0 +1,115 @@
+/* /work page. cards are windows: they map onto the screen as you scroll, tilt toward the cursor,
+   and a terminal "peek" slides over the cover on hover. both skins get their own motion. */
+.wk{position:relative;z-index:1;padding-top:calc(var(--barh) + 40px)}
+.wk a{color:inherit}
+.wk-top{padding-top:clamp(24px,6vw,80px)}
+.crumb{display:flex;gap:10px;font:500 .9rem var(--mono);color:var(--muted);margin:0 0 22px}
+.crumb a{color:var(--a);text-decoration:none}.crumb a:hover{text-decoration:underline}
+.wk-h{font:800 clamp(2.8rem,8.5vw,7.2rem)/.95 var(--head);letter-spacing:-.055em;margin:0 0 22px;max-width:13ch;text-wrap:balance}
+.wk-h span{display:block;background:linear-gradient(90deg,var(--a),var(--ok));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wk-top .sub a{color:var(--ink);text-decoration-color:var(--a);text-underline-offset:4px}
+.wk-term{max-width:760px}
+.wk-term .wb{font:400 .92rem/1.9 var(--mono);padding:18px 22px}
+.wk-term p{margin:0}.wk-term .p{color:var(--ok)}.wk-term b{color:var(--ink);font-weight:600}
+.wk-term .o .fl{margin-right:6px}
+.wk-sec{padding-top:clamp(56px,8vw,110px)}
+.wk-h2{font:800 clamp(1.9rem,4vw,3rem)/1 var(--head);letter-spacing:-.045em;margin:0 0 24px}
+.wk-head{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin:0 0 16px}
+.wk-head .wk-h2{margin:0}
+.wk-tools{display:flex;gap:10px;flex-wrap:wrap}
+.wk-tools input,.wk-tools select{font:500 16px var(--mono);color:var(--ink);background:var(--fill-2);border:0;box-shadow:inset 0 0 0 1px var(--bd);border-radius:12px;min-height:46px;padding:0 14px}
+.wk-tools input{width:min(260px,62vw)}.wk-tools input::placeholder{color:var(--muted)}
+.wk-tools select{cursor:pointer;padding-right:10px}.wk-tools select option{background:#0a0e16}
+.wk-tools input:focus-visible,.wk-tools select:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--a)}
+.wk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.chipf{font:500 .85rem var(--mono);color:var(--muted);background:none;border:0;box-shadow:inset 0 0 0 1px var(--bd);border-radius:99px;min-height:40px;padding:0 15px;cursor:pointer;transition:color .2s,background .2s,box-shadow .2s}
+.chipf:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--a)}
+.chipf[aria-pressed="true"]{background:var(--a);color:var(--on-a);box-shadow:none}
+.wk-empty{color:var(--muted);font:500 1rem var(--mono);padding:30px 0}
+.wk-empty button{all:unset;color:var(--a);cursor:pointer;text-decoration:underline}
+
+/* grid */
+.wk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;perspective:1400px}
+.wk-grid.feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wc{display:flex;flex-direction:column;cursor:pointer;transform-style:preserve-3d;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .5s cubic-bezier(.2,.9,.2,1),box-shadow .35s}
+.wc:hover{box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px var(--a),0 0 60px -10px color-mix(in srgb,var(--a) 45%,transparent);transition:transform .12s linear,box-shadow .35s}
+.wc[hidden]{display:none}
+.wc .wt{position:relative}
+.wlang{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:500 .72rem var(--mono);color:var(--muted);position:relative;z-index:2}
+.wlang i{width:8px;height:8px;border-radius:50%;background:var(--lc)}
+
+/* cover: generated per repo from its name (hue) and language colour */
+.wc-cv{position:relative;height:150px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(120% 90% at 85% 10%,hsl(var(--hu) 85% 55% / .55),transparent 60%),radial-gradient(90% 80% at 10% 100%,color-mix(in srgb,var(--lc) 55%,transparent),transparent 65%),linear-gradient(160deg,#0b1220,#05070c);
+  box-shadow:inset 0 -1px 0 var(--bd)}
+.big .wc-cv{height:210px}
+.wc-cv::before{content:"";position:absolute;inset:-20px;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;
+  transform:translate(var(--px,0),var(--py,0)) perspective(400px) rotateX(48deg) scale(1.4);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.2,.9,.2,1);mask-image:linear-gradient(transparent,#000 70%)}
+.wc-cv b{position:absolute;right:-6px;bottom:-26px;font:800 150px/1 var(--head);letter-spacing:-.08em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.28);
+  transform:translate(calc(var(--px,0px) * -1.4),calc(var(--py,0px) * -1.2));transition:transform .6s cubic-bezier(.2,.9,.2,1),-webkit-text-stroke-color .3s}
+.big .wc-cv b{font-size:210px;bottom:-40px}
+.wc:hover .wc-cv b{-webkit-text-stroke-color:rgba(255,255,255,.55)}
+.wc-scan{position:absolute;left:0;right:0;top:-40%;height:40%;background:linear-gradient(transparent,color-mix(in srgb,var(--a) 22%,transparent),transparent);opacity:0;pointer-events:none}
+.wc:hover .wc-scan{animation:scan 1.4s cubic-bezier(.4,0,.2,1) infinite;opacity:1}
+@keyframes scan{to{top:110%}}
+
+/* hover peek: a tiny terminal slides up over the cover */
+.wc-peek{position:absolute;inset:auto 12px 12px 12px;padding:12px 14px;border-radius:12px;background:rgba(4,7,12,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 0 0 1px var(--bd),0 10px 30px rgba(0,0,0,.4);font:400 .76rem/1.55 var(--mono);transform:translateY(calc(100% + 16px));opacity:0;
+  transition:transform .45s cubic-bezier(.2,1.1,.3,1),opacity .3s;z-index:2}
+.wc-peek p{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wc-peek .p{color:var(--ok)}.wc-peek .o{color:var(--ink);padding-left:1.4ch}
+.wc-peek .cta{color:var(--a);margin-top:4px}
+.wc:hover .wc-peek,.wc:focus-within .wc-peek{transform:none;opacity:1}
+.wc:hover .wc-peek p{animation:peekline .4s both}.wc:hover .wc-peek p:nth-child(2){animation-delay:.08s}.wc:hover .wc-peek p:nth-child(3){animation-delay:.16s}.wc:hover .wc-peek p:nth-child(4){animation-delay:.24s}.wc:hover .wc-peek p:nth-child(5){animation-delay:.32s}
+@keyframes peekline{from{opacity:0;transform:translateX(-6px)}}
+
+/* body */
+.wc .wb{display:flex;flex-direction:column;flex:1;padding:22px 24px 24px}
+.wc h3{font:800 clamp(1.45rem,2.2vw,1.9rem)/1.05 var(--head);letter-spacing:-.04em;margin:0 0 10px}
+.big h3{font-size:clamp(2rem,3.6vw,3rem)}
+.wc-open{all:unset;cursor:pointer}.wc-open:focus-visible{outline:2px solid var(--a);outline-offset:4px;border-radius:6px}
+.wc .pd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 16px}
+.big .pd{-webkit-line-clamp:4}
+.wc .pt{margin-bottom:18px}
+.wc .pa .btn{min-height:40px;padding:0 16px;font-size:.86rem}
+.btn.ghost{background:none}
+.wc .pm{font-size:.74rem}
+
+/* entrance: windows map onto the screen. linux draws them top-down like a compositor, macOS springs them up */
+.js .wc,.js .wk-term,.js .wk-cta .win{opacity:0}
+.js .in{opacity:1;animation:mapL .7s cubic-bezier(.2,.9,.2,1) var(--d,0ms) backwards}
+@keyframes mapL{0%{opacity:0;clip-path:inset(0 0 100% 0 round var(--r));transform:translateY(18px)}40%{opacity:1}100%{opacity:1;clip-path:inset(0 0 0 0 round var(--r));transform:none}}
+.js[data-skin="mac"] .in{animation:mapM .8s cubic-bezier(.2,1.15,.3,1) var(--d,0ms) backwards}
+@keyframes mapM{0%{opacity:0;transform:translateY(46px) scale(.86);filter:blur(10px)}60%{filter:blur(0)}100%{opacity:1;transform:none;filter:none}}
+.wk-h,.crumb,.wk-top .sub{animation:rise .9s cubic-bezier(.2,.9,.2,1) both}.wk-top .sub{animation-delay:.12s}.wk-h{animation-delay:.05s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+
+/* README window */
+.rd{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:clamp(10px,3vw,40px);background:rgba(2,4,8,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rd[hidden]{display:none}
+.rd-win{width:min(920px,100%);height:min(86vh,900px);display:flex;flex-direction:column;background:var(--sheet);box-shadow:0 40px 120px rgba(0,0,0,.7),inset 0 0 0 1px var(--bd);transform-origin:50% 50%}
+.rd-win .wt{display:flex;gap:8px}
+.rd-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:12px 18px;box-shadow:inset 0 -1px 0 var(--bd);font:500 .8rem var(--mono);color:var(--muted)}
+.rd-links{display:flex;gap:8px;flex-wrap:wrap}.rd-links .btn{min-height:38px;padding:0 15px;font-size:.84rem}
+.rd-body{flex:1;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,4vw,44px)}
+.rd-load{font:400 .9rem var(--mono);color:var(--muted)}.rd-load .p{color:var(--ok)}
+.rd-load .cur{display:inline-block;width:.6ch;height:1.05em;background:var(--a);vertical-align:-.15em;margin-left:4px;animation:blink 1s steps(2) infinite}
+.rd-err{color:var(--muted)}
+.md{max-width:72ch;margin:0 auto;font:400 1rem/1.7 var(--sans);color:#cdd6e4;overflow-wrap:anywhere}
+.md h1,.md h2,.md h3{font-family:var(--head);color:var(--ink);letter-spacing:-.03em;line-height:1.15;margin:1.6em 0 .6em}
+.md h1{font-size:2.1rem;margin-top:0}.md h2{font-size:1.5rem;padding-bottom:.3em;box-shadow:inset 0 -1px 0 var(--bd)}.md h3{font-size:1.2rem}
+.md a{color:var(--a)}.md img{max-width:100%;height:auto;border-radius:10px}
+.md code{font:.88em var(--mono);background:var(--fill-2);padding:.15em .4em;border-radius:6px}
+.md pre{background:#05080d;box-shadow:inset 0 0 0 1px var(--bd);padding:16px;border-radius:12px;overflow:auto}.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;display:block;overflow-x:auto}.md th,.md td{padding:8px 12px;box-shadow:inset 0 -1px 0 var(--bd);text-align:left}
+.md blockquote{margin:1em 0;padding:.2em 1em;box-shadow:inset 3px 0 0 var(--a);color:var(--muted)}
+.md hr{border:0;height:1px;background:var(--bd);margin:2em 0}
+.md .anchor,.md .octicon{display:none}
+
+.wk-cta .win{max-width:900px}.wk-cta .sub{margin-bottom:24px}
+
+@media (max-width:1060px){.wk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.wk-grid,.wk-grid.feat{grid-template-columns:1fr}.wc-cv,.big .wc-cv{height:130px}.wk-tools{width:100%}.wk-tools input{flex:1;width:auto}.rd-win{height:92vh}}
+@media (hover:none){.wc-peek{display:none}}
+@media (prefers-reduced-motion:reduce){.js .wc,.js .wk-term,.js .wk-cta .win{opacity:1}.wc{transform:none!important}}

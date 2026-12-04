@@ -1,0 +1,37 @@
+---
+import gh from '../data/github.json';
+import { site, projects } from '../data/site.js';
+import { mergeWork } from '../data/work.js';
+const total = mergeWork(gh.list).length;
+const byName = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r]));
+const items = projects.slice(0, 4).map((p) => {
+  const r = byName.get(p.repo.toLowerCase());
+  return { ...p, src: `${site.github}/${p.repo}`, stars: r?.s || 0, updated: r?.u || '' };
+});
+const fmt = (d) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+---
+<section class="sec wrap" id="selected" aria-labelledby="work-h">
+  <h2 class="rv" id="work-h">Selected work.</h2>
+  <p class="sub rv">Things I’ve designed, built and shipped. Every one is open source, and the live ones run right in your browser.</p>
+  <div class="pj">
+    {items.map((p, i) => (
+      <article class:list={['win glow rv pjc', { big: p.featured }]} style={`--i:${i % 2}`}>
+        <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">~/code/{p.repo}</span></div>
+        <div class="wb">
+          <p class="pk">{p.kind}{p.live && <span class="pl">● live</span>}</p>
+          <h3>{p.name}</h3>
+          <p class="pd">{p.blurb}</p>
+          <ul class="pt" aria-label="Built with">{p.tags.map((t) => <li>{t}</li>)}</ul>
+          <div class="pf">
+            <div class="pa">
+              {p.live && <a class="btn main mag" href={p.live} target="_blank" rel="noopener">Try it live<span class="sr"> – {p.name}</span></a>}
+              <a class="btn mag" href={p.src} target="_blank" rel="noopener">Source<span class="sr"> code of {p.name}</span></a>
+            </div>
+            <p class="pm">{p.stars > 0 && <span title="GitHub stars">★ {p.stars}</span>}{p.updated && <time datetime={p.updated}>Updated {fmt(p.updated)}</time>}</p>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="row rv pmore"><a class="btn main mag" href="/work">Browse all {total} projects →</a><a class="btn mag" href="#archive">GitHub activity ↓</a></div>
+</section>

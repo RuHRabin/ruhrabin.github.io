@@ -15,6 +15,8 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 - **SIG, a visitor assistant.** It answers from the FAQ, and can use a free AI model through a Cloudflare Worker.
 - **Generative music and sound effects.** Made with WebAudio, no audio files needed.
 - **Command palette.** Press `Ctrl/⌘ + K` or `/`.
+- **/work page, synced from GitHub.** Every public repo you own shows up automatically (built daily, then refreshed live in the browser). Hover a card for a terminal peek and 3D tilt, click it to open the README in a window that zooms out of the card. Search, language filters and sorting included.
+- **Cinematic page transitions.** Moving between pages uses native view transitions: a slide on the Linux skin, a soft zoom with blur on macOS. The loader only plays when someone arrives from outside.
 - **404 page with a game.** *Signal Run*: fly a ship through an asteroid field and collect rings.
 
 ## Tech stack
@@ -63,6 +65,13 @@ If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, bu
 
 - At build time, `scripts/fetch-github.mjs` saves my real contribution calendar, repositories and counts to `src/data/github.json`.
 - In the browser, `src/scripts/live.js` refreshes profile, repositories and latest activity from the public GitHub API (cached for 10 minutes). The contribution calendar comes from my own worker (`PUBLIC_GH_ENDPOINT`, see `worker/github-worker.js`) or a public community API. If anything fails, the page keeps the build snapshot and the badge says SNAPSHOT instead of LIVE.
+
+## The /work page
+
+- `src/pages/work.astro` renders every project at build time (good for search engines), and `src/scripts/work.js` refreshes it from the GitHub API in the browser.
+- Add your own wording, tags and live-demo links for any repo in `projects` in `src/data/site.js`. Mark the best ones `featured: true`. Repos without an entry still appear, using their GitHub description, topics and homepage, so filling in the **About** box and **Website** field on GitHub is enough for new projects.
+- Hide a repo from the page by adding its name to `hide` in the same file. Forks and archived repos are skipped automatically.
+- `src/data/work.js` holds the card template that the build and the browser share.
 
 ## SIG, the assistant
 

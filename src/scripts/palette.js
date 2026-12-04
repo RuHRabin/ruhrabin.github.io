@@ -7,7 +7,7 @@ import { site } from '../data/site.js';
 
 const go = (id) => () => { const e = document.getElementById(id); if (!e) return; if (window.__lenis) window.__lenis.scrollTo(e, { offset: -8, duration: 1.7 }); else e.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
 const items = [
-  ['Go to home', 'navigate', go('hero')], ['Go to focus', 'navigate', go('focus')], ['Go to stack', 'navigate', go('stack')], ['Go to archive (GitHub)', 'navigate', go('archive')],
+  ['Go to home', 'navigate', go('hero')], ['Go to focus', 'navigate', go('focus')], ['Open all work (synced from GitHub)', 'navigate', () => { location.href = '/work'; }], ['Go to selected work', 'navigate', go('selected')], ['Go to stack', 'navigate', go('stack')], ['Go to archive (GitHub)', 'navigate', go('archive')],
   ['Go to terminal', 'navigate', go('terminal')], ['Go to about and FAQ', 'navigate', go('about')], ['Go to contact', 'navigate', go('contact')],
   ['Ask SIG', 'assistant', () => $('[data-sig]').click()], ['Toggle sound', 'action', () => setSound(!Sfx.on)], ['Music on', 'sound', () => window.dispatchEvent(new CustomEvent('music:set', { detail: { on: true } }))], ['Music off', 'sound', () => window.dispatchEvent(new CustomEvent('music:set', { detail: { on: false } }))], ['Music louder', 'sound', () => window.dispatchEvent(new CustomEvent('music:set', { detail: { volume: 1 } }))], ['Music quieter', 'sound', () => window.dispatchEvent(new CustomEvent('music:set', { detail: { volume: 0.4 } }))],
   ['Switch to macOS style', 'theme', () => skin('mac')], ['Switch to Arch / Linux style', 'theme', () => skin('linux')],

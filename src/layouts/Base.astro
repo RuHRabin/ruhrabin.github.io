@@ -4,25 +4,34 @@ import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import geistFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
-import { site, faq } from '../data/site.js';
-const { title = site.title, description = site.description } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const og = new URL('og.png', Astro.site).href;
+import gh from '../data/github.json';
+import { site } from '../data/site.js';
+// props: title, description, image (path in /public), noindex, page ('home' | 'work' | '404'), ld (extra JSON-LD nodes for @graph)
+const { title = site.title, description = site.description, image = 'og.jpg', imageAlt = `${site.name} (${site.alt}), Python developer and AI builder`, noindex = false, page = 'home', ld: extra = [] } = Astro.props;
+// clean URLs: /work, not /work.html (GitHub Pages serves both, search engines should only see one)
+const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site).href;
+const og = new URL(image, Astro.site).href;
 const person = {
-  '@type': 'Person', '@id': `${site.url}/#person`, name: site.name, alternateName: site.alt, url: site.url,
-  jobTitle: 'Python Developer & AI Builder', description: site.description, nationality: undefined, homeLocation: { '@type': 'Country', name: 'Bangladesh' }, email: `mailto:${site.email}`, image: og,
-  address: { '@type': 'PostalAddress', addressCountry: 'BD' },
-  knowsAbout: ['Python', 'Machine learning', 'Artificial intelligence', 'Linux', 'Arch Linux', 'TypeScript', 'C', 'Operating systems'],
+  '@type': 'Person', '@id': `${site.url}/#person`, name: site.name, alternateName: [site.alt, 'RuHRabin', 'Rabin'], url: site.url,
+  givenName: 'Rakib Ul Hasan', familyName: 'Rabin',
+  jobTitle: 'Python Developer & AI Builder', description: site.description, email: `mailto:${site.email}`, image: new URL('og.jpg', Astro.site).href,
+  homeLocation: { '@type': 'Country', name: 'Bangladesh' }, address: { '@type': 'PostalAddress', addressCountry: 'BD' },
+  knowsAbout: ['Python', 'Machine learning', 'Artificial intelligence', 'Large language models', 'Natural language processing', 'Linux', 'Arch Linux', 'Bash', 'TypeScript', 'C', 'Three.js', 'WebGL', 'FastAPI', 'Operating systems'],
   sameAs: [site.github, site.x],
+  mainEntityOfPage: { '@id': `${site.url}/#profile` },
 };
-const ld = { '@context': 'https://schema.org', '@graph': [
+const graph = [
   person,
-  { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.alt, inLanguage: 'en', publisher: { '@id': `${site.url}/#person` } },
-  { '@type': 'ProfilePage', '@id': `${site.url}/#profile`, url: site.url, name: title, description, mainEntity: { '@id': `${site.url}/#person` }, isPartOf: { '@id': `${site.url}/#website` } },
-] };
+  { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.alt, alternateName: site.name, inLanguage: 'en', publisher: { '@id': `${site.url}/#person` }, author: { '@id': `${site.url}/#person` } },
+];
+if (page === 'home') graph.push({ '@type': 'ProfilePage', '@id': `${site.url}/#profile`, url: site.url, name: title, description, inLanguage: 'en', dateModified: gh.updated, mainEntity: { '@id': `${site.url}/#person` }, isPartOf: { '@id': `${site.url}/#website` }, primaryImageOfPage: og });
+graph.push(...extra);
+const ld = { '@context': 'https://schema.org', '@graph': graph };
+// speculation rules: browsers that support them load the other page while you hover a link, so the cinematic transition starts instantly
+const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }] }, eagerness: 'moderate' }] };
 ---
 <!doctype html>
-<html lang="en" data-skin="linux">
+<html lang="en" data-skin="linux" data-page={page}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -31,37 +40,54 @@ const ld = { '@context': 'https://schema.org', '@graph': [
   <meta name="author" content={site.name} />
   <meta name="theme-color" content="#04060a" />
   <meta name="color-scheme" content="dark" />
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+  <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'} />
   <meta name="format-detection" content="telephone=no" />
+  <meta name="view-transition" content="same-origin" />
   <link rel="preload" as="font" type="font/woff2" href={geistFont} crossorigin />
   <link rel="preload" as="font" type="font/woff2" href={monoFont} crossorigin />
-  <link rel="preload" as="image" href="/logo-64.png" />
-  <link rel="canonical" href={canonical} />
+  {!noindex && <link rel="canonical" href={canonical} />}
   <link rel="icon" href="/favicon.ico" sizes="16x16" />
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
   <link rel="me" href={site.github} />
+  <link rel="me" href={site.x} />
+  <link rel="author" href="/llms.txt" />
   <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+  <link rel="alternate" type="text/plain" href="/llms-full.txt" title="llms-full.txt" />
   <link rel="alternate" type="application/json" href="/profile.json" title="Profile (JSON)" />
-  <meta property="og:type" content="profile" />
+  <meta property="og:type" content={page === 'home' ? 'profile' : 'website'} />
+  {page === 'home' && <meta property="profile:first_name" content="Rakib Ul Hasan" />}
+  {page === 'home' && <meta property="profile:last_name" content="Rabin" />}
+  {page === 'home' && <meta property="profile:username" content="RuHRabin" />}
   <meta property="og:site_name" content={site.alt} />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={og} />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={imageAlt} />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@RuHRabin" />
   <meta name="twitter:creator" content="@RuHRabin" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={og} />
+  <meta name="twitter:image:alt" content={imageAlt} />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script type="speculationrules" set:html={JSON.stringify(spec)} />
   <script is:inline>
     (function (d) {
       d.classList.add('js');
       try { var s = localStorage.getItem('skin'); if (s === 'mac' || s === 'linux') d.dataset.skin = s; } catch (e) {}
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
+      // the full loader only plays when you arrive from outside. moving between pages of the site uses a view transition instead
+      var inside = false; try { inside = !!document.referrer && new URL(document.referrer).origin === location.origin && localStorage.getItem('rr-seen') === '1'; } catch (e) {}
+      if (d.dataset.page === 'home' && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
     })(document.documentElement);
   </script>
 <style is:global>html,body{overflow-x:clip}</style>

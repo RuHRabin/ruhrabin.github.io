@@ -52,7 +52,7 @@ if (!off) {
   el.classList.add('on'); startFx(); fx.send(sizeMsg()); sendWordmark();
   let rt = 0, portrait = innerWidth < innerHeight * 0.9;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fx.send(sizeMsg()); const p = innerWidth < innerHeight * 0.9; if (p !== portrait) { portrait = p; sendWordmark(); } }, 120); });
-  const cb = $('#bsnd'); if (cb) cb.addEventListener('change', () => { Sfx.set(cb.checked); syncSnd(); if (cb.checked) Sfx.power(); });
+  const cb = $('#bsnd'); if (cb) cb.checked = Sfx.on; if (cb) cb.addEventListener('change', () => { Sfx.set(cb.checked); syncSnd(); if (cb.checked) Sfx.power(); });
   const skip = () => { skipped = true; fx.send({ t: 'skip' }); };
   // people who already watched the full intro get the quick version: it still plays, but without the forced wait
   let seen = false; try { seen = localStorage.getItem('rr-seen') === '1'; } catch (e) {}

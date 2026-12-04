@@ -1,6 +1,6 @@
 // connects the music engine to the page: sound toggle, loader reveal, volume and the terminal / palette commands.
 import { SC, state, root } from './lib.js';
-import { audioHandle } from './sfx.js';
+import { audioHandle, Sfx } from './sfx.js';
 import { createMusic } from './music.js';
 
 let m = null, wanted = true, vol = 0.8, soundOn = false;
@@ -12,6 +12,7 @@ function ensure() {
 }
 function sync() { const mm = ensure(); if (!mm) return; if (soundOn && wanted) mm.start(!root.classList.contains('boot')); else mm.stop(); }
 addEventListener('sfx:toggle', (e) => { soundOn = !!e.detail; sync(); });
+if (Sfx.on) { soundOn = true; sync(); } // sound was restored from the previous page before this module loaded
 addEventListener('boot:done', () => { if (m) m.open(); });
 addEventListener('music:set', (e) => {
   const d = e.detail || {};

@@ -29,15 +29,16 @@ async function contributions() {
 async function reposApi() {
   const r = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`, { headers: API });
   if (!r.ok) throw new Error('api ' + r.status);
-  return (await r.json()).filter((x) => !x.fork).map((x) => ({ n: x.name, d: x.description || '', l: x.language || '', u: (x.pushed_at || '').slice(0, 10), s: x.stargazers_count }));
+  return (await r.json()).filter((x) => !x.fork).map((x) => ({ n: x.name, d: x.description || '', l: x.language || '', u: (x.pushed_at || '').slice(0, 10), s: x.stargazers_count, f: x.forks_count || 0, h: x.homepage || '', t: x.topics || [] }));
 }
 async function reposHtml() {
   const h = await text(`https://github.com/${USER}?tab=repositories`);
   return [...h.matchAll(/<li[^>]*itemprop="owns"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => {
     const b = m[1], g = (re) => re.exec(b)?.[1];
+    if (/Forked from/i.test(b)) return null; // only show my own repositories, same as the API path
     const lang = g(/itemprop="programmingLanguage">([^<]+)</) || '', desc = clean(g(/itemprop="description"[^>]*>([\s\S]*?)<\/p>/) || '');
     return { n: clean(g(/itemprop="name codeRepository"[^>]*>\s*([^<]+?)\s*<\/a>/) || ''), d: desc.length > 12 && desc !== lang ? desc : '', l: g(/itemprop="programmingLanguage">([^<]+)</) || '', u: (g(/datetime="([^"]+)"/) || '').slice(0, 10), s: +((g(/\/stargazers"[^>]*>[\s\S]*?([\d,]+)\s*<\/a>/) || '0').replace(/,/g, '')) };
-  }).filter((r) => r.n);
+  }).filter((r) => r && r.n);
 }
 async function counts() {
   const h = await text(`https://github.com/${USER}`);

@@ -1,9 +1,10 @@
 import type { APIRoute } from 'astro';
 import gh from '../data/github.json';
-import { site, faq } from '../data/site.js';
+import { site, faq, projects } from '../data/site.js';
+import { mergeWork } from '../data/work.js';
 
 export const GET: APIRoute = () => {
-  const repos = [...gh.list].sort((a, b) => b.u.localeCompare(a.u));
+  const repos = mergeWork(gh.list);
   const body = `# ${site.name} (${site.alt}): full context
 
 ${site.description}
@@ -21,8 +22,11 @@ ${site.description}
 - GitHub: ${site.github} (${gh.total} contributions in the last year, ${gh.repos} public repositories, ${gh.followers} followers, snapshot ${gh.updated})
 - X: ${site.x}
 
-## Repositories (newest first)
-${repos.map((r) => `### ${r.n}\n${r.d || 'No description.'}\nLanguage: ${r.l || 'n/a'} · Last pushed: ${r.u} · Stars: ${r.s}\n${site.github}/${r.n}`).join('\n\n')}
+## Selected work
+${projects.map((p) => `### ${p.name} (${p.kind})\n${p.blurb}\nBuilt with: ${p.tags.join(', ')}\nSource: ${site.github}/${p.repo}${p.live ? `\nLive: ${p.live}` : ''}`).join('\n\n')}
+
+## All public projects (newest first, synced from GitHub, also at ${site.url}/work)
+${repos.map((r) => `### ${r.name}\n${r.blurb}\nType: ${r.kind}${r.lang ? ` · Language: ${r.lang}` : ''} · Last pushed: ${r.updated || 'n/a'} · Stars: ${r.stars}\nSource: ${site.github}/${r.repo}${r.live ? `\nLive: ${r.live}` : ''}`).join('\n\n')}
 
 ## FAQ
 ${faq.map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}
