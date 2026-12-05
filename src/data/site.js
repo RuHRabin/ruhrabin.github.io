@@ -90,11 +90,6 @@ export const projects = [
     live: 'https://ruhrbin.site/WebVid/',
   },
   {
-    repo: 'Dokan-Hisab', name: 'Dokan Hisab', kind: 'Android app',
-    blurb: 'An offline-first shop accounting app for Android in Bangla and English: daily income and expenses with an inline calculator, an Excel-style ledger, monthly trends, PDF and CSV reports, and backup and restore.',
-    tags: ['Kotlin', 'Android', 'Offline-first'],
-  },
-  {
     repo: 'ruhrabin.github.io',
     shot: 'ruhrbin.site home page: the RUHRABIN wordmark over a 3D space scene with Earth, and a terminal showing whoami', name: 'ruhrbin.site', kind: 'This portfolio',
     blurb: 'The site you are on: a dual-boot Arch Linux / macOS style portfolio with a real-time Three.js space scene, generative Web Audio music, a terminal and live GitHub data. Built with Astro.',
