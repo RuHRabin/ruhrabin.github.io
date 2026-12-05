@@ -115,3 +115,10 @@
 @media (prefers-reduced-motion:reduce){.js .wc,.js .wk-term,.js .wk-cta .win{opacity:1}.wc{transform:none!important}}
 /* phones: the summary terminal is the first thing people read, so show it at once instead of after the script runs */
 .js.lite .wk-term{opacity:1}.js.lite .wk-term.in{animation:none}
+/* real screenshots in the card cover (projects showcase) */
+.wc-cv.has-shot,.big .wc-cv.has-shot{height:auto;aspect-ratio:16/10}
+.wc-cv.has-shot::before{display:none}
+.shot{display:block;width:100%;height:100%;object-fit:cover;background:#0a0e16}
+.wc-cv.has-shot .shot{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.9,.2,1),filter .4s}
+.wc:hover .wc-cv.has-shot .shot{transform:scale(1.035);filter:brightness(.45)}
+@media (max-width:720px){.wc-cv.has-shot,.big .wc-cv.has-shot{height:auto}}

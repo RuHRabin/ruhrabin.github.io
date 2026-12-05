@@ -346,3 +346,7 @@ p,li{text-wrap:pretty}
 .pj > .pjc:first-child{grid-column:1/-1}
 @media (max-width:980px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.svc{grid-template-columns:1fr}}
+/* screenshots on the home project cards; the first (full-width) card puts the image beside the text */
+.pjs{display:block;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--bd)}
+.pjs .shot{transition:transform .6s cubic-bezier(.2,.9,.2,1)}.pjc:hover .pjs .shot{transform:scale(1.03)}
+@media (min-width:861px){.pj > .pjc:first-child{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr}.pj > .pjc:first-child .wt{grid-column:1/-1}.pj > .pjc:first-child .pjs{border-bottom:0;border-right:1px solid var(--bd);aspect-ratio:auto;min-height:100%}.pj > .pjc:first-child .pjs .shot{height:100%}}

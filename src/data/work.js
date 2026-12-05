@@ -34,14 +34,21 @@ export function mergeWork(repos) {
       repo: r.n, name: c.name || pretty(r.n), kind: c.kind || (r.l ? r.l + ' project' : 'Repository'),
       blurb: c.blurb || r.d || 'No description yet. Open the README to see what is inside.',
       tags: c.tags || (r.t && r.t.length ? r.t.slice(0, 5) : r.l ? [r.l] : []),
-      lang: r.l || '', live: c.live || http(r.h), stars: r.s || 0, forks: r.f || 0, updated: r.u || '', featured: !!c.featured, curated: !!c.repo,
+      lang: r.l || '', live: c.live || http(r.h), shot: c.shot || '', stars: r.s || 0, forks: r.f || 0, updated: r.u || '', featured: !!c.featured, curated: !!c.repo,
     });
   }
   for (const c of projects) { // curated projects still show if GitHub could not be reached
     if (seen.has(c.repo.toLowerCase())) continue;
-    out.push({ repo: c.repo, name: c.name, kind: c.kind, blurb: c.blurb, tags: c.tags, lang: c.tags[0] || '', live: c.live || '', stars: 0, forks: 0, updated: '', featured: !!c.featured, curated: true });
+    out.push({ repo: c.repo, name: c.name, kind: c.kind, blurb: c.blurb, tags: c.tags, lang: c.tags[0] || '', live: c.live || '', shot: c.shot || '', stars: 0, forks: 0, updated: '', featured: !!c.featured, curated: true });
   }
   return out.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
+}
+
+// real screenshot of a project (public/projects/<repo>-{480,960}.webp), sized so the card never shifts while it loads
+export const shotSrc = (repo, w = 960) => `/projects/${repo.toLowerCase()}-${w}.webp`;
+export function shotHTML(p, { eager = false, sizes = '(max-width: 720px) 92vw, (max-width: 1060px) 46vw, 31vw' } = {}) {
+  if (!p.shot) return '';
+  return `<img class="shot" src="${shotSrc(p.repo)}" srcset="${shotSrc(p.repo, 480)} 480w, ${shotSrc(p.repo)} 960w" sizes="${sizes}" width="960" height="600" alt="${esc(p.shot)}" ${eager ? '' : 'loading="lazy"'} decoding="async">`;
 }
 
 export function cardHTML(p, i = 0) {
@@ -50,8 +57,8 @@ export function cardHTML(p, i = 0) {
   const mono = esc(p.repo.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '//');
   return `<article class="win glow wc${p.featured ? ' big' : ''}" data-repo="${esc(p.repo)}" data-lang="${esc(p.lang)}" data-stars="${p.stars}" data-updated="${esc(p.updated)}" data-name="${esc(p.name.toLowerCase())}" style="--i:${i % 3};--hu:${hu};--lc:${col};view-transition-name:${vt}">
 <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">~/code/${esc(p.repo)}</span>${p.lang ? `<span class="wlang"><i></i>${esc(p.lang)}</span>` : ''}</div>
-<div class="wc-cv" aria-hidden="true"><b>${mono}</b><span class="wc-scan"></span>
-<div class="wc-peek"><p><span class="p">$</span> git log -1 --format=%cr</p><p class="o">${esc(p.updated ? ago(p.updated) : 'unknown')}</p><p><span class="p">$</span> gh repo view --stats</p><p class="o">★ ${p.stars}  ⑂ ${p.forks}  ${esc(p.lang || 'mixed')}</p><p class="cta">${p.live ? '● live demo ready' : '↵ click to read the README'}</p></div></div>
+<div class="wc-cv${p.shot ? ' has-shot' : ''}">${p.shot ? shotHTML(p, { sizes: p.featured ? '(max-width: 720px) 92vw, 46vw' : undefined }) : `<b aria-hidden="true">${mono}</b>`}<span class="wc-scan" aria-hidden="true"></span>
+<div class="wc-peek" aria-hidden="true"><p><span class="p">$</span> git log -1 --format=%cr</p><p class="o">${esc(p.updated ? ago(p.updated) : 'unknown')}</p><p><span class="p">$</span> gh repo view --stats</p><p class="o">★ ${p.stars}  ⑂ ${p.forks}  ${esc(p.lang || 'mixed')}</p><p class="cta">${p.live ? '● live demo ready' : '↵ click to read the README'}</p></div></div>
 <div class="wb">
 <p class="pk">${esc(p.kind)}${p.live ? '<span class="pl">● live</span>' : ''}</p>
 <h3><button type="button" class="wc-open" data-readme="${esc(p.repo)}">${esc(p.name)}</button></h3>
