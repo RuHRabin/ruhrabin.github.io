@@ -1,0 +1,31 @@
+---
+// services with prices, each backed by projects that prove the work. data: src/data/site.js
+import { site, services, projects } from '../data/site.js';
+const byRepo = new Map(projects.map((p) => [p.repo, p]));
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const items = services.map((s) => ({ ...s, id: slug(s.name), proof: s.proof.map((r) => byRepo.get(r)).filter(Boolean) }));
+const ld = { '@context': 'https://schema.org', '@type': 'OfferCatalog', '@id': `${site.url}/#services`, name: `Services by ${site.name}`,
+  itemListElement: items.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, description: `${s.for} ${s.points.join('. ')}.`,
+    provider: { '@id': `${site.url}/#person` }, areaServed: 'Worldwide' },
+    ...(s.min ? { priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', ...(s.from ? { minPrice: s.min } : { price: s.min }) } } : {}) })) };
+---
+<section class="sec wrap" id="services" aria-labelledby="svc-h">
+  <h2 class="rv" id="svc-h">What I can do for you.</h2>
+  <p class="sub rv">Fixed prices for the common jobs, a quote for the rest. Every service links to real projects I built, so you can see the work first.</p>
+  <div class="svc">
+    {items.map((s, i) => (
+      <article class="win glow rv svcc" id={`svc-${s.id}`} style={`--i:${i % 3}`} aria-labelledby={`svc-${s.id}-h`}>
+        <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">~/services/{s.id}</span></div>
+        <div class="wb">
+          <h3 id={`svc-${s.id}-h`}>{s.name}</h3>
+          <p class="svp"><b>{s.price}</b>{s.days && <span>· about {s.days} days</span>}</p>
+          <p class="svf">{s.for}</p>
+          <ul class="bl2">{s.points.map((x) => <li>{x}</li>)}</ul>
+          <p class="svpr"><span>Proof:</span> {s.proof.map((p, j) => <>{j > 0 && ', '}<a href={p.live || `${site.github}/${p.repo}`} target={p.live && p.live.startsWith(site.url) ? undefined : '_blank'} rel={p.live && p.live.startsWith(site.url) ? undefined : 'noopener'}>{p.name}</a></>)}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="row rv pmore"><a class="btn main mag" href={`mailto:${site.email}?subject=Project%20enquiry%20from%20ruhrbin.site`}>Ask for a quote</a><a class="btn mag" href="https://check.ruhrbin.site/" target="_blank" rel="noopener">Free website checkup</a></div>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+</section>

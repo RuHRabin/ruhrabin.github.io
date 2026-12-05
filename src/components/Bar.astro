@@ -2,7 +2,7 @@
 // page="home" (default) uses in-page anchors; any other page links back to the home sections.
 const { page = 'home' } = Astro.props;
 const p = page === 'home' ? '' : '/';
-const links = [['Focus', `${p}#focus`], ['Work', '/work'], ['Stack', `${p}#stack`], ['Archive', `${p}#archive`], ['Terminal', `${p}#terminal`], ['About', `${p}#about`], ['Contact', `${p}#contact`]];
+const links = [['Services', `${p}#services`], ['Work', '/work'], ['Focus', `${p}#focus`], ['Stack', `${p}#stack`], ['Archive', `${p}#archive`], ['Terminal', `${p}#terminal`], ['About', `${p}#about`], ['Contact', `${p}#contact`]];
 ---
 <header id="bar"><div class="bar-in">
   <a class="logo" href={page === 'home' ? '#hero' : '/'} aria-label={page === 'home' ? 'Rabin, back to top' : 'Rabin, home page'}><img class="rr" src="/logo-64.png" width="30" height="30" alt="" decoding="async" fetchpriority="high" /><span class="lt">~/rabin{page === 'work' && <span class="lt2">/work</span>}</span></a>

@@ -1,8 +1,8 @@
 // smooth inertial scrolling (Lenis), anchor navigation, word-by-word heading reveals and the custom cursor.
-import Lenis from 'lenis';
-import { $, $$, h, reduce, coarse } from './lib.js';
+import { $, $$, h, reduce, coarse, lite } from './lib.js';
 
-if (!reduce) {
+// phones scroll natively (momentum is built in), so they never download Lenis
+if (!reduce && !lite) import('lenis').then(({ default: Lenis }) => {
   const l = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
   window.__lenis = l;
   (function raf(t) { l.raf(t); requestAnimationFrame(raf); })(performance.now());
@@ -11,7 +11,7 @@ if (!reduce) {
     const id = a.getAttribute('href').slice(1), el = id ? document.getElementById(id) : null; if (id && !el) return;
     e.preventDefault(); l.scrollTo(el || 0, { offset: el ? -8 : 0, duration: 1.7 }); history.replaceState(null, '', id ? '#' + id : location.pathname);
   });
-}
+}).catch(() => {});
 ['#log', '#sigl', '.hm-s', '#menu'].forEach((s) => $$(s).forEach((e) => e.setAttribute('data-lenis-prevent', '')));
 
 // split headings into words so each one can be masked and revealed

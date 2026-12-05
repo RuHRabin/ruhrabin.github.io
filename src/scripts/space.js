@@ -1,9 +1,9 @@
-import { $, reduce, SC, state } from './lib.js';
+import { $, reduce, SC, state, lite as phone } from './lib.js';
 import { Sfx } from './sfx.js';
 
 /* ---------- space background: Milky Way, real star colors, lit planets ---------- */
 (function(){
-  var cv=$('#space'),g=cv.getContext('2d',{alpha:false}),W,H,dpr,S,sky,twk=[],earth,moon,giant,mars,ready=false,raf=0,last=0,slow=0,lite=false,
+  var cv=$('#space'),g=cv.getContext('2d',{alpha:false}),W,H,dpr,S,sky,twk=[],earth,moon,giant,mars,ready=false,raf=0,last=0,slow=0,lite=phone,
       px=0,py=0,tx=0,ty=0,ang=0,met=null,tM=6,sat=null,tS=25,wp=[],BL={},ER=0,ECX=0,ECY=0;
   var R=function(a,b){return a+Math.random()*(b-a)},G=function(){return(Math.random()+Math.random()+Math.random()+Math.random()-2)/2};
   function H2(x,y,s){var n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)}
@@ -43,11 +43,11 @@ import { Sfx } from './sfx.js';
       d[k]=col[0];d[k+1]=col[1];d[k+2]=col[2];d[k+3]=a*255}
     x.putImageData(im,0,0);return c}
   function lamb(nx,ny,nz,p){return Math.pow(Math.max(0,nx*.62-ny*.34+nz*.71),p)}
-  function buildBodies(){
-    moon=sphere(180,function(nx,ny,nz,u,v){var m=fbm(u*1.4+2,v*1.4,3,4),cr=vn(u*16,v*16,5),b=150+m*70;if(m<.46)b*=.62;if(cr>.78)b*=.82;b*=.03+.97*Math.min(1,lamb(nx,ny,nz,.8)*1.3);return[b,b*.98,b*.94]});
-    giant=sphere(240,function(nx,ny,nz,u,v){var b=fbm(u*.5,v*7+vn(u*3,v*3,2)*.8,6,4),c=b<.42?[150,100,70]:[200+b*50,160+b*50,110+b*40];
-      if(Math.hypot((u-.5)*2.2,(v+.35)*3.6)<.28)c=[190,90,60];var f=.04+.96*Math.min(1,lamb(nx,ny,nz,.7)*1.25);return[c[0]*f,c[1]*f,c[2]*f]});
-    mars=sphere(60,function(nx,ny,nz,u,v){var m=fbm(u*2,v*2,8,3),f=.04+.96*Math.min(1,lamb(nx,ny,nz,.8)*1.3);return[(160+m*50)*f,(88+m*30)*f,(60+m*20)*f]})}
+  // one texture per step, so no single task blocks the page for long (matters on phones)
+  var BODIES=[function(){moon=sphere(180,function(nx,ny,nz,u,v){var m=fbm(u*1.4+2,v*1.4,3,4),cr=vn(u*16,v*16,5),b=150+m*70;if(m<.46)b*=.62;if(cr>.78)b*=.82;b*=.03+.97*Math.min(1,lamb(nx,ny,nz,.8)*1.3);return[b,b*.98,b*.94]})},
+    function(){giant=sphere(240,function(nx,ny,nz,u,v){var b=fbm(u*.5,v*7+vn(u*3,v*3,2)*.8,6,4),c=b<.42?[150,100,70]:[200+b*50,160+b*50,110+b*40];
+      if(Math.hypot((u-.5)*2.2,(v+.35)*3.6)<.28)c=[190,90,60];var f=.04+.96*Math.min(1,lamb(nx,ny,nz,.7)*1.25);return[c[0]*f,c[1]*f,c[2]*f]})},
+    function(){mars=sphere(60,function(nx,ny,nz,u,v){var m=fbm(u*2,v*2,8,3),f=.04+.96*Math.min(1,lamb(nx,ny,nz,.8)*1.3);return[(160+m*50)*f,(88+m*30)*f,(60+m*20)*f]})}];
   function buildEarth(){
     var w=Math.ceil(W/2),h=Math.ceil(Math.max(H*.45,260)/2),Rr=w*1.35,cx=w*.4,cy=h*.3+Rr;earth=mk(w,h);
     var x=earth.getContext('2d'),im=x.createImageData(w,h),d=im.data;ER=Rr;ECX=cx;ECY=cy;
@@ -96,7 +96,7 @@ import { Sfx } from './sfx.js';
   function size(){
     dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
     S=Math.min(2800,Math.ceil(Math.hypot(W,H)*1.25));buildSky();ready=false;wp=[];for(var i=0;i<160;i++)wp.push({a:R(0,6.283),d:R(0,1500),z:R(.3,1)});
-    kick();clearTimeout(size.t);size.t=setTimeout(function(){if(!moon)buildBodies();buildEarth();ready=true;kick()},40)}
+    kick();clearTimeout(size.t);size.t=setTimeout(function(){var q=(mars?[]:BODIES.slice()).concat([buildEarth]);(function step(){if(!q.length){ready=true;kick();return}q.shift()();size.t=setTimeout(step,0)})()},40)}
   size();
   addEventListener('resize',function(){clearTimeout(size.r);size.r=setTimeout(size,200)});
   if(!reduce){addEventListener('pointermove',function(e){tx=e.clientX/W*2-1;ty=e.clientY/H*2-1},{passive:true})}

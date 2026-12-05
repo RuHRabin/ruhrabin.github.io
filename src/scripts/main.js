@@ -1,4 +1,4 @@
-import { reduce, state } from './lib.js';
+import { reduce, lite, state } from './lib.js';
 import './sfx.js';
 import './music-bind.js';
 import './ui.js';
@@ -14,7 +14,7 @@ import { Loader } from './boot.js';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function webgl2() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
 const conn = navigator.connection || {};
-const want3d = !reduce && !conn.saveData && (navigator.deviceMemory || 8) >= 2 && webgl2();
+const want3d = !lite && !reduce && !conn.saveData && (navigator.deviceMemory || 8) >= 2 && webgl2();
 
 (async function start() {
   let scene = null;
@@ -35,7 +35,10 @@ const want3d = !reduce && !conn.saveData && (navigator.deviceMemory || 8) >= 2 &
     } catch (e) { console.warn('3D disabled, using 2D space:', e); const gl = document.getElementById('gl'); if (gl) gl.remove(); }
   }
   Loader.begin('sys', 'Starting systems');
-  if (!scene) await import('./space.js');
+  if (!scene && lite) { // phones: draw the 2D sky once the page is idle, so it never competes with the first paint
+    const go = () => import('./space.js').then(() => { state.warp = 1; });
+    addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)), { once: true });
+  } else if (!scene) await import('./space.js');
   Loader.done('sys');
   await Loader.finish();
   if (scene) scene.jump(); else state.warp = 1;
