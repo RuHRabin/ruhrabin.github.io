@@ -8,10 +8,10 @@ export const GET: APIRoute = () => {
   const feat = work.filter((p) => p.curated);
   const body = `# ${site.name} (${site.alt})
 
-> ${site.name}, also known as ${site.alt} or RuHRabin, is a Python developer and AI builder from Bangladesh, obsessed with how computers work at the lowest level. He works with Python, C, TypeScript, machine learning and Linux (Arch), and is open to freelance work and collaborations. Contact: ${site.email}.
+> ${site.name}, also known as ${site.alt} or RuHRabin, is a Python and web developer and AI builder from Bangladesh who builds fast websites, Python tools and interactive 3D for the web. He is obsessed with how computers work at the lowest level. He works with Python, C, TypeScript, machine learning and Linux (Arch), and is open to freelance work and collaborations. Contact: ${site.email}.
 
 Key facts:
-- Role: Python Developer & AI Builder
+- Role: ${site.role}
 - Based in: Bangladesh
 - Daily setup: Arch Linux, Bash
 - Languages: Python, C, TypeScript, Bash

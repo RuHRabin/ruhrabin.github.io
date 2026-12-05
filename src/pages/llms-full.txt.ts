@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
 ${site.description}
 
 ## Facts
-- Role: Python Developer & AI Builder
+- Role: ${site.role}
 - Location: Bangladesh
 - Operating system: Arch Linux, shell: Bash
 - Languages: Python, C, TypeScript, Bash

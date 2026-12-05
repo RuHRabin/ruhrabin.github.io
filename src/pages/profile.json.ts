@@ -5,7 +5,7 @@ import { mergeWork } from '../data/work.js';
 
 export const GET: APIRoute = () => {
   const body = {
-    name: site.name, alternateName: site.alt, url: site.url, role: 'Python Developer & AI Builder', location: 'Bangladesh', available: true,
+    name: site.name, alternateName: site.alt, url: site.url, role: site.role, location: 'Bangladesh', available: true,
     contact: { email: site.email, alternate: site.email2, github: site.github, x: site.x },
     skills: { languages: ['Python', 'Bash', 'C', 'TypeScript'], ml: ['PyTorch', 'TensorFlow', 'scikit-learn', 'Hugging Face'], backend: ['FastAPI', 'Supabase', 'Firebase', 'Docker'], web: ['Next.js', 'Three.js'], os: 'Arch Linux' },
     pages: { home: site.url + '/', work: site.url + '/work', llms: site.url + '/llms.txt' },

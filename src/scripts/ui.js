@@ -15,7 +15,7 @@ tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick)
 (function(){
   var g=$('#giant'),t=g.textContent.trim().split(''),K=[70,120,90,140,80,130,100,150],RT=[-5,4,-3,6,-4,3,-6,5];g.textContent='';
   t.forEach(function(ch,i){var w=h('span','gw'),l=h('span','gl',ch);w.style.setProperty('--k',K[i%8]);w.style.setProperty('--rt',RT[i%8]);l.style.setProperty('--i',i);w.appendChild(l);g.appendChild(w)});
-  var el=$('#hterm'),L=[['whoami','rakib-ul-hasan-rabin'],['cat role.txt','Python developer, AI enthusiast, Linux & OS tinkerer'],['echo $LOCATION','Bangladesh']];
+  var el=$('#hterm'),L=[['whoami','rakib-ul-hasan-rabin'],['cat role.txt','Python & web developer, AI builder, Linux tinkerer'],['echo $LOCATION','Bangladesh']];
   function line(p,c){var d=h('div'),x=h('span',c||'');if(p){d.appendChild(h('span','p','$ '))}d.appendChild(x);el.appendChild(d);return x}
   if(reduce){L.forEach(function(r){line(1).textContent=r[0];line(0,'o').textContent=r[1]});line(1).className='cr';return}
   var i=0;
@@ -55,7 +55,7 @@ tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick)
   function active(id){cur=null;nls.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.setAttribute('aria-current',on?'true':'false');if(on)cur=a});place(cur)}
   window.__nav=function(){place(cur)};addEventListener('resize',window.__nav);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(window.__nav);
   if('IntersectionObserver' in window){var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting)active(x.target.id)})},{rootMargin:'-45% 0px -50% 0px'});
-    ['hero','manifesto','focus','selected','stack','archive','terminal','about','contact'].forEach(function(id){var e=document.getElementById(id);if(e)io.observe(e)})}
+    ['hero','manifesto','services','selected','focus','stack','archive','terminal','about','contact'].forEach(function(id){var e=document.getElementById(id);if(e)io.observe(e)})}
   function openMenu(v){menu.classList.toggle('open',v);mb.setAttribute('aria-expanded',String(v));mb.setAttribute('aria-label',v?'Close menu':'Open menu');lockScroll(v)}
   mb.addEventListener('click',function(){openMenu(!menu.classList.contains('open'))});
   $$('#menu a').forEach(function(a){a.addEventListener('click',function(){openMenu(false)})});

@@ -5,7 +5,7 @@ import { Sfx } from './sfx.js';
 
 const prog = $('#prog'), hero = $('#hero'), pin = $('#focus'), hx = $('#hx'), cards = $$('#hx .win'), fc = $('#fc'), fb = $('.fbar');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const CH = [['hero', 'Home'], ['focus', 'Focus'], ['selected', 'Work'], ['stack', 'Stack'], ['archive', 'Archive'], ['terminal', 'Terminal'], ['about', 'About'], ['contact', 'Contact']];
+const CH = [['hero', 'Home'], ['services', 'Services'], ['selected', 'Work'], ['focus', 'Focus'], ['stack', 'Stack'], ['archive', 'Archive'], ['terminal', 'Terminal'], ['about', 'About'], ['contact', 'Contact']];
 let vw = innerWidth, vh = innerHeight, pinTop = 0, pinH = 0, pd = 0, centers = [], tops = [], cur = -1, prevY = scrollY, last = 0, ready = false;
 let lastP = -1, lastFp = -1, lastTx = NaN, lastFc = '', bw = 0, bh = 0; // guards so we only touch styles/text when a value actually changed
 const railLinks = [];

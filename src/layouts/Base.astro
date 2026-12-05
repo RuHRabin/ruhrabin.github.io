@@ -14,7 +14,7 @@ const og = new URL(image, Astro.site).href;
 const person = {
   '@type': 'Person', '@id': `${site.url}/#person`, name: site.name, alternateName: [site.alt, 'RuHRabin', 'Rabin'], url: site.url,
   givenName: 'Rakib Ul Hasan', familyName: 'Rabin',
-  jobTitle: 'Python Developer & AI Builder', description: site.description, email: `mailto:${site.email}`, image: new URL('og.jpg', Astro.site).href,
+  jobTitle: site.role, description: site.description, email: `mailto:${site.email}`, image: new URL('og.jpg', Astro.site).href,
   homeLocation: { '@type': 'Country', name: 'Bangladesh' }, address: { '@type': 'PostalAddress', addressCountry: 'BD' },
   knowsAbout: ['Python', 'Machine learning', 'Artificial intelligence', 'Large language models', 'Natural language processing', 'Linux', 'Arch Linux', 'Bash', 'TypeScript', 'C', 'Three.js', 'WebGL', 'FastAPI', 'Operating systems'],
   sameAs: [site.github, site.x],
@@ -87,7 +87,10 @@ const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href
       try { var s = localStorage.getItem('skin'); if (s === 'mac' || s === 'linux') d.dataset.skin = s; } catch (e) {}
       // the full loader only plays when you arrive from outside. moving between pages of the site uses a view transition instead
       var inside = false; try { inside = !!document.referrer && new URL(document.referrer).origin === location.origin && localStorage.getItem('rr-seen') === '1'; } catch (e) {}
-      if (d.dataset.page === 'home' && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
+      // phones and touch tablets get the light version: no loader, no 3D engine, content first (src/scripts/lib.js reads the same class)
+      var lite = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
+      if (lite) d.classList.add('lite');
+      if (d.dataset.page === 'home' && !lite && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
     })(document.documentElement);
   </script>
 <style is:global>html,body{overflow-x:clip}</style>

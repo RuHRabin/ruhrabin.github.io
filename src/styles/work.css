@@ -113,3 +113,5 @@
 @media (max-width:720px){.wk-grid,.wk-grid.feat{grid-template-columns:1fr}.wc-cv,.big .wc-cv{height:130px}.wk-tools{width:100%}.wk-tools input{flex:1;width:auto}.rd-win{height:92vh}}
 @media (hover:none){.wc-peek{display:none}}
 @media (prefers-reduced-motion:reduce){.js .wc,.js .wk-term,.js .wk-cta .win{opacity:1}.wc{transform:none!important}}
+/* phones: the summary terminal is the first thing people read, so show it at once instead of after the script runs */
+.js.lite .wk-term{opacity:1}.js.lite .wk-term.in{animation:none}

@@ -1,17 +1,20 @@
 // the /work page: live GitHub sync, search / filter / sort, hover tilt + peek, and a README window that zooms out of its card
 // (a springy genie-style open on the macOS skin, a quick compositor-style map on the Linux skin).
-import { $, $$, reduce, coarse, root, SC, state, lockScroll } from './lib.js';
+import { $, $$, reduce, coarse, lite, root, SC, state, lockScroll } from './lib.js';
 import GH from '../data/github.json';
 import { Sfx } from './sfx.js';
 import './music-bind.js';
 import { wmScan } from './windows.js';
 import './smooth.js';
-import './space.js';
 import { fetchRepos } from './live.js';
 import { mergeWork, cardHTML, esc, ago, fmtDate } from '../data/work.js';
 import { site } from '../data/site.js';
 
 const USER = 'RuHRabin';
+
+// the 2D space background: right away on desktop, after the page is idle on phones so the cards paint first
+if (!lite) import('./space.js');
+else addEventListener('load', () => { const go = () => import('./space.js'); 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200); }, { once: true });
 const feat = $('#wk-feat'), all = $('#wk-all'), q = $('#wk-q'), sortSel = $('#wk-sort'), chipsBox = $('#wk-chips'), empty = $('#wk-empty');
 let lang = '', items = [];
 // same-page view transition; if the page-to-page transition is still playing, the browser skips this one and just runs fn

@@ -14,7 +14,7 @@ $$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var 
   function out(t,c){log.appendChild(h('div',c||'',t));log.scrollTop=log.scrollHeight}
   var C={
    help:function(){return'help  whoami  skills  github  projects  work  neofetch  contact  theme mac|linux  sound on|off  music on|off  volume 0-100  windows  reopen  warp  clear'},
-   whoami:function(){return'rakib-ul-hasan-rabin\nPython developer, AI enthusiast, Linux & OS tinkerer\nBangladesh'},
+   whoami:function(){return'rakib-ul-hasan-rabin\nPython & web developer, AI builder, Linux tinkerer\nBangladesh'},
    skills:function(){return'python  bash  c  typescript\npytorch  tensorflow  scikit-learn  huggingface\nfastapi  supabase  firebase  docker\nnextjs  git  github  arch-linux'},
    github:function(){var s=state.gh||{};return'github.com/RuHRabin\n'+s.total+' contributions in the last year\n'+s.days+' active days, longest streak '+s.long+' days · busiest day '+s.best+'\n'+s.repos+' repositories · '+s.followers+' followers'},
    projects:function(){return REPOS.map(function(r){return r.n+'  ('+r.l+', '+ago(r.u)+')'}).join('\n')},

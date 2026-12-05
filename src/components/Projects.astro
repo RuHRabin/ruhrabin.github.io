@@ -4,7 +4,7 @@ import { site, projects } from '../data/site.js';
 import { mergeWork } from '../data/work.js';
 const total = mergeWork(gh.list).length;
 const byName = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r]));
-const items = projects.slice(0, 4).map((p) => {
+const items = projects.filter((p) => p.featured).map((p) => {
   const r = byName.get(p.repo.toLowerCase());
   return { ...p, src: `${site.github}/${p.repo}`, stars: r?.s || 0, updated: r?.u || '' };
 });
