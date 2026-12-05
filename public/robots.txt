@@ -33,4 +33,8 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
+# sitemaps. the index also links the Science sitemap; it is listed on its own as well so every crawler finds it.
+# project sites published under this domain (ruhrbin.site/<repo>/) are listed in sitemap-0.xml.
+# Fixlist lives on its own subdomain and has its own robots.txt: https://check.ruhrbin.site/robots.txt
 Sitemap: https://ruhrbin.site/sitemap-index.xml
+Sitemap: https://ruhrbin.site/Science/sitemap.xml

@@ -1,39 +1,54 @@
+// /llms.txt in the llmstxt.org format: a title, a one-paragraph summary, short facts, then sections of links with notes.
 import type { APIRoute } from 'astro';
 import gh from '../data/github.json';
-import { site } from '../data/site.js';
+import { site, services, projects } from '../data/site.js';
+import { cases } from '../data/cases.js';
+import { facts } from '../data/facts.js';
 import { mergeWork } from '../data/work.js';
 
 export const GET: APIRoute = () => {
   const work = mergeWork(gh.list);
-  const feat = work.filter((p) => p.curated);
-  const body = `# ${site.name} (${site.alt})
+  // curated order (flagships first), without this site itself, which is described under Pages
+  const byRepo = new Map(work.map((p) => [p.repo.toLowerCase(), p]));
+  const curated = projects.map((p) => byRepo.get(p.repo.toLowerCase())).filter((p) => p && p.repo !== 'ruhrabin.github.io');
+  const caseOf = new Map(cases.map((c) => [c.repo.toLowerCase(), c]));
+  const body = `# ${site.name}
 
-> ${site.name}, also known as ${site.alt} or RuHRabin, is a Python and web developer and AI builder from Bangladesh who builds fast websites, Python tools and interactive 3D for the web. He is obsessed with how computers work at the lowest level. He works with Python, C, TypeScript, machine learning and Linux (Arch), and is open to freelance work and collaborations. Contact: ${site.email}.
+> ${site.name} (${site.alt}, @RuHRabin) is a Python and web developer and AI builder from Bangladesh. He builds fast websites, SEO fixes, Python tools and interactive 3D for the web, mostly for small businesses and founders, and is open to freelance work. This file lists his services, case studies and open-source projects.
 
-Key facts:
-- Role: ${site.role}
-- Based in: Bangladesh
-- Daily setup: Arch Linux, Bash
-- Languages: Python, C, TypeScript, Bash
-- Machine learning: PyTorch, TensorFlow, scikit-learn, Hugging Face
-- Backend: FastAPI, Supabase, Firebase, Docker
-- Availability: open to freelance work (${site.email}, project inquiries ${site.email2})
+${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
+
+## Services
+
+${services.map((s) => `- [${s.name}](${site.url}/#services): ${s.price}${s.days ? `, about ${s.days} days` : ''}. ${s.for} Includes: ${s.points.join('; ')}.`).join('\n')}
+
+## Case studies
+
+${cases.map((c) => `- [${c.name}](${site.url}/projects/${c.slug}): ${c.lede}`).join('\n')}
+
+## Projects
+
+${curated.map((p) => {
+    const c = caseOf.get(p.repo.toLowerCase());
+    const links = [p.live && `live at ${p.live}`, `source at ${site.github}/${p.repo}`, c && `case study at ${site.url}/projects/${c.slug}`].filter(Boolean).join(', ');
+    return `- [${p.name}](${p.live || `${site.github}/${p.repo}`}): ${p.kind}. ${p.blurb} Built with ${p.tags.join(', ')}. ${links[0].toUpperCase()}${links.slice(1)}.`;
+  }).join('\n')}
 
 ## Pages
-- [Home](${site.url}/): who he is, focus areas, tech stack, live GitHub activity, an interactive terminal, FAQ and contact
-- [Work](${site.url}/work): every public project, synced from GitHub, with live demos and READMEs
-- [Profile (JSON)](${site.url}/profile.json): machine-readable facts, projects and FAQ
-- [Full context](${site.url}/llms-full.txt): everything on this site as plain text
 
-## Selected projects
-${feat.map((p) => `- [${p.name}](${p.live || `${site.github}/${p.repo}`}): ${p.blurb} (${p.tags.join(', ')})`).join('\n')}
-
-## GitHub
-${gh.total} contributions in the last year, ${work.length} public projects, updated ${gh.updated}: ${site.github}
+- [Home](${site.url}/): who he is, services and prices, selected work, tech stack, GitHub activity, FAQ and contact
+- [Work](${site.url}/work): every public project, synced from GitHub, with screenshots, live demos and READMEs
+- [Profile as JSON](${site.url}/profile.json): the same facts, services, projects and FAQ in machine-readable form
 
 ## Profiles
-- [GitHub](${site.github})
-- [X](${site.x})
+
+- [GitHub](${site.github}): source code of all ${work.length} projects
+- [X](${site.x}): @RuHRabin
+
+## Optional
+
+- [Full context](${site.url}/llms-full.txt): everything on this site as plain text, including the full case studies and the FAQ
+- [Science llms.txt](${site.url}/Science/llms.txt): details of the Science project's 3D modules and sources
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

@@ -2,9 +2,22 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 
-// the GitHub snapshot date doubles as "last modified" in the sitemap, since the site is rebuilt from it every day
-let updated;
-try { updated = JSON.parse(readFileSync(new URL('./src/data/github.json', import.meta.url), 'utf8')).updated; } catch {}
+// GitHub snapshot (src/data/github.json): its date and each repo's last push give the sitemap real "last modified" dates
+let gh = {};
+try { gh = JSON.parse(readFileSync(new URL('./src/data/github.json', import.meta.url), 'utf8')); } catch {}
+const pushed = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r.u]));
+const SITE = process.env.SITE || 'https://ruhrbin.site';
+// other repos published by GitHub Pages under this domain (ruhrbin.site/<repo>/). Science is left out here because it has its own sitemap.
+const projectSites = ['Gargantua', 'earthpulse', 'driving-school-3d', 'Pixel-Perfect-Web'];
+// case-study slug -> repo, for each page's last-modified date (keep in step with src/data/cases.js)
+const caseRepo = { fixlist: 'fixlist', gargantua: 'Gargantua', earthpulse: 'earthpulse', 'driving-school-3d': 'driving-school-3d', science: 'Science' };
+const day = (d) => (d ? new Date(d + 'T00:00:00Z').toISOString() : undefined);
+function lastmod(url) {
+  const path = new URL(url).pathname;
+  const cs = /^\/projects\/([^/]+)$/.exec(path); if (cs) return day(pushed.get((caseRepo[cs[1]] || '').toLowerCase()) || gh.updated);
+  const ps = /^\/([^/]+)\/$/.exec(path); if (ps) return day(pushed.get(ps[1].toLowerCase()));
+  return day(gh.updated); // home and /work show live GitHub data, rebuilt every day
+}
 
 // we use a custom domain (see public/CNAME), so everything is served from the root.
 // if you ever host at user.github.io/repo/ instead, build with BASE=/repo/ and SITE=https://user.github.io
@@ -15,10 +28,10 @@ export default defineConfig({
   build: { inlineStylesheets: 'auto', format: 'file' },
   integrations: [sitemap({
     filter: (page) => !/\/404\/?$/.test(page),
+    customPages: projectSites.map((r) => `${SITE}/${r}/`),
+    customSitemaps: [`${SITE}/Science/sitemap.xml`],
     serialize(item) {
-      item.lastmod = updated ? new Date(updated + 'T00:00:00Z').toISOString() : undefined;
-      item.changefreq = 'daily';
-      item.priority = new URL(item.url).pathname === '/' ? 1.0 : 0.8;
+      item.lastmod = lastmod(item.url);
       return item;
     },
   })],
