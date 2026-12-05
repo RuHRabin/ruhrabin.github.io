@@ -34,12 +34,12 @@ export function mergeWork(repos) {
       repo: r.n, name: c.name || pretty(r.n), kind: c.kind || (r.l ? r.l + ' project' : 'Repository'),
       blurb: c.blurb || r.d || 'No description yet. Open the README to see what is inside.',
       tags: c.tags || (r.t && r.t.length ? r.t.slice(0, 5) : r.l ? [r.l] : []),
-      lang: r.l || '', live: c.live || http(r.h), shot: c.shot || '', stars: r.s || 0, forks: r.f || 0, updated: r.u || '', featured: !!c.featured, curated: !!c.repo,
+      lang: r.l || '', live: c.live || http(r.h), shot: c.shot || '', case: c.case || '', stars: r.s || 0, forks: r.f || 0, updated: r.u || '', featured: !!c.featured, curated: !!c.repo,
     });
   }
   for (const c of projects) { // curated projects still show if GitHub could not be reached
     if (seen.has(c.repo.toLowerCase())) continue;
-    out.push({ repo: c.repo, name: c.name, kind: c.kind, blurb: c.blurb, tags: c.tags, lang: c.tags[0] || '', live: c.live || '', shot: c.shot || '', stars: 0, forks: 0, updated: '', featured: !!c.featured, curated: true });
+    out.push({ repo: c.repo, name: c.name, kind: c.kind, blurb: c.blurb, tags: c.tags, lang: c.tags[0] || '', live: c.live || '', shot: c.shot || '', case: c.case || '', stars: 0, forks: 0, updated: '', featured: !!c.featured, curated: true });
   }
   return out.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
 }
@@ -64,7 +64,7 @@ export function cardHTML(p, i = 0) {
 <h3><button type="button" class="wc-open" data-readme="${esc(p.repo)}">${esc(p.name)}</button></h3>
 <p class="pd">${esc(p.blurb)}</p>
 ${p.tags.length ? `<ul class="pt" aria-label="Built with">${p.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-<div class="pf"><div class="pa">${p.live ? `<a class="btn main" href="${esc(p.live)}" target="_blank" rel="noopener">Try it live<span class="sr"> – ${esc(p.name)}</span></a>` : ''}<a class="btn" href="${src}" target="_blank" rel="noopener">Source<span class="sr"> code of ${esc(p.name)}</span></a><button type="button" class="btn ghost" data-readme="${esc(p.repo)}">README</button></div>
+<div class="pf"><div class="pa">${p.live ? `<a class="btn main" href="${esc(p.live)}" target="_blank" rel="noopener">Try it live<span class="sr"> – ${esc(p.name)}</span></a>` : ''}${p.case ? `<a class="btn" href="/projects/${esc(p.case)}">Case study<span class="sr"> of ${esc(p.name)}</span></a>` : ''}<a class="btn" href="${src}" target="_blank" rel="noopener">Source<span class="sr"> code of ${esc(p.name)}</span></a><button type="button" class="btn ghost" data-readme="${esc(p.repo)}">README</button></div>
 <p class="pm">${p.stars > 0 ? `<span title="GitHub stars">★ ${p.stars}</span>` : ''}${p.updated ? `<time datetime="${esc(p.updated)}">${esc(fmtDate(p.updated))}</time>` : ''}</p></div>
 </div></article>`;
 }

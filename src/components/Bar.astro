@@ -5,9 +5,9 @@ const p = page === 'home' ? '' : '/';
 const links = [['Services', `${p}#services`], ['Work', '/work'], ['Focus', `${p}#focus`], ['Stack', `${p}#stack`], ['Archive', `${p}#archive`], ['Terminal', `${p}#terminal`], ['About', `${p}#about`], ['Contact', `${p}#contact`]];
 ---
 <header id="bar"><div class="bar-in">
-  <a class="logo" href={page === 'home' ? '#hero' : '/'} aria-label={page === 'home' ? 'Rabin, back to top' : 'Rabin, home page'}><img class="rr" src="/logo-64.png" width="30" height="30" alt="" decoding="async" fetchpriority="high" /><span class="lt">~/rabin{page === 'work' && <span class="lt2">/work</span>}</span></a>
+  <a class="logo" href={page === 'home' ? '#hero' : '/'} aria-label={page === 'home' ? 'Rabin, back to top' : 'Rabin, home page'}><img class="rr" src="/logo-64.png" width="30" height="30" alt="" decoding="async" fetchpriority="high" /><span class="lt">~/rabin{page === 'work' && <span class="lt2">/work</span>}{page === 'project' && <span class="lt2">/projects</span>}</span></a>
   <nav id="ws" aria-label="Main"><i id="navhl" aria-hidden="true"></i>
-    {links.map(([t, h]) => <a class="nl" href={h} aria-current={page === 'work' && h === '/work' ? 'page' : undefined}>{t}</a>)}
+    {links.map(([t, h]) => <a class="nl" href={h} aria-current={h === '/work' ? (page === 'work' ? 'page' : page === 'project' ? 'true' : undefined) : undefined}>{t}</a>)}
   </nav>
   <div class="bctl">
     <div class="skin" role="group" aria-label="Interface style"><button type="button" data-skin="linux" aria-pressed="true">Linux</button><button type="button" data-skin="mac" aria-pressed="false">macOS</button></div>
