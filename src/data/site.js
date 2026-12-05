@@ -71,7 +71,7 @@ export const projects = [
   {
     repo: 'Pixel-Perfect-Web', name: 'Lantern Keeper', kind: 'Browser game · Canvas',
     blurb: 'A calm, atmospheric browser game: walk the moonlit shallows, catch falling fireflies, dodge shadow moths and keep your lantern burning. Three difficulty levels, combos and a soundtrack generated live with Web Audio.',
-    tags: ['TypeScript', 'Canvas', 'Web Audio', 'Vite'],
+    tags: ['JavaScript', 'Canvas', 'Web Audio', 'Vite'],
     shot: 'Lantern Keeper title screen: a moonlit night scene with the game title and Calm, Nocturne and Tempest difficulty buttons',
     live: 'https://ruhrbin.site/Pixel-Perfect-Web/',
   },
@@ -80,12 +80,14 @@ export const projects = [
     blurb: 'A neon twin-stick arena shooter in one HTML file with no dependencies. Fight waves of enemies with an AI companion, chain combos up to x8, and play with dual virtual joysticks on phones.',
     tags: ['JavaScript', 'Canvas', 'Web Audio'],
     shot: 'Anime Assault: NYC start screen: a neon title over a night city skyline with a Start Mission button',
+    live: 'https://ruhrbin.site/Anime-Assault-Game/',
   },
   {
     repo: 'WebVid', name: 'WebVid', kind: 'Generative video in the browser',
     blurb: 'Films made entirely in code. SIGNAL is a 24-second film drawn on a canvas with a score synthesized by Web Audio, and exports itself as a real .webm file. Heartstring Studio turns short stories into videos with music, all on your own machine.',
     tags: ['JavaScript', 'Canvas', 'Web Audio', 'MediaRecorder'],
     shot: 'SIGNAL, a film synthesized in the browser: a widescreen frame of a sunset over hills with a play timeline and an Export .webm button',
+    live: 'https://ruhrbin.site/WebVid/',
   },
   {
     repo: 'Dokan-Hisab', name: 'Dokan Hisab', kind: 'Android app',

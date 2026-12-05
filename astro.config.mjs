@@ -8,7 +8,7 @@ try { gh = JSON.parse(readFileSync(new URL('./src/data/github.json', import.meta
 const pushed = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r.u]));
 const SITE = process.env.SITE || 'https://ruhrbin.site';
 // other repos published by GitHub Pages under this domain (ruhrbin.site/<repo>/). Science is left out here because it has its own sitemap.
-const projectSites = ['Gargantua', 'earthpulse', 'driving-school-3d', 'Pixel-Perfect-Web'];
+const projectSites = ['Gargantua', 'earthpulse', 'driving-school-3d', 'Pixel-Perfect-Web', 'Anime-Assault-Game', 'WebVid'];
 // case-study slug -> repo, for each page's last-modified date (keep in step with src/data/cases.js)
 const caseRepo = { fixlist: 'fixlist', gargantua: 'Gargantua', earthpulse: 'earthpulse', 'driving-school-3d': 'driving-school-3d', science: 'Science' };
 const day = (d) => (d ? new Date(d + 'T00:00:00Z').toISOString() : undefined);
