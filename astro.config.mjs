@@ -9,13 +9,15 @@ const pushed = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r.u]));
 const SITE = process.env.SITE || 'https://ruhrbin.site';
 // other repos published by GitHub Pages under this domain (ruhrbin.site/<repo>/). Science is left out here because it has its own sitemap.
 const projectSites = ['Gargantua', 'earthpulse', 'driving-school-3d', 'Pixel-Perfect-Web', 'Anime-Assault-Game', 'WebVid'];
+// single pages inside those project sites that are worth indexing on their own
+const extraPages = ['WebVid/0.html', 'WebVid/nostalgia.html'];
 // case-study slug -> repo, for each page's last-modified date (keep in step with src/data/cases.js)
 const caseRepo = { fixlist: 'fixlist', gargantua: 'Gargantua', earthpulse: 'earthpulse', 'driving-school-3d': 'driving-school-3d', science: 'Science' };
 const day = (d) => (d ? new Date(d + 'T00:00:00Z').toISOString() : undefined);
 function lastmod(url) {
   const path = new URL(url).pathname;
   const cs = /^\/projects\/([^/]+)$/.exec(path); if (cs) return day(pushed.get((caseRepo[cs[1]] || '').toLowerCase()) || gh.updated);
-  const ps = /^\/([^/]+)\/$/.exec(path); if (ps) return day(pushed.get(ps[1].toLowerCase()));
+  const ps = /^\/([^/]+)\/(?:[^/]+\.html)?$/.exec(path); if (ps) return day(pushed.get(ps[1].toLowerCase()));
   return day(gh.updated); // home and /work show live GitHub data, rebuilt every day
 }
 
@@ -28,7 +30,7 @@ export default defineConfig({
   build: { inlineStylesheets: 'auto', format: 'file' },
   integrations: [sitemap({
     filter: (page) => !/\/404\/?$/.test(page),
-    customPages: projectSites.map((r) => `${SITE}/${r}/`),
+    customPages: [...projectSites.map((r) => `${SITE}/${r}/`), ...extraPages.map((p) => `${SITE}/${p}`)],
     customSitemaps: [`${SITE}/Science/sitemap.xml`],
     serialize(item) {
       item.lastmod = lastmod(item.url);
