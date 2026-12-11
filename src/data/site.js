@@ -1,3 +1,6 @@
+// schema.org dates: Google wants a full ISO 8601 date-time with a time zone (e.g. ProfilePage dateModified), not a bare YYYY-MM-DD
+export const isoDate = (d) => (d ? (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T00:00:00+00:00` : d) : undefined);
+
 export const site = {
   name: 'Rakib Ul Hasan Rabin',
   alt: 'RuH Rabin',
