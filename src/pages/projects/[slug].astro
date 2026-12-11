@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Bar from '../../components/Bar.astro';
 import Footer from '../../components/Footer.astro';
 import gh from '../../data/github.json';
-import { site, projects, services } from '../../data/site.js';
+import { site, projects, services, isoDate } from '../../data/site.js';
 import { cases } from '../../data/cases.js';
 import { shotSrc, fmtDate } from '../../data/work.js';
 import '../../styles/work.css';
@@ -26,7 +26,7 @@ const liveLabel = c.live ? c.live.replace(/^https:\/\//, '').replace(/\/$/, '') 
 const ld = [
   { '@type': 'WebPage', '@id': `${url}#page`, url, name: c.title, description: c.description, inLanguage: 'en', isPartOf: { '@id': `${site.url}/#website` },
     author: { '@id': `${site.url}/#person` }, breadcrumb: { '@id': `${url}#crumbs` }, mainEntity: { '@id': `${url}#app` }, primaryImageOfPage: `${site.url}/og/${c.slug}.jpg`,
-    ...(r?.u ? { dateModified: r.u } : {}) },
+    ...(r?.u ? { dateModified: isoDate(r.u) } : {}) },
   { '@type': 'BreadcrumbList', '@id': `${url}#crumbs`, itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
     { '@type': 'ListItem', position: 2, name: 'Work', item: `${site.url}/work` },
