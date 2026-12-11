@@ -1,12 +1,12 @@
 ---
 import gh from '../data/github.json';
 import banner from '../data/banner.json';
-import { site } from '../data/site.js';
+import { site, isoDate } from '../data/site.js';
 let days = 0, best = 0, run = 0, long = 0;
 for (const wk of gh.w) for (const c of wk) { if (!c) continue; if (c[1] > 0) { days++; run++; long = Math.max(long, run); } else run = 0; best = Math.max(best, c[1]); }
 const recent = [...gh.list].sort((a, b) => b.u.localeCompare(a.u)).slice(0, 5);
 const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Open-source repositories by Rakib Ul Hasan Rabin',
-  itemListElement: gh.list.map((r, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'SoftwareSourceCode', name: r.n, description: r.d || undefined, programmingLanguage: r.l || undefined, codeRepository: `${site.github}/${r.n}`, dateModified: r.u || undefined, author: { '@id': `${site.url}/#person` } } })) };
+  itemListElement: gh.list.map((r, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'SoftwareSourceCode', name: r.n, description: r.d || undefined, programmingLanguage: r.l || undefined, codeRepository: `${site.github}/${r.n}`, dateModified: isoDate(r.u), author: { '@id': `${site.url}/#person` } } })) };
 ---
 <section class="sec wrap" id="archive">
   <h2 class="rv">The work lives on GitHub.</h2>
