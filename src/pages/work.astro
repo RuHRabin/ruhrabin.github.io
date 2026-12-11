@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Bar from '../components/Bar.astro';
 import Footer from '../components/Footer.astro';
 import gh from '../data/github.json';
-import { site } from '../data/site.js';
+import { site, isoDate } from '../data/site.js';
 import { mergeWork, cardHTML, fmtDate, shotSrc } from '../data/work.js';
 import '../styles/work.css';
 
@@ -13,9 +13,9 @@ const rest = items.filter((p) => !p.featured);
 const langs = [...new Set(items.map((p) => p.lang).filter(Boolean))].sort();
 const url = `${site.url}/work`;
 const title = `Projects & open-source work – ${site.name} (${site.alt})`;
-const description = `${items.length} open-source projects by ${site.alt}, synced live from GitHub: ${featured.map((p) => p.name).join(', ')} and more. Browser games, data dashboards, Python CLIs and machine learning.`;
+const description = `${items.length} open-source projects by ${site.alt}, synced live from GitHub: browser games, 3D web apps, data dashboards, Python CLIs and machine learning.`;
 const ld = [
-  { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: title, description, inLanguage: 'en', dateModified: gh.updated,
+  { '@type': 'CollectionPage', '@id': `${url}#page`, url, name: title, description, inLanguage: 'en', dateModified: isoDate(gh.updated),
     isPartOf: { '@id': `${site.url}/#website` }, about: { '@id': `${site.url}/#person` }, author: { '@id': `${site.url}/#person` },
     breadcrumb: { '@id': `${url}#crumbs` }, mainEntity: { '@id': `${url}#list` }, primaryImageOfPage: `${site.url}/og-work.jpg` },
   { '@type': 'BreadcrumbList', '@id': `${url}#crumbs`, itemListElement: [
@@ -27,7 +27,7 @@ const ld = [
       url: p.live || `${site.github}/${p.repo}`, codeRepository: `${site.github}/${p.repo}`,
       ...(p.live ? { applicationCategory: /game/i.test(p.kind) ? 'GameApplication' : 'WebApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } } : { programmingLanguage: p.lang || undefined }),
       ...(p.shot ? { image: `${site.url}${shotSrc(p.repo)}`, screenshot: { '@type': 'ImageObject', url: `${site.url}${shotSrc(p.repo)}`, width: 960, height: 600, caption: p.shot } } : {}),
-      keywords: p.tags.join(', ') || undefined, dateModified: p.updated || undefined, author: { '@id': `${site.url}/#person` } } })) },
+      keywords: p.tags.join(', ') || undefined, dateModified: isoDate(p.updated), author: { '@id': `${site.url}/#person` } } })) },
 ];
 ---
 <Base page="work" title={title} description={description} image="og-work.jpg" imageAlt={`Work by ${site.alt}, synced from GitHub`} ld={ld}>
