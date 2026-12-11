@@ -5,7 +5,7 @@ import '../styles/global.css';
 import geistFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import gh from '../data/github.json';
-import { site } from '../data/site.js';
+import { site, isoDate } from '../data/site.js';
 // props: title, description, image (path in /public), noindex, page ('home' | 'work' | '404'), ld (extra JSON-LD nodes for @graph)
 const { title = site.title, description = site.description, image = 'og.jpg', imageAlt = `${site.name} (${site.alt}), Python developer and AI builder`, noindex = false, page = 'home', ld: extra = [] } = Astro.props;
 // clean URLs: /work, not /work.html (GitHub Pages serves both, search engines should only see one)
@@ -24,7 +24,7 @@ const graph = [
   person,
   { '@type': 'WebSite', '@id': `${site.url}/#website`, url: site.url, name: site.alt, alternateName: site.name, inLanguage: 'en', publisher: { '@id': `${site.url}/#person` }, author: { '@id': `${site.url}/#person` } },
 ];
-if (page === 'home') graph.push({ '@type': 'ProfilePage', '@id': `${site.url}/#profile`, url: site.url, name: title, description, inLanguage: 'en', dateModified: gh.updated, mainEntity: { '@id': `${site.url}/#person` }, isPartOf: { '@id': `${site.url}/#website` }, primaryImageOfPage: og });
+if (page === 'home') graph.push({ '@type': 'ProfilePage', '@id': `${site.url}/#profile`, url: site.url, name: title, description, inLanguage: 'en', dateModified: isoDate(gh.updated), mainEntity: { '@id': `${site.url}/#person` }, isPartOf: { '@id': `${site.url}/#website` }, primaryImageOfPage: og });
 graph.push(...extra);
 const ld = { '@context': 'https://schema.org', '@graph': graph };
 // speculation rules: browsers that support them load the other page while you hover a link, so the cinematic transition starts instantly
