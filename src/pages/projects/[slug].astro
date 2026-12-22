@@ -33,7 +33,7 @@ const ld = [
     { '@type': 'ListItem', position: 3, name: c.name, item: url } ] },
   { '@type': ['SoftwareApplication', 'SoftwareSourceCode'], '@id': `${url}#app`, name: c.name, description: c.lede, url: c.live, codeRepository: src, sameAs: [src],
     applicationCategory: /game/i.test(c.kicker) ? 'GameApplication' : 'WebApplication', operatingSystem: 'Any (web browser)',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@id': `${site.url}/#person` }, creator: { '@id': `${site.url}/#person` },
+    isAccessibleForFree: true, author: { '@id': `${site.url}/#person` }, creator: { '@id': `${site.url}/#person` },
     keywords: (p.tags || []).join(', '), image: `${site.url}${img(c.gallery[0][0])}`,
     screenshot: c.gallery.map(([k, cap]) => ({ '@type': 'ImageObject', url: `${site.url}${img(k)}`, width: 960, height: 600, caption: cap })) },
 ];
@@ -113,8 +113,8 @@ const [hk, , halt] = c.gallery[0];
         <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">next.sh</span></div>
         <div class="wb">
           <h2 class="wk-h2">Want something like this?</h2>
-          {svc && <p class="sub">The closest service is <a href={`/#svc-${c.service}`}>{svc.name}</a> ({svc.price}{svc.days ? `, about ${svc.days} days` : ''}). Tell me what you need and I’ll reply within a day or two.</p>}
-          <div class="row"><a class="btn main" href={`mailto:${site.email}?subject=${encodeURIComponent('Project like ' + c.name)}`}>Email me</a><a class="btn" href="/#services">Services &amp; prices</a></div>
+          {svc && <p class="sub">The closest service is <a href={`/#svc-${c.service}`}>{svc.name}</a>{svc.days ? `, usually about ${svc.days} days of work` : ''}. Tell me what you need and I’ll reply within a day or two.</p>}
+          <div class="row"><a class="btn main" href={`mailto:${site.email}?subject=${encodeURIComponent('Project like ' + c.name)}`}>Email me</a><a class="btn" href="/#services">All services</a></div>
         </div>
       </div>
       <nav class="cs-pn" aria-label="More case studies">

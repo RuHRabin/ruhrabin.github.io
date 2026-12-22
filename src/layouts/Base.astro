@@ -1,9 +1,11 @@
 ---
 import '@fontsource-variable/geist';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/stix-two-text';
+import '@fontsource-variable/stix-two-text/wght-italic.css';
 import '../styles/global.css';
 import geistFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import monoFont from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import serifFont from '@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-normal.woff2?url';
 import gh from '../data/github.json';
 import { site, isoDate } from '../data/site.js';
 // props: title, description, image (path in /public), noindex, page ('home' | 'work' | '404'), ld (extra JSON-LD nodes for @graph)
@@ -44,7 +46,7 @@ const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href
   <meta name="format-detection" content="telephone=no" />
   <meta name="view-transition" content="same-origin" />
   <link rel="preload" as="font" type="font/woff2" href={geistFont} crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href={monoFont} crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href={serifFont} crossorigin />
   {!noindex && <link rel="canonical" href={canonical} />}
   <link rel="icon" href="/favicon.ico" sizes="16x16" />
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />

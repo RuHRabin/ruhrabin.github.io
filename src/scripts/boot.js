@@ -71,7 +71,7 @@ export const Loader = {
   async finish() {
     if (off) { root.classList.remove('boot'); if (el) el.remove(); return; }
     for (const k in WEIGHT) prog[k] = 1; recompute(); lastLabel = 'Ready'; fx.send({ t: 'label', v: 'Ready' });
-    await until(() => shown >= 0.995 && formed && (skipped || performance.now() - t0 > 3400)); // let the logo finish forming, even on a fast connection
+    await until(() => shown >= 0.995 && formed && (skipped || performance.now() - t0 > 2000)); // let the logo finish forming, even on a fast connection
     Sfx.boom && Sfx.boom();
     const revealed = new Promise((res) => { revealRes = res; setTimeout(res, 3500); });
     fx.send({ t: 'ignite', skip: skipped }); await revealed; // resolves in the middle of the flash, when the warp is at full speed

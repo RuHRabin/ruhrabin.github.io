@@ -25,7 +25,7 @@ const ld = [
     itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: {
       '@type': p.live ? 'SoftwareApplication' : 'SoftwareSourceCode', name: p.name, description: p.blurb,
       url: p.live || `${site.github}/${p.repo}`, codeRepository: `${site.github}/${p.repo}`,
-      ...(p.live ? { applicationCategory: /game/i.test(p.kind) ? 'GameApplication' : 'WebApplication', operatingSystem: 'Any (web browser)', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } } : { programmingLanguage: p.lang || undefined }),
+      ...(p.live ? { applicationCategory: /game/i.test(p.kind) ? 'GameApplication' : 'WebApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true } : { programmingLanguage: p.lang || undefined }),
       ...(p.shot ? { image: `${site.url}${shotSrc(p.repo)}`, screenshot: { '@type': 'ImageObject', url: `${site.url}${shotSrc(p.repo)}`, width: 960, height: 600, caption: p.shot } } : {}),
       keywords: p.tags.join(', ') || undefined, dateModified: isoDate(p.updated), author: { '@id': `${site.url}/#person` } } })) },
 ];
@@ -44,7 +44,7 @@ const ld = [
       <div class="win glow wk-term" id="wkterm">
         <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">rabin@ruhrbin: ~/work</span></div>
         <div class="wb">
-          <p><span class="p">$</span> gh repo list RuHRabin --source</p>
+          <p><span class="p">›</span> gh repo list RuHRabin --source</p>
           <p class="o" id="wk-sum"><b>{items.length}</b> projects · <b>{gh.total}</b> contributions in the last year · <b>{langs.length}</b> languages</p>
           <p class="o"><span class="fl" id="wk-live" data-live="0"><i></i><b id="wk-state">Snapshot</b></span> <span id="wk-upd">synced at build, {fmtDate(gh.updated)}</span></p>
         </div>

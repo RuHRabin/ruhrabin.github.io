@@ -9,6 +9,7 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 ## What's inside
 
 - **Two desktop skins.** Switch between a Linux (Arch) look and a macOS look. The window buttons really close, minimize and maximize.
+- **The ideas underneath.** Three figures drawn from the equations behind the flagship projects: light paths around a black hole, the golden-angle sunflower (with a slider) and earthquake energy. They are computed at build time in `src/components/Ideas.astro`.
 - **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. It's all generated in code, with no texture downloads.
 - **Cinematic loader.** A galaxy turns into my wordmark while the page loads, then jumps to hyperspace.
 - **Live GitHub section.** Real repositories, activity and a contribution heatmap drawn in ASCII.
@@ -21,7 +22,7 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 
 ## Tech stack
 
-Astro 7, JavaScript, Three.js, Lenis (smooth scrolling), WebAudio, Cloudflare Workers (optional), GitHub Actions and GitHub Pages. Fonts (Geist and JetBrains Mono) are self-hosted through `@fontsource`.
+Astro 7, JavaScript, Three.js, Lenis (smooth scrolling), WebAudio, Cloudflare Workers (optional), GitHub Actions and GitHub Pages. Fonts (STIX Two Text for headings and equations, Geist and JetBrains Mono) are self-hosted through `@fontsource`.
 
 ## Run it locally
 
