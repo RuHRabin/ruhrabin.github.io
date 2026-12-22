@@ -19,7 +19,7 @@ ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 ## Services and prices
 ${services.map((s) => `### ${s.name}\nPrice: ${s.price}${s.days ? `, about ${s.days} days` : ''}\nFor: ${s.for}\nIncludes: ${s.points.join('; ')}`).join('\n\n')}
 
-Ask for a quote: ${site.email}. Free website checkup first: https://check.ruhrbin.site/
+Ask for a quote: ${site.email}.
 
 ## Case studies
 ${cases.map((c) => `### ${c.name}: ${site.url}/projects/${c.slug}

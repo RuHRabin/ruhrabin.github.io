@@ -4,44 +4,6 @@
 
 export const cases = [
   {
-    slug: 'fixlist', repo: 'fixlist', name: 'Fixlist',
-    title: 'Fixlist: free website checkup',
-    description: 'Fixlist tests any website on a simulated phone with Google Lighthouse and turns the results into a plain-English fix list. Built by Rakib Ul Hasan Rabin.',
-    kicker: 'Web app · Website checkup',
-    lede: 'Paste a website and in about 30 seconds Fixlist shows how fast it loads on a phone, what stops Google from showing it, and exactly what to fix, in plain English. No sign-up.',
-    live: 'https://check.ruhrbin.site/', service: 'speed-mobile-fix',
-    facts: [
-      ['What it is', 'A free website checkup for small businesses and the freelancers who help them'],
-      ['How it measures', 'Google PageSpeed Insights runs Lighthouse on a simulated mid-range phone or a computer'],
-      ['What you get', 'A grade, four scores (Speed, Google, Access, Safety) and a fix list ranked by impact'],
-      ['Data stored', 'None. The check runs between your browser and Google, and there is no database'],
-      ['Built with', 'HTML, CSS and plain JavaScript on GitHub Pages'],
-    ],
-    problem: [
-      'Most small-business websites lose visitors before they ever load: big photos, slow first paint, and pages Google cannot read properly. The owners rarely know, because speed tools report scores and jargon instead of telling them what to change.',
-      'Freelancers who could fix these sites face the opposite problem: finding the businesses that need help, and showing them the issue in a way they understand.',
-    ],
-    solution: [
-      'One input box: paste a website, choose phone or computer, and Fixlist asks Google PageSpeed Insights to load the page for real with Lighthouse, the same engine as Chrome’s own audit.',
-      'The report leads with a letter grade and how long the main content takes to show on a phone, then four scores: Speed, Google (search basics), Access (accessibility) and Safety (security and best practice).',
-      'Every problem becomes one plain-English line ranked High or Medium, for example “Photos are 3.4 MB larger than needed”.',
-      'When Google has data from real Chrome visitors to the site, Fixlist shows those Core Web Vitals too.',
-      'Reports can be shared by link (the link reruns the check live) or saved as a PDF.',
-      'A freelancer mode checks up to 10 websites one by one, ranks the worst first, exports the table as CSV, and drafts a personal cold email from each site’s real report.',
-    ],
-    tech: [
-      ['Google PageSpeed Insights API v5', 'Runs Lighthouse and returns lab scores plus real-visitor data when available'],
-      ['Plain JavaScript', 'The whole app: the report, the batch checker and the email writer, with no framework or build step'],
-      ['HTML and CSS', 'A light, fast interface that works on phones'],
-      ['GitHub Pages', 'Static hosting on the check.ruhrbin.site subdomain'],
-    ],
-    gallery: [
-      ['fixlist', 'The home page: one input box next to a sample report', 'Fixlist home page with a website input box and a sample report grading a site C'],
-      ['fixlist-report', 'A full report: grade, load time on a phone and four scores', 'Fixlist sample report for a dental clinic: grade C, 5.4 seconds before the main content shows, and scores for Speed 41, Google 83, Access 76 and Safety 96'],
-      ['fixlist-batch', 'Freelancer mode: check up to 10 sites and rank the worst first', 'Fixlist freelancer section with a box for up to ten websites and steps for finding clients'],
-    ],
-  },
-  {
     slug: 'gargantua', repo: 'Gargantua', name: 'Gargantua',
     title: 'Gargantua: black-hole browser game',
     description: 'Gargantua is a 15-chapter browser game around a black hole, with per-pixel gravitational lensing, time dilation and live NASA data. By Rakib Ul Hasan Rabin.',
@@ -115,43 +77,6 @@ export const cases = [
     gallery: [
       ['earthpulse', 'The live map and charts', 'EarthPulse dashboard: a dark world map of the last day’s earthquakes above magnitude and daily trend charts'],
       ['earthpulse-guide', 'Reading the numbers: magnitude, depth and the tsunami flag in plain language', 'EarthPulse guide explaining magnitude bands from under 3 to 7 and above, why depth matters and what the tsunami flag means'],
-    ],
-  },
-  {
-    slug: 'driving-school-3d', repo: 'driving-school-3d', name: 'Driving School 3D',
-    title: 'Driving School 3D: learn to drive',
-    description: 'Driving School 3D teaches road rules in a three.js town with 8 lessons, a final test, AI traffic and a rules engine. Built by Rakib Ul Hasan Rabin.',
-    kicker: 'Browser game · Three.js',
-    lede: 'A free, open-source 3D driving game that teaches the real rules of the road. Take eight lessons, then pass the final driving test in live traffic. It runs in any modern browser and is tuned for low-end PCs and phones.',
-    live: 'https://ruhrbin.site/driving-school-3d/', service: 'interactive-3d-games',
-    facts: [
-      ['What it is', 'A driving-lesson game with 8 lessons, a final driving test and a free-drive mode'],
-      ['Rules checked', 'Full stops, red lights, turn signals, lane position, speed limits, school zones and pedestrians'],
-      ['Pass mark', 'A score of 80 on the final test, driven in live traffic'],
-      ['Performance', 'Low graphics mode, one merged mesh for the buildings, instanced trees and generated textures'],
-      ['Built with', 'three.js r170, plain JavaScript modules and the Web Audio API, with no build step'],
-    ],
-    problem: [
-      'Road rules are usually learned from a handbook: stop fully at a stop sign, signal before turning, slow down in a school zone. Reading them is easy; practising them safely before getting in a real car is not.',
-      'Many learners also use older laptops or phones, so a driving game that needs a gaming PC leaves them out.',
-    ],
-    solution: [
-      'Eight lessons each teach one rule (gas and brake, lane keeping, stop signs, traffic lights, turn signals, school zones, parking), with tips before you start and instant feedback when you make a mistake.',
-      'A rules engine checks full stops at stop signs, red lights (including right turn on red after a full stop), turn signals, lane position, speed limits, school zones and yielding to pedestrians.',
-      'AI traffic stops at red lights, takes turns at all-way stops, keeps its distance and yields to pedestrians. The final test is one route around town in that traffic, with 80 to pass.',
-      'Three cameras (chase, cockpit and drone), a speedometer, a mini-map and a flashing speed-limit sign keep you aware of the rules while you drive.',
-      'Engine, road, blinker and crash sounds are generated in the browser, and textures are drawn by script, so the game downloads very little.',
-      'For low-end devices: a low graphics mode turns off shadows and antialiasing, the city’s buildings are one merged mesh and the trees are instanced, so there are few draw calls. Touch controls cover phones and tablets.',
-    ],
-    tech: [
-      ['three.js r170 (WebGL)', 'The 3D town, car and traffic'],
-      ['Plain JavaScript ES modules', 'Physics, rules engine, lessons, traffic and HUD, loaded through an import map with no build step'],
-      ['Web Audio API', 'An engine sound that follows gear and RPM, plus every other sound effect'],
-      ['HTML5 Canvas', 'Generated textures and the mini-map'],
-    ],
-    gallery: [
-      ['driving-school-3d', 'Free drive: speedometer, speed-limit sign, score and mini-map', 'Driving School 3D free drive: an orange learner car on a town street with a speedometer, a 30 mph speed-limit sign, a score of 100 and a mini-map'],
-      ['driving-school-3d-lessons', 'The lesson menu: eight lessons, a final test and free drive', 'Driving School 3D lesson menu listing eight lessons, the final driving test and free drive, over the 3D town'],
     ],
   },
   {

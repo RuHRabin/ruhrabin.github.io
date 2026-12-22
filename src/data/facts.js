@@ -11,7 +11,6 @@ export const facts = [
   ['What he builds', 'Fast websites, SEO fixes, Python tools and automation, and interactive 3D and games for the web.'],
   ['Who he works with', 'Small businesses and founders who need a website that loads fast on phones and shows up on Google, and anyone who needs a Python tool or a 3D web experience.'],
   ['Prices', `${priced}. Python tools, automation and 3D work are quoted per project.`],
-  ['Free tool', 'Fixlist (https://check.ruhrbin.site), a free website checkup he built, measures a site with Google Lighthouse and explains what to fix in plain English.'],
   ['Open source', 'The projects on his website are open source, with their code on GitHub at https://github.com/RuHRabin.'],
   ['Languages', 'Python, JavaScript and TypeScript, Kotlin, C and Bash.'],
   ['Tools', 'Three.js and WebGL, Astro, React, FastAPI, scikit-learn, PyTorch, Docker, GitHub Actions and Linux (Arch).'],
