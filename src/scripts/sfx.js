@@ -130,6 +130,9 @@ export const Sfx = {
   tick() { tone({ f: R(1300, 1700), d: 0.09, g: 0.03, type: 'triangle', verb: 0.4 }); noise({ d: 0.01, f: 5000, q: 2, g: 0.03 }); },
   chapter() { tone({ f: 523.25, d: 1.4, g: 0.045, atk: 0.02, verb: 0.9 }); tone({ f: 783.99, d: 1.1, g: 0.02, at: 0.07, verb: 0.9 }); noise({ d: 0.5, f: 900, to: 200, q: 0.7, g: 0.03 }); },
   boom() { tone({ f: 62, to: 26, d: 2.2, g: 0.32, atk: 0.01, verb: 0.5 }); noise({ d: 1.8, type: 'lowpass', f: 900, to: 60, q: 0.6, g: 0.22, atk: 0.01, verb: 0.4 }); noise({ d: 0.12, f: 2400, q: 1, g: 0.1 }); },
+  rumble(d) { const a = ctx(); if (!a) return; const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = brown; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(90, t); f.frequency.linearRampToValueAtTime(320, t + d * 0.45); f.frequency.linearRampToValueAtTime(60, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.4); g.gain.linearRampToValueAtTime(0.12, t + 1.2); g.gain.linearRampToValueAtTime(1.5, t + d * 0.42); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(f); f.connect(g); route(g, { verb: 0.3 }); s.start(t); s.stop(t + d + 0.1); },
+  thud(v, pan) { noise({ d: 0.35, type: 'lowpass', f: 260 + v * 500, to: 70, q: 0.6, g: 0.1 + v * 0.22, pan, verb: 0.4 }); tone({ f: 80, to: 32, d: 0.3, g: v * 0.2, pan }); if (v > 0.6) noise({ d: 0.16, f: R(1800, 4200), q: 1.4, g: 0.06, pan, verb: 0.3 }); },
+  powerDown() { tone({ f: 210, to: 24, d: 1.1, g: 0.16, verb: 0.2 }); noise({ d: 0.9, f: 1200, to: 60, q: 0.7, g: 0.06 }); },
   wind(v) { if (!wind || !ac) return; const q = Math.round(Math.min(3, v) * 40); if (q === lastW) return; lastW = q; const t = ac.currentTime; wind.gain.setTargetAtTime(Math.min(0.07, v * 0.03), t, 0.1); if (amb) amb.wf.frequency.setTargetAtTime(450 + Math.min(3, v) * 450, t, 0.1); },
 };
 

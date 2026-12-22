@@ -1,185 +1,51 @@
-// loader visuals. loaderEngine has no imports and uses no outside variables on purpose,
-// so boot.js can run it inside a web worker on an OffscreenCanvas. that way it keeps animating smoothly
-// even when the main thread is busy. if workers aren't available it just runs on the main thread.
-//
-// the idea: a spiral galaxy spins in the dark. while the page loads, stars leave it and fly along curved paths
-// to form the wordmark from left to right (so the logo is the progress bar). at 100% the dotted letters turn solid,
-// a light sweep crosses them, and everything jumps to hyperspace into the 3D scene.
-export function loaderEngine(cv, mk, post) {
-  const TAU = Math.PI * 2, clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
-  const ctx = cv.getContext('2d', { alpha: false }), sc = mk(2, 2), g = sc.getContext('2d'), b1 = mk(2, 2), g1 = b1.getContext('2d'), b2 = mk(2, 2), g2 = b2.getContext('2d'), hc = mk(2, 2), hg = hc.getContext('2d');
-  const MONO = '500 12px ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace';
-  let W = 0, H = 0, D = 1, cx = 0, cy = 0, bwPx = 0, iwPx = 1, ihPx = 1, Rg = 1, diag = 1;
-  let pts = null, img = null, iw = 1, ih = 0.2, bwf = 0.8, bwmax = 1300;
-  let NF = 0, NS = 0, N = 0, X, Y, VX, VY, TX, TY, TH, SD, SZ, ST, AN, RR, RT, KK, DX, DY, R0, SP, EX, EY, EDX, EDY, ER, ESP, ESZ, ED;
-  let uiA = 0, uiY = 0, uiX0 = 0, uiX1 = 0, target = 0, shown = 0, label = 'Initialising', prevLabel = '', labelA = 1, t = 0, lock = 0, formed = false, settled = 0, skip = false, phase = 0, pt = 0, chargeD = 0.6, warpD = 1, revealed = false, closed = false, started = false, lastT = 0, lastPost = 0, seed = 7, OX = 0, OY = 0;
-  const NE = 1400, rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const PAL = [], MV = [];
-  for (let k = 0; k < 32; k++) { const u = k / 31; PAL.push('rgb(' + Math.round(255 - 110 * u) + ',' + Math.round(212 - 12 * u) + ',' + Math.round(158 + 97 * u) + ')'); } // galaxy colors: warm in the middle, blue at the arms
-  for (let k = 0; k < 16; k++) { const u = k / 15; MV.push('rgb(' + Math.round(222 + 33 * u) + ',' + Math.round(236 - 14 * u) + ',' + Math.round(255 - 79 * u) + ')'); } // colors while forming: cool white when slow, warm when fast
-  const gs = mk(64, 64), gx = gs.getContext('2d'); { const q = gx.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.22, 'rgba(255,238,215,.5)'); q.addColorStop(1, 'rgba(255,190,140,0)'); gx.fillStyle = q; gx.fillRect(0, 0, 64, 64); }
-
-  const omega = (u) => 0.2 * Math.pow(u + 0.08, -0.75);
-  function orb(i, a) { const e = RR[i] * Rg, lx = Math.cos(a) * e, ly = Math.sin(a) * e * 0.42 + (SD[i] - 0.5) * Rg * 0.05 * (1 - RR[i]), c = 0.9492, s = -0.3146; OX = cx + lx * c - ly * s; OY = cy + lx * s + ly * c; }
-  function layout() {
-    cx = W / 2; cy = H * 0.455; diag = Math.hypot(W, H); Rg = diag * 0.34; bwPx = Math.min(W * bwf, bwmax); iwPx = Math.max(1, iw * bwPx); ihPx = Math.max(1, ih * bwPx);
-    hc.width = Math.max(2, Math.ceil(iwPx * D)); hc.height = Math.max(2, Math.ceil(ihPx * D));
-    for (let i = 0; i < NF; i++) { TX[i] = cx + pts[2 * i] * bwPx; TY[i] = cy + pts[2 * i + 1] * bwPx; }
+// the loader's picture: a black hole, ray-traced per pixel. its accretion disk ignites and spreads as the site loads; at 100% you fall in,
+// and the event horizon opens onto the page. loaderEngine uses no outside variables on purpose, so boot.js can run it in a web worker
+// on an OffscreenCanvas: it stays smooth while the main thread builds the 3D scene.
+export function loaderEngine(cv, post) {
+  const FS = `#version 300 es
+precision highp float; uniform vec2 R; uniform float T,P,D,A,K; out vec4 o;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+vec3 sky(vec3 d){vec3 c=vec3(0.);vec2 u=vec2(atan(d.z,d.x)*3.2,d.y*5.);for(float k=1.;k<3.;k++){vec2 g=u*(14.*k),i=floor(g),f=fract(g)-.5;float r=h(i+k*17.);if(r>.93)c+=vec3(.75,.86,1.)*smoothstep(.16,0.,length(f-vec2(h(i+3.)-.5,h(i+7.)-.5)*.6))*(r-.93)*13.;}
+ float b=exp(-pow(dot(d,normalize(vec3(.25,.95,.3)))*3.4,2.));c+=mix(vec3(.10,.13,.24),vec3(.34,.24,.2),n(u*1.7))*b*(.35+.65*n(u*4.))*.32;return c;}
+vec4 disk(vec3 p,vec3 v,float r){float R1=mix(3.1,11.5,P),e=smoothstep(R1,R1-1.8,r)*smoothstep(2.75,3.3,r);if(e<=0.)return vec4(0.);
+ float a=atan(p.z,p.x),w=7.*pow(r,-1.5),t0=fract(T*.12),t1=fract(T*.12+.5);
+ #define SW(t) n(vec2(r*2.6-T*.05,0.)+vec2(cos(a+w*t*8.),sin(a+w*t*8.))*3.+r*vec2(.7,.3))*.55+n(vec2(r*6.,0.)+vec2(cos(a+w*t*8.),sin(a+w*t*8.))*8.)*.45
+ float s=mix(SW(t0),SW(t1),abs(t0*2.-1.)); s=smoothstep(.18,.92,s);
+ vec3 dir=normalize(vec3(-p.z,0.,p.x)); float be=dot(dir,-normalize(v))*sqrt(.5/max(r-1.,.6)),g=pow(1./(1.-be*.92),3.);
+ float q=clamp((r-3.)/8.,0.,1.); vec3 c=mix(vec3(1.,.93,.80),mix(vec3(1.,.62,.24),vec3(.72,.2,.06),smoothstep(.3,1.,q)),smoothstep(0.,.35,q));
+ c=mix(c,vec3(.78,.88,1.),clamp((g-1.3)*.35,0.,.6)); float I=(.35+1.5*s)*g*pow(3./r,1.35)*2.1; return vec4(c*I,clamp(e*(.35+.8*s),0.,1.)*e);}
+void main(){
+ vec2 u=(gl_FragCoord.xy-.5*R)/min(R.x,R.y*1.1); u.y-=.075*(1.-D);
+ float inc=mix(.16,.05,D),cd=mix(27.-3.*P,1.55,1.-pow(1.-D,2.4)),ro=.16*sin(T*.1)*(1.-D)-.2; u=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*u;
+ vec3 pos=vec3(0.,sin(inc),-cos(inc))*cd,f=normalize(-pos),r=normalize(cross(vec3(0,1,0),f)),up=cross(f,r),v=normalize(f*mix(1.28,.72,D)+u.x*r+u.y*up);
+ pos+=v*h(gl_FragCoord.xy)*1.1; vec3 L=cross(pos,v);float L2=dot(L,L);vec3 col=vec3(0.);float tr=1.,cap=0.,mr=1e3;
+ for(int i=0;i<130;i++){float r2=dot(pos,pos),rr=sqrt(r2);mr=min(mr,rr);if(rr<1.02){cap=1.;break;}if(rr>34.&&dot(pos,v)>0.)break;
+  float dt=clamp(rr*.11,.05,1.6);if(abs(pos.y)<dt*1.2&&rr<13.)dt=max(.045,dt*.6);vec3 q=pos;v+=-1.5*L2*pos/(r2*r2*rr)*dt;pos+=v*dt;
+  if(q.y*pos.y<0.){float k=q.y/(q.y-pos.y);vec3 c=mix(q,pos,k);vec4 d=disk(c,v,length(c));col+=d.rgb*d.a*tr;tr*=1.-d.a*.82;if(tr<.03)break;}}
+ if(cap<.5)col+=sky(normalize(v))*tr*(1.+D*1.5);
+ col+=vec3(1.,.86,.66)*exp(-pow((mr-1.5)*7.,2.))*(.12+.5*P)*tr*(1.-cap); // the photon ring
+ col*=K; col=1.-exp(-col*1.25); col=pow(col,vec3(.92)); float vg=dot(u,u); col*=1.-.35*vg*(1.-D);
+ float a=1.-cap*A; a*=1.-smoothstep(.72,1.,A*1.0)*smoothstep(.0,1.,D); o=vec4(col*a,a);
+}`;
+  const VS = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(p,0.,1.);}', raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
+  let W = 0, H = 0, sc = 0.62, target = 0, shown = 0, t = 0, last = 0, dive = -1, fast = false, told = false, closed = false, sent = 0, slow = 0, u = {}, first = 0;
+  const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }), g = gl ? null : cv.getContext('2d');
+  if (gl) {
+    const mk = (y, s) => { const x = gl.createShader(y); gl.shaderSource(x, s); gl.compileShader(x); return x; }, p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) post({ t: 'err', v: gl.getProgramInfoLog(p) }); gl.useProgram(p); for (const k of 'RTPDAK') u[k] = gl.getUniformLocation(p, k); gl.bindVertexArray(gl.createVertexArray());
   }
-  function build() {
-    NF = pts ? pts.length / 2 : 0; NS = W < 700 ? 800 : 1700; N = NF + NS;
-    const f = (n) => new Float32Array(n); X = f(N); Y = f(N); VX = f(N); VY = f(N); TX = f(N); TY = f(N); TH = f(N); SD = f(N); SZ = f(N); AN = f(N); RR = f(N); RT = f(N); KK = f(N); DX = f(N); DY = f(N); R0 = f(N); SP = f(N); ST = new Uint8Array(N);
-    ED = f(NE); EX = f(NE); EY = f(NE); EDX = f(NE); EDY = f(NE); ER = f(NE); ESP = f(NE); ESZ = f(NE);
-    for (let i = 0; i < N; i++) {
-      const u = Math.pow(rnd(), 1.45) * 0.96 + 0.04, arm = rnd() < 0.5 ? 0 : Math.PI; RR[i] = u;
-      AN[i] = arm + 3.3 * Math.log(1 + u * 5.2) + (rnd() + rnd() + rnd() - 1.5) * (0.55 + 0.9 * (1 - u)); // two spiral arms with some random scatter
-      SD[i] = rnd(); SZ[i] = i < NF ? 1.35 + rnd() * 0.75 : 0.55 + rnd() * 1.15; KK[i] = 0.8 + rnd() * 0.45;
-      if (i < NF) TH[i] = clamp(0.03 + 0.9 * ((pts[2 * i] + 0.5) * 0.78 + rnd() * 0.22), 0, 0.985); // stars leave left to right, with a bit of randomness
-    }
-    layout();
+  const size = () => { cv.width = Math.max(2, Math.round(W * sc)); cv.height = Math.max(2, Math.round(H * sc)); if (gl) gl.viewport(0, 0, cv.width, cv.height); }, ease = (x) => x * x * (3 - 2 * x);
+  function draw(now) {
+    if (closed) return; const raw = (now - (last || now)) / 1000, dt = Math.min(0.1, raw); last = now; first = first || now; t += dt;
+    if (raw > 0.11 && sc > 0.13) { sc = Math.max(0.13, sc * 0.45); size(); } // no graphics card: trace far fewer rays at once
+    else if (dt > 0.03 && dive < 0) { if (++slow > 4 && sc > 0.26) { sc *= 0.78; slow = 0; size(); } } else slow = Math.max(0, slow - 0.5); // weaker graphics cards trace fewer rays
+    shown += (target - shown) * Math.min(1, dt * (fast ? 14 : 5)); if (target > 0.999 && shown > 0.985) shown = 1;
+    if (dive >= 0) { dive += Math.min(0.3, raw) / (fast ? 0.85 : 1.35); if (dive > 0.3 && !told) { told = true; post({ t: 'reveal' }); } }
+    const d = Math.max(0, Math.min(1, dive)), k = Math.min(1, (now - first) / 500);
+    if (gl) { gl.uniform2f(u.R, cv.width, cv.height); gl.uniform1f(u.T, t + d * 2); gl.uniform1f(u.P, 0.12 + 0.88 * ease(shown)); gl.uniform1f(u.D, d * d * (1.6 - 0.6 * d)); gl.uniform1f(u.A, Math.max(0, Math.min(1, (d - 0.28) / 0.6))); gl.uniform1f(u.K, k * (0.55 + 0.6 * shown + d * 1.2)); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    else if (g) { const w = cv.width, h = cv.height, r = Math.min(w, h) * (0.16 + d * 1.6); g.clearRect(0, 0, w, h); g.globalAlpha = 1 - d; g.fillStyle = '#03050a'; g.fillRect(0, 0, w, h); g.lineWidth = r * 0.05; g.strokeStyle = '#ffd9a0'; g.beginPath(); g.arc(w / 2, h / 2, r, -1.57, -1.57 + 6.283 * shown); g.stroke(); g.globalAlpha = 1; }
+    if (now - sent > 60 || shown === 1) { sent = now; post({ t: 'st', shown, formed: shown === 1 }); }
+    raf(draw);
   }
-  function release(i) { // give the star its orbit speed so it leaves the galaxy on a natural curve
-    orb(i, AN[i]); const x0 = OX, y0 = OY; orb(i, AN[i] + omega(RR[i]) * 0.016); X[i] = x0; Y[i] = y0; VX[i] = (OX - x0) / 0.016; VY[i] = (OY - y0) / 0.016; ST[i] = 1; RT[i] = 0;
-  }
-  function step(dt) {
-    shown += (target - shown) * (1 - Math.exp(-dt * (skip ? 7 : 2.3))); if (target - shown < 4e-4) shown = target;
-    labelA = Math.min(1, labelA + dt * 4);
-    if (phase === 0 || phase === 1) {
-      settled = 0;
-      for (let i = 0; i < N; i++) {
-        const s = ST[i];
-        if (s === 0) { AN[i] += omega(RR[i]) * dt; if (i < NF && shown >= TH[i]) release(i); }
-        else if (s === 1) {
-          RT[i] += dt; const ramp = sm(0, 0.65, RT[i]), k = (12 + 56 * ramp) * KK[i], c = 2 * Math.sqrt(k) * 0.56;
-          const dx = TX[i] - X[i], dy = TY[i] - Y[i], d = Math.hypot(dx, dy) + 1e-3, sw = 360 * (1 - ramp) * Math.min(1, d / 240); // spring toward the target (a little underdamped so it overshoots) plus some swirl
-          VX[i] += (k * dx - c * VX[i] - (dy / d) * sw) * dt; VY[i] += (k * dy - c * VY[i] + (dx / d) * sw) * dt; X[i] += VX[i] * dt; Y[i] += VY[i] * dt;
-          if (d < 0.8 && Math.abs(VX[i]) + Math.abs(VY[i]) < 7) { ST[i] = 2; X[i] = TX[i]; Y[i] = TY[i]; }
-        } else settled++;
-      }
-      formed = NF === 0 ? shown > 0.995 : shown > 0.995 && settled >= NF * 0.97;
-    }
-    lock += ((formed || phase > 0 ? 1 : 0) - lock) * (1 - Math.exp(-dt * 3.2));
-  }
-  function ui(ua) {
-    uiA = 0;
-    if (ua < 0.01 || !pts) return;
-    const x0 = cx - bwPx / 2, x1 = cx + bwPx / 2, y = cy + ihPx / 2 + Math.max(26, H * 0.05), hx = x0 + shown * bwPx;
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = ua * 0.09; g.fillStyle = '#cfe0ff'; g.fillRect(x0, y, bwPx, 1);
-    const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#ff8a50'); gr.addColorStop(0.5, '#fff0d4'); gr.addColorStop(1, '#4cb8ff');
-    g.globalAlpha = ua; g.fillStyle = gr; g.fillRect(x0, y - 0.5, Math.max(0, shown * bwPx), 2);
-    g.globalAlpha = ua * 0.85 * sm(0.004, 0.05, shown); g.drawImage(gs, hx - 14, y - 13, 28, 28);
-    uiA = ua; uiY = y; uiX0 = x0; uiX1 = x1;
-  }
-  function uiText(c) {
-    if (uiA < 0.01 || !pts) return; const ua = uiA, y = uiY, x0 = uiX0, x1 = uiX1, fs = Math.max(11, Math.round(Math.min(W, 1400) / 105));
-    c.setTransform(D, 0, 0, D, 0, 0); c.globalCompositeOperation = 'source-over'; c.font = MONO.replace('12px', fs + 'px'); if ('letterSpacing' in c) c.letterSpacing = '1.5px'; c.textBaseline = 'top'; c.fillStyle = '#c6d4ea'; c.textAlign = 'left';
-    c.globalAlpha = ua * 0.7 * (1 - labelA); c.fillText(prevLabel.toUpperCase(), x0, y + 20 - 5 * labelA); c.globalAlpha = ua * 0.7 * labelA; c.fillText(label.toUpperCase(), x0, y + 20 + 5 * (1 - labelA));
-    c.textAlign = 'right'; c.globalAlpha = ua * 0.9; c.fillStyle = '#eef4ff'; c.fillText(('00' + Math.round(shown * 100)).slice(-3) + '%', x1, y + 20);
-  }
-  function drawLoad() {
-    const ch = phase === 1 ? sm(0, 1, pt / chargeD) : 0, boost = 1 + ch * 1.4;
-    g.setTransform(D, 0, 0, D, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = 'rgba(3,5,10,.3)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-    const gr = Rg * 0.42; g.globalAlpha = (0.2 - 0.12 * shown) * sm(0, 1.5, t) * (1 + ch * 0.6); g.drawImage(gs, cx - gr, cy - gr * 0.5, gr * 2, gr); // glow in the galaxy center
-    const fadeIn = sm(0, 1.4, t), bx = (((t * 0.42) % 2.4) - 0.5) * bwPx + cx - bwPx / 2, k0 = 1 - 0.012 * ch;
-    g.beginPath();
-    for (let i = 0; i < N; i++) {
-      const s = ST[i]; let x, y, a, col, z = SZ[i];
-      if (s === 0) { orb(i, AN[i]); x = OX; y = OY; const u = RR[i]; col = PAL[(u * 31) | 0]; a = (0.2 + 0.55 * SD[i]) * (0.76 + 0.24 * Math.sin(t * 2.4 + SD[i] * 41)) * fadeIn * (i >= NF ? 0.85 : 1) * (0.4 + 0.6 * sm(0, 0.4, u)); z *= 1.15 - 0.45 * u; }
-      else {
-        x = s === 2 ? cx + (TX[i] - cx) * k0 : X[i]; y = s === 2 ? cy + (TY[i] - cy) * k0 : Y[i]; const sp = s === 1 ? Math.hypot(VX[i], VY[i]) : 0;
-        col = MV[Math.min(15, (sp / 28) | 0)]; a = (0.7 + 0.3 * Math.sin(t * 3.1 + SD[i] * 53)) * (1 - 0.82 * lock) * boost;
-        if (s === 2) { const q = (TX[i] - bx) / (bwPx * 0.06); a += 1.1 * Math.exp(-q * q) * lock; } else if (sp > 70) { g.moveTo(x - VX[i] * 0.02, y - VY[i] * 0.02); g.lineTo(x, y); }
-      }
-      g.globalAlpha = a > 1 ? 1 : a; g.fillStyle = col; g.fillRect(x - z * 0.5, y - z * 0.5, z, z);
-    }
-    g.globalAlpha = 0.5; g.strokeStyle = 'rgb(255,226,186)'; g.lineWidth = 1; g.stroke(); // curved trails behind the flying stars
-    if (img && lock > 0.01) { // sharp text fades in over the dots, with a light sweep
-      hg.globalCompositeOperation = 'source-over'; hg.clearRect(0, 0, hc.width, hc.height); hg.drawImage(img, 0, 0, hc.width, hc.height); hg.globalCompositeOperation = 'source-atop';
-      const p = ((t * 0.42) % 2.4) / 2.4 * 1.8 - 0.4, w0 = hc.width, q = hg.createLinearGradient(w0 * (p - 0.14), 0, w0 * (p + 0.14), 0); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(0.5, 'rgba(255,248,236,.8)'); q.addColorStop(1, 'rgba(255,255,255,0)');
-      hg.fillStyle = q; hg.fillRect(0, 0, w0, hc.height); hg.globalCompositeOperation = 'source-over';
-      g.globalAlpha = lock * 0.5 * (1 + ch * 0.5); g.drawImage(hc, cx - iwPx / 2, cy - ihPx / 2, iwPx, ihPx);
-    }
-    ui(1 - sm(0, 0.35, pt / chargeD) * (phase === 1 ? 1 : 0));
-  }
-  function drawWarp() {
-    g.setTransform(D, 0, 0, D, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = 'rgba(3,5,10,.62)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-    const v0 = diag * 0.5, fade = (0.5 + 0.3 * sm(0, 0.25, pt)) * (1 - sm(0.95, 1.7, pt));
-    const lines = (n, get, wOf, col, lw) => { // batched streaks: each star flies outward and speeds up, and the streak gets longer with speed
-      g.beginPath();
-      for (let i = 0; i < n; i += 2) {
-        if (wOf(i) !== lw) continue; const d = get(i), p = d.p; if (p <= 0) continue;
-        const trv = v0 * (0.1 * p + 6.4 * Math.pow(p, 3.2) / 3.2), len = v0 * (0.1 + 6.4 * Math.pow(p, 2.2)) * 0.045 * d.s, d1 = d.r + trv * d.s;
-        g.moveTo(cx + d.x * (d1 - len), cy + d.y * (d1 - len)); g.lineTo(cx + d.x * d1, cy + d.y * d1);
-      }
-      g.strokeStyle = col; g.lineWidth = lw * (0.55 + pt * 0.55); g.stroke();
-    };
-    const dd = { x: 0, y: 0, r: 0, s: 1, p: 0 }, gd = (i) => { dd.x = DX[i]; dd.y = DY[i]; dd.r = R0[i]; dd.s = SP[i]; dd.p = pt; return dd; }, ge = (i) => { dd.x = EDX[i]; dd.y = EDY[i]; dd.r = ER[i]; dd.s = ESP[i]; dd.p = pt - ED[i]; return dd; };
-    g.globalAlpha = fade; lines(N, gd, (i) => (SZ[i] > 1.75 ? 1.4 : 0.8), 'rgb(232,243,255)', 1.4); lines(N, gd, (i) => (SZ[i] > 1.75 ? 1.4 : 0.8), 'rgb(255,226,190)', 0.8);
-    g.globalAlpha = fade * 1.15; lines(NE, ge, (i) => (ESZ[i] > 1.3 ? 1.4 : 0.8), 'rgb(206,228,255)', 1.4); lines(NE, ge, (i) => (ESZ[i] > 1.3 ? 1.4 : 0.8), 'rgb(255,240,220)', 0.8);
-    const f = sm(0.12, 0.46, pt) * (1 - sm(0.46, 1.0, pt)) * 0.3; if (f > 0.01) { const r = diag * 0.55, q = g.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, 'rgba(255,250,240,1)'); q.addColorStop(0.35, 'rgba(190,220,255,.55)'); q.addColorStop(1, 'rgba(120,170,255,0)'); g.globalAlpha = f; g.fillStyle = q; g.fillRect(0, 0, W, H); }
-    if (img && pt < 0.3) { g.globalAlpha = (1 - sm(0, 0.3, pt)) * 0.9; g.drawImage(hc, cx - iwPx / 2, cy - ihPx / 2, iwPx, ihPx); }
-  }
-  function compose() {
-    const ch = phase === 1 ? sm(0, 1, pt / chargeD) : 0, z = phase === 2 ? 1.02 + 0.14 * sm(0, 1, pt) : 1 + 0.02 * ch, ox = (1 - z) * cv.width * 0.5, oy = (1 - z) * cv.height * 0.455;
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#03050a'; ctx.fillRect(0, 0, cv.width, cv.height);
-    g1.globalCompositeOperation = 'copy'; g1.drawImage(sc, 0, 0, b1.width, b1.height); g2.globalCompositeOperation = 'copy'; g2.drawImage(b1, 0, 0, b2.width, b2.height);
-    ctx.setTransform(z, 0, 0, z, ox, oy); ctx.drawImage(sc, 0, 0);
-    const ba = 0.34 + 0.32 * ch + (phase === 2 ? 0.05 * sm(0, 0.4, pt) : 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ba; ctx.drawImage(b1, 0, 0, cv.width, cv.height); ctx.globalAlpha = ba * 1.15; ctx.drawImage(b2, 0, 0, cv.width, cv.height);
-    if (phase < 2) uiText(ctx); else uiA = 0;
-  }
-  function startWarp() {
-    phase = 2; pt = 0;
-    for (let i = 0; i < N; i++) { const s = ST[i], x = s === 2 || s === 1 ? (s === 2 ? TX[i] : X[i]) : (orb(i, AN[i]), OX), y = s === 2 || s === 1 ? (s === 2 ? TY[i] : Y[i]) : OY; let dx = x - cx, dy = y - cy; const r = Math.hypot(dx, dy); if (r < 3) { const a = rnd() * TAU; dx = Math.cos(a); dy = Math.sin(a); } else { dx /= r; dy /= r; } DX[i] = dx; DY[i] = dy; R0[i] = Math.min(r, diag * 0.9); SP[i] = 0.55 + rnd() * 0.9; }
-    for (let i = 0; i < NE; i++) { const a = rnd() * TAU; EDX[i] = Math.cos(a); EDY[i] = Math.sin(a); ER[i] = Math.pow(rnd(), 2) * diag * 0.12; ED[i] = rnd() * 0.75; ESP[i] = 0.5 + rnd() * 0.95; ESZ[i] = 0.7 + rnd() * 1.3; }
-  }
-  function frame(now) {
-    if (closed) return;
-    const dt = clamp(((lastT ? now - lastT : 16) / 1000), 0.001, 0.05); lastT = now; t += dt;
-    if (!N && W && (pts || t > 0.8)) build();
-    if (N) {
-      if (phase === 1) { pt += dt; if (pt >= chargeD) startWarp(); }
-      else if (phase === 2) { pt += dt / warpD; if (!revealed && pt > 0.4) { revealed = true; post({ t: 'reveal' }); } if (pt > 2.1) { closed = true; post({ t: 'end' }); return; } }
-      step(dt); if (phase === 2) drawWarp(); else drawLoad();
-    } else { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#03050a'; g.fillRect(0, 0, sc.width, sc.height); }
-    compose();
-    if (now - lastPost > 50) { lastPost = now; post({ t: 'st', shown, formed }); }
-    sched();
-  }
-  const sched = () => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(frame) : setTimeout(() => frame(performance.now()), 16));
-  return {
-    msg(m) {
-      switch (m.t) {
-        case 'size': W = m.w; H = m.h; D = Math.min(m.d || 1, 1.5); cv.width = sc.width = Math.round(W * D); cv.height = sc.height = Math.round(H * D);
-          b1.width = Math.max(2, Math.ceil(cv.width / 4)); b1.height = Math.max(2, Math.ceil(cv.height / 4)); b2.width = Math.max(2, Math.ceil(cv.width / 12)); b2.height = Math.max(2, Math.ceil(cv.height / 12));
-          ctx.imageSmoothingEnabled = g1.imageSmoothingEnabled = g2.imageSmoothingEnabled = true; if (N) layout(); if (!started) { started = true; sched(); } break;
-        case 'pts': pts = m.pts; bwf = m.bwf; bwmax = m.bwmax; img = m.img; iw = m.iw; ih = m.ih; if (N) { build(); } break;
-        case 'p': target = Math.max(target, m.v); break;
-        case 'label': if (m.v !== label) { prevLabel = label; label = m.v; labelA = 0; } break;
-        case 'skip': skip = true; break;
-        case 'ignite': if (phase === 0) { skip = !!m.skip; chargeD = skip ? 0.12 : 0.6; warpD = skip ? 0.65 : 1; phase = 1; pt = 0; if (!N) { phase = 2; } } break;
-        case 'close': closed = true; break;
-      }
-    },
-  };
-}
-
-// turns the wordmark into star target positions (relative to its width) plus a sharp bitmap of the text.
-// needs the real page font, so it runs on the main thread and the result goes to the worker once.
-export async function sampleWordmark(W, H) {
-  const portrait = W < H * 0.9, lines = portrait ? ['RUHR', 'ABIN'] : ['RUHRABIN'], bwf = portrait ? 0.84 : 0.8, bwmax = portrait ? 640 : 1300, bw = Math.min(W * bwf, bwmax);
-  const fam = '"Geist Variable","Geist","Helvetica Neue",Arial,system-ui,sans-serif';
-  try { if (document.fonts) await Promise.race([document.fonts.load('800 100px "Geist Variable"'), new Promise((r) => setTimeout(r, 1200))]); } catch (e) { /* no font? system sans is fine */ }
-  const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); x.font = '800 100px ' + fam;
-  const lw = (s) => { let w = 0; for (const ch of s) w += x.measureText(ch).width; return w; }, fs = 100 * bw * (portrait ? 0.8 : 0.84) / Math.max(...lines.map(lw));
-  const lh = fs * 0.78, pad = Math.ceil(fs * 0.14); c.width = Math.ceil(bw + pad * 2); c.height = Math.ceil(lines.length * lh * 1.18 + pad * 2);
-  x.font = '800 ' + fs + 'px ' + fam; x.fillStyle = '#eef4ff'; x.textBaseline = 'alphabetic';
-  lines.forEach((s, li) => { const Lw = lw(s), gap = s.length > 1 ? (bw - Lw) / (s.length - 1) : 0; let px = pad; for (const ch of s) { x.fillText(ch, px, pad + li * lh * 1.18 + fs * 0.74); px += x.measureText(ch).width + gap; } });
-  const d = x.getImageData(0, 0, c.width, c.height).data; let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) ink++;
-  const want = portrait ? 1700 : W < 1000 ? 2700 : 3900, step = Math.max(1, Math.sqrt(ink / want)), out = [];
-  for (let yy = 0; yy < c.height; yy += step) for (let xx = 0; xx < c.width; xx += step) {
-    const jx = xx + (Math.random() - 0.5) * step, jy = yy + (Math.random() - 0.5) * step, ix = Math.min(c.width - 1, Math.max(0, jx | 0)), iy = Math.min(c.height - 1, Math.max(0, jy | 0));
-    if (d[(iy * c.width + ix) * 4 + 3] > 128) out.push((jx - c.width / 2) / bw, (jy - c.height / 2) / bw);
-  }
-  const bmp = typeof createImageBitmap === 'function' ? await createImageBitmap(c) : c;
-  return { pts: new Float32Array(out), img: bmp, iw: c.width / bw, ih: c.height / bw, bwf, bwmax };
+  return { msg(m) { if (m.t === 'size') { W = m.w; H = m.h; size(); if (!last) { raf(draw); } } else if (m.t === 'p') target = Math.max(target, m.v); else if (m.t === 'skip') fast = true; else if (m.t === 'ignite') { if (m.skip) fast = true; if (dive < 0) dive = 0; } else if (m.t === 'close') closed = true; } };
 }

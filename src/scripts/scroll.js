@@ -39,7 +39,7 @@ function loop(n) {
   SC.p = clamp(y / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1);
   const pp = SC.p.toFixed(4); if (pp !== lastP) { lastP = pp; prog.style.setProperty('--p', pp); rail.style.setProperty('--rp', pp); }
   const hp = reduce ? 0 : clamp(SC.y / (vh * 0.9), 0, 1); if (Math.abs(hp - SC.hp) > 0.0005) { SC.hp = hp; hero.style.setProperty('--hp', hp.toFixed(4)); }
-  const dim = Math.min(0.8, clamp(y / (vh * 0.9), 0, 1) * 0.62 + (ready ? 0.18 * clamp((y - wTop + vh) / vh, 0, 1) * clamp((wEnd - y) / vh, 0, 1) : 0)).toFixed(2); if (dim !== lastDim) { lastDim = dim; vig.style.setProperty('--dim', dim); } // past the hero the sky steps back so text stays readable
+  const dim = Math.min(0.8, clamp(y / (vh * 0.9), 0, 1) * 0.62 + (ready ? 0.18 * clamp((y - wTop + vh) / vh, 0, 1) * clamp((wEnd - y) / vh, 0, 1) : 0)).toFixed(2); if (dim !== lastDim) { lastDim = dim; SC.calm = +dim > 0.7; vig.style.setProperty('--dim', dim); } // past the hero the sky steps back so text stays readable
   if (ready && vw > 760 && pd) {
     const p = clamp((y - pinTop) / Math.max(1, pinH - vh), 0, 1), tx = -p * pd;
     const fpv = p.toFixed(4), fcv = '0' + (Math.min(3, Math.round(p * 3)) + 1); if (fpv !== lastFp) { lastFp = fpv; fb.style.setProperty('--fp', fpv); } if (fcv !== lastFc) { lastFc = fcv; fc.textContent = fcv; }

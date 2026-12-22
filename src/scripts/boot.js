@@ -1,82 +1,54 @@
-// loader controller. the drawing itself is in bootfx.js and runs in a web worker, so it doesn't stutter while the main thread
-// is busy building the galaxy and compiling shaders. this file handles the progress bar, sound, skip and the hand-off:
-// at 100% the logo flashes into hyperspace and the 3D scene fades in underneath.
+// loader controller. the picture is in bootfx.js and runs in a web worker; this file handles progress, sound, skipping and the fall
+// through the horizon: the page (and the 3D scene's own jump) starts underneath while the hole opens.
 import { $, root, reduce } from './lib.js';
 import { Sfx, syncSnd } from './sfx.js';
-import { loaderEngine, sampleWordmark } from './bootfx.js';
+import { loaderEngine } from './bootfx.js';
 
-const el = $('#boot');
-const off = !el || !root.classList.contains('boot') || reduce;
-const WEIGHT = { fonts: 0.08, engine: 0.22, galaxy: 0.38, shaders: 0.22, sys: 0.1 };
-const prog = {}, t0 = performance.now(), sr = $('#bsr');
-let target = 0, shown = 0, formed = false, skipped = false, lastMark = 0, revealRes = null, fx = null, cv = !off && $('#bootfx');
-let lastPts = null, lastLabel = 'Initialising';
+const el = $('#boot'), off = !el || !root.classList.contains('boot') || reduce;
+const WEIGHT = { fonts: 0.08, engine: 0.3, galaxy: 0.22, shaders: 0.3, sys: 0.1 }, prog = {}, t0 = performance.now(), sr = $('#bsr'), num = $('#bnum'), lab = $('#blab');
+let target = 0, shown = 0, formed = false, skipped = false, mark = 0, onReveal = null, fx = null, cv = !off && $('#bootfx');
 
 const onMsg = (m) => {
-  if (m.t === 'st') {
-    shown = m.shown; formed = m.formed; const v = Math.round(shown * 100);
-    if (v >= lastMark + 10) { lastMark = v - (v % 10); if (sr) sr.textContent = 'Loading ' + lastMark + '%'; if (Sfx.tick) Sfx.tick(); }
-  } else if (m.t === 'reveal' && revealRes) revealRes();
+  if (m.t === 'st') { shown = m.shown; formed = m.formed; const v = Math.round(shown * 100); if (num && num.textContent !== String(v)) num.textContent = v; if (v >= mark + 10) { mark = v - (v % 10); if (sr) sr.textContent = 'Loading ' + mark + '%'; Sfx.tick(); } }
+  else if (m.t === 'reveal' && onReveal) onReveal(); else if (m.t === 'err') console.warn('loader shader:', m.v);
 };
-const sizeMsg = () => ({ t: 'size', w: innerWidth, h: innerHeight, d: devicePixelRatio || 1 });
-
-function useMainThread(canvas) { // plan B: run the same engine on the main thread
-  const eng = loaderEngine(canvas, (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }, onMsg);
-  fx = { send: (m) => eng.msg(m), close: () => eng.msg({ t: 'close' }) };
-}
+const size = () => ({ t: 'size', w: innerWidth, h: innerHeight });
+function onMain(c) { const e = loaderEngine(c, onMsg); fx = { send: (m) => e.msg(m), close: () => e.msg({ t: 'close' }) }; } // plan B: the same engine on the main thread
 function startFx() {
-  if (typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined' && 'transferControlToOffscreen' in cv) {
+  if (typeof Worker !== 'undefined' && 'transferControlToOffscreen' in cv) {
     try {
-      const src = 'const E=' + loaderEngine.toString() + ';let eng=null;onmessage=function(e){var m=e.data;if(m.t==="init")eng=E(m.cv,function(w,h){return new OffscreenCanvas(w,h)},function(r){postMessage(r)});else if(eng)eng.msg(m)};';
-      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(url), oc = cv.transferControlToOffscreen();
-      w.onmessage = (e) => onMsg(e.data);
-      w.onerror = () => { // worker got blocked or crashed: use a fresh canvas and carry on on the main thread
-        w.terminate(); const n = cv.cloneNode(false); cv.replaceWith(n); cv = n; useMainThread(n);
-        fx.send(sizeMsg()); if (lastPts) fx.send(lastPts); fx.send({ t: 'label', v: lastLabel }); fx.send({ t: 'p', v: target });
-      };
-      w.postMessage({ t: 'init', cv: oc }, [oc]);
-      fx = { send: (m, tr) => w.postMessage(m, tr || []), close: () => { w.terminate(); URL.revokeObjectURL(url); } };
-      return;
-    } catch (e) { /* ignore it, the main thread takes over below */ }
+      const url = URL.createObjectURL(new Blob(['const E=' + loaderEngine.toString() + ';let e=null;onmessage=function(v){var m=v.data;if(m.t==="init")e=E(m.cv,function(r){postMessage(r)});else if(e)e.msg(m)};'], { type: 'text/javascript' })), w = new Worker(url), oc = cv.transferControlToOffscreen();
+      w.onmessage = (e) => onMsg(e.data); w.onerror = () => { w.terminate(); const n = cv.cloneNode(false); cv.replaceWith(n); cv = n; onMain(n); fx.send(size()); fx.send({ t: 'p', v: target }); };
+      w.postMessage({ t: 'init', cv: oc }, [oc]); fx = { send: (m) => w.postMessage(m), close: () => { w.terminate(); URL.revokeObjectURL(url); } }; return;
+    } catch { /* the main thread takes over below */ }
   }
-  useMainThread(cv);
+  onMain(cv);
 }
-async function sendWordmark() {
-  try {
-    const s = await sampleWordmark(innerWidth, innerHeight), msg = { t: 'pts', pts: s.pts, img: s.img, iw: s.iw, ih: s.ih, bwf: s.bwf, bwmax: s.bwmax };
-    lastPts = { ...msg, pts: s.pts.slice() }; fx.send(msg, [s.pts.buffer, ...(typeof ImageBitmap !== 'undefined' && s.img instanceof ImageBitmap ? [s.img] : [])]);
-  } catch (e) { console.warn('wordmark sampling failed', e); }
-}
-
+const skip = () => { skipped = true; fx?.send({ t: 'skip' }); };
 if (!off) {
-  el.classList.add('on'); startFx(); fx.send(sizeMsg()); sendWordmark();
-  let rt = 0, portrait = innerWidth < innerHeight * 0.9;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fx.send(sizeMsg()); const p = innerWidth < innerHeight * 0.9; if (p !== portrait) { portrait = p; sendWordmark(); } }, 120); });
-  const cb = $('#bsnd'); if (cb) cb.checked = Sfx.on; if (cb) cb.addEventListener('change', () => { Sfx.set(cb.checked); syncSnd(); if (cb.checked) Sfx.power(); });
-  const skip = () => { skipped = true; fx.send({ t: 'skip' }); };
-  // people who already watched the full intro get the quick version: it still plays, but without the forced wait
-  let seen = false; try { seen = localStorage.getItem('rr-seen') === '1'; } catch (e) {}
-  if (seen) skip();
-  const sk = $('#bskip'); if (sk) sk.addEventListener('click', skip);
-  document.addEventListener('keydown', (e) => { if (root.classList.contains('boot') && (e.key === 'Escape' || e.key === 'Enter')) skip(); });
-  setTimeout(() => root.classList.remove('boot'), 25000); // just in case something hangs, never leave the loader up forever
+  el.classList.add('on'); startFx(); fx.send(size()); addEventListener('resize', () => fx?.send(size()));
+  const cb = $('#bsnd'); if (cb) { cb.checked = Sfx.on; cb.addEventListener('change', () => { Sfx.set(cb.checked); syncSnd(); if (cb.checked) Sfx.power(); }); }
+  let seen = false; try { seen = localStorage.getItem('rr-seen') === '1'; } catch { /* private mode */ } if (seen) skip(); // returning visitors get the short version
+  $('#bskip')?.addEventListener('click', skip); document.addEventListener('keydown', (e) => { if (root.classList.contains('boot') && (e.key === 'Escape' || e.key === 'Enter')) skip(); });
+  setTimeout(() => root.classList.remove('boot'), 20000); // never leave the loader up forever
 }
-const until = (fn) => new Promise((res) => { (function w() { if (fn()) res(); else setTimeout(w, 40); })(); });
-const recompute = () => { let t = 0; for (const k in WEIGHT) t += WEIGHT[k] * (prog[k] || 0); target = Math.max(target, t); if (fx) fx.send({ t: 'p', v: target }); };
-
+const until = (fn) => new Promise((res) => { (function w() { if (fn()) res(); else setTimeout(w, 30); })(); });
+const sum = () => { let t = 0; for (const k in WEIGHT) t += WEIGHT[k] * (prog[k] || 0); target = Math.max(target, t); fx?.send({ t: 'p', v: target }); };
 export const Loader = {
-  begin(id, text) { prog[id] = prog[id] || 0; if (off || !fx) return; lastLabel = text; fx.send({ t: 'label', v: text }); },
-  progress(id, f) { prog[id] = Math.max(prog[id] || 0, Math.min(1, f)); recompute(); },
-  done(id) { prog[id] = 1; recompute(); },
+  begin(id, text) { prog[id] = prog[id] || 0; if (!off && lab) lab.textContent = text; },
+  progress(id, f) { prog[id] = Math.max(prog[id] || 0, Math.min(1, f)); sum(); },
+  done(id) { prog[id] = 1; sum(); },
   async finish() {
-    if (off) { root.classList.remove('boot'); if (el) el.remove(); return; }
-    for (const k in WEIGHT) prog[k] = 1; recompute(); lastLabel = 'Ready'; fx.send({ t: 'label', v: 'Ready' });
-    await until(() => shown >= 0.995 && formed && (skipped || performance.now() - t0 > 2000)); // let the logo finish forming, even on a fast connection
-    Sfx.boom && Sfx.boom();
-    const revealed = new Promise((res) => { revealRes = res; setTimeout(res, 3500); });
-    fx.send({ t: 'ignite', skip: skipped }); await revealed; // resolves in the middle of the flash, when the warp is at full speed
-    try { localStorage.setItem('rr-seen', '1'); } catch (e) {}
-    Sfx.chime(); root.classList.remove('boot'); el.classList.add('out'); // show the scene under the fading overlay, then the 3D jump starts
-    setTimeout(() => { fx.close(); el.remove(); }, 1200);
+    if (off) { root.classList.remove('boot'); el?.remove(); return; }
+    for (const k in WEIGHT) prog[k] = 1; sum(); if (lab) lab.textContent = 'Crossing the horizon';
+    await until(() => shown >= 0.995 && formed && (skipped || performance.now() - t0 > 1500));
+    Sfx.boom(); const open = new Promise((r) => { onReveal = r; setTimeout(r, 2500); }); el.classList.add('dive'); fx.send({ t: 'ignite', skip: skipped }); await open;
+    try { localStorage.setItem('rr-seen', '1'); } catch { /* private mode */ }
+    Sfx.chime(); root.classList.remove('boot'); setTimeout(() => { el.classList.add('out'); }, skipped ? 500 : 850); setTimeout(() => { fx.close(); fx = null; el.remove(); }, skipped ? 900 : 1500);
   },
 };
+// the way back in: plays the fall again, for whoever solves the mission in the terminal
+export async function fall() {
+  if (reduce) return; const c = document.createElement('canvas'); c.className = 'fallfx'; document.body.append(c); let done; const p = new Promise((r) => { done = r; }), e = loaderEngine(c, (m) => { if (m.t === 'st' && m.formed) e.msg({ t: 'ignite' }); if (m.t === 'reveal') done(); });
+  e.msg({ t: 'p', v: 1 }); e.msg(size()); setTimeout(done, 9000); await p; setTimeout(() => { e.msg({ t: 'close' }); c.remove(); }, 1500);
+}

@@ -1,0 +1,31 @@
+/* the terminal window, and the programs that take it over */
+#term .wt{user-select:none}
+#tty,.scr{height:min(470px,68svh);position:relative;z-index:2;background:rgba(4,7,12,.72);font:400 .9rem/1.55 var(--mono);font-variant-ligatures:none}
+#tty{overflow-y:auto;overflow-x:hidden;padding:16px 20px;cursor:text;overscroll-behavior:contain;scrollbar-width:thin}
+#tty.hid{display:none}
+#log{white-space:pre-wrap;overflow-wrap:anywhere}#log div{min-height:1.55em}
+#log .p,#ps{color:var(--ok);font-weight:600}#log .p.su,#ps.su{color:var(--err)}#ps.ask{color:var(--ink);font-weight:400}
+#boot-tty{margin:0;color:var(--muted)}
+#tf{display:flex;gap:1ch;align-items:flex-start}#tf[hidden]{display:none}#tf.off{opacity:0;height:0;overflow:hidden}
+#ps{white-space:pre;flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis}
+.ln{position:relative;flex:1;min-width:0;min-height:1.55em}
+#mir{white-space:pre-wrap;overflow-wrap:anywhere}
+#mir .cur{outline:1px solid var(--ink);outline-offset:-1px}.foc #mir .cur{background:var(--ink);color:#04060a;outline:0;animation:curb 1.1s steps(1) infinite}@keyframes curb{50%{background:transparent;color:inherit}}
+#mir .sel{background:var(--a);color:var(--on-a)}
+#ti{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;font:400 16px/1.4 var(--mono);background:none;cursor:text}
+.meas{position:absolute;visibility:hidden;white-space:pre}
+#tty:has(#ti:focus-visible){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 45%,transparent)}
+.tx-b{font-weight:700}.tx-r{background:var(--ink);color:#04060a}
+.tx-f0{color:#3b4356}.tx-f1{color:#ff7a70}.tx-f2{color:#6fdc9b}.tx-f3{color:#f0c674}.tx-f4{color:#74b7ff}.tx-f5{color:#d59bff}.tx-f6{color:#6adbe6}.tx-f7{color:#e9eef6}
+.tx-g0{background:#1b2130}.tx-g1{background:#e0574f}.tx-g2{background:#4cc27f}.tx-g3{background:#e2b04a}.tx-g4{background:#4a92e6}.tx-g5{background:#b06ee6}.tx-g6{background:#43b9c6}.tx-g7{background:#dfe5ee}
+.scr{display:flex;flex-direction:column;outline:0;overflow:hidden}
+.scr .full{flex:1;min-height:0;margin:0;padding:14px 18px;overflow:auto;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin}.scr canvas.full{padding:0;width:100%;height:100%;cursor:pointer}
+.ed-top{background:var(--ink);color:#04060a;padding:2px 12px;white-space:pre;overflow:hidden}
+.ed{flex:1;min-height:0;resize:none;border:0;outline:0;background:none;color:var(--ink);font:400 max(16px,.9rem)/1.5 var(--mono);padding:10px 16px;caret-color:var(--ink)}.ed.norm::selection{background:var(--ink);color:#04060a}
+.ed-msg{padding:0 16px;min-height:1.6em;color:var(--warn);white-space:pre-wrap}.ed-bot{padding:2px 16px 8px;min-height:1.9em;display:flex;gap:18px;flex-wrap:wrap}
+.ed-bot button,.ed-touch button{font:inherit;color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer}.ed-bot b{background:var(--ink);color:#04060a;padding:0 5px;margin-right:4px;font-weight:600}
+.ed-touch{display:none;gap:8px;padding:0 14px 10px}.ed-touch button{background:var(--fill-2);border-radius:8px;padding:8px 14px}@media (pointer:coarse){.ed-touch{display:flex}}
+.qs{padding-top:14px}.qs .danger{color:var(--err)}
+.wm-max #tty,.wm-max .scr{flex:1;height:auto;min-height:0}
+@media (max-width:560px){#tty,.scr{font-size:.8rem;height:62svh}#tty{padding:14px}}
+@media (prefers-reduced-motion:reduce){.foc #mir .cur{background:var(--ink)}}

@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { root, SC, state } from './lib.js';
 import { Sfx } from './sfx.js';
+import { paintSky } from './sky.js';
 
 const V = THREE.Vector3, TAU = Math.PI * 2;
 const R = (a, b) => a + Math.random() * (b - a);
@@ -153,27 +154,11 @@ function makeRock() {
 }
 const SPRITE = (rgb) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; };
 
-async function bakeSky(onP) {
-  const W = 2048, H = 1024, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  x.fillStyle = '#01020a'; x.fillRect(0, 0, W, H);
-  const n = eq(12.857, 27.13).normalize(), gc = eq(17.761, -28.94), u = gc.clone().sub(n.clone().multiplyScalar(gc.dot(n))).normalize(), v = n.clone().cross(u).normalize(); // real galactic plane and center
-  const B = { w: SPRITE('255,226,190'), b: SPRITE('200,216,255'), r: SPRITE('255,170,140'), d: SPRITE('1,2,8') };
-  const G = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2;
-  const core = (t) => { const d = Math.min(t, TAU - t); return 0.2 + 0.8 * Math.exp(-Math.pow(d / 0.9, 2)); };
-  function at(t, off) { const p = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(v, Math.sin(t)).addScaledVector(n, off).normalize(); return { x: (0.5 - Math.atan2(p.z, p.x) / TAU) * W, y: (0.5 - Math.asin(p.y) / Math.PI) * H, lat: Math.asin(p.y) }; }
-  function put(sp, q, r, al, sy) {
-    const sx = 1 / Math.max(0.2, Math.cos(q.lat)); x.globalAlpha = al;
-    for (const o of [0, -W, W]) { const X = q.x + o; if (X < -r * sx - 2 || X > W + r * sx + 2) continue; x.save(); x.translate(X, q.y); x.scale(sx, sy || 1); x.drawImage(sp, -r, -r, r * 2, r * 2); x.restore(); }
-  }
-  const jobs = [];
-  for (let i = 0; i < 3800; i++) jobs.push(() => { const t = Math.random() * TAU, q = at(t, G() * 0.16 * (1 + 0.6 * Math.random())), b = core(t); put(Math.random() < 0.5 ? B.w : Math.random() < 0.8 ? B.b : B.r, q, (14 + Math.random() * 60) * (0.6 + b * 0.8), (0.018 + Math.random() * 0.03) * b * 1.3); });
-  for (let i = 0; i < 700; i++) jobs.push(() => { const t = Math.random() * TAU, q = at(t, G() * 0.06 + (Math.random() < 0.5 ? -1 : 1) * 0.02), b = core(t); put(B.d, q, 8 + Math.random() * 34, (0.06 + Math.random() * 0.09) * b, 0.5); });
-  [['255,80,130', 0.9, 0.2, 90, 0.1], ['90,200,210', 3.8, -0.1, 120, 0.07], ['180,120,255', 5.2, 0.3, 80, 0.05]].forEach((a) => jobs.push(() => { const q = at(a[1], a[2]), s = SPRITE(a[0]); put(s, q, a[3], a[4]); }));
-  for (let i = 0; i < 7000; i++) jobs.push(() => { const t = Math.random() * TAU, q = at(t, G() * 0.2), b = core(t); if (Math.random() > b + 0.1) return; x.globalAlpha = 0.12 + Math.random() * 0.5; x.fillStyle = Math.random() < 0.5 ? '#fff' : '#ffe9cf'; x.fillRect(q.x, q.y, 1, 1); });
-  for (let i = 0; i < 3500; i++) jobs.push(() => { x.globalAlpha = 0.1 + Math.random() * 0.45; x.fillStyle = '#dfe8ff'; x.fillRect(Math.random() * W, Math.random() * H, 1, 1); });
-  const step = 450; for (let i = 0; i < jobs.length; i += step) { for (let j = i; j < Math.min(jobs.length, i + step); j++) jobs[j](); onP((i + step) / jobs.length); await frame(); }
-  x.globalAlpha = 1;
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; t.anisotropy = 4; return t;
+async function bakeSky(from) { // the panorama is painted in a worker (sky.worker.js); here only if that failed
+  let img = null; try { img = from && await from; } catch { /* fall through */ }
+  if (!img) img = paintSky(2048, 1024, (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; });
+  const t = img instanceof HTMLCanvasElement ? new THREE.CanvasTexture(img) : new THREE.Texture(img); if (!(img instanceof HTMLCanvasElement)) t.flipY = false;
+  t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; t.anisotropy = 4; return t;
 }
 
 function makeStars() {
@@ -210,14 +195,14 @@ function makeStreaks() {
   const l = new THREE.LineSegments(g, m); l.frustumCulled = false; l.visible = false; return l;
 }
 
-export async function init(onP) {
+export async function init(onP, sky2d) {
   try {
     cvs = document.createElement('canvas'); cvs.id = 'gl'; cvs.setAttribute('aria-hidden', 'true'); document.body.prepend(cvs);
     renderer = new THREE.WebGLRenderer({ canvas: cvs, antialias: false, powerPreference: 'high-performance', alpha: false });
     renderer.debug.onShaderError = () => { failed = true; }; window.__const = () => toggleConstellations();
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92; renderer.setClearColor(0x01020a, 1);
     scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 2200);
-    skyTex = await bakeSky((p) => onP(p * 0.8));
+    skyTex = await bakeSky(sky2d); onP(0.7); await frame();
     const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 32), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false })); scene.add(sky);
     stars = makeStars(); scene.add(stars);
     earth = new THREE.Group(); earth.position.set(0, -21.5, -10);
@@ -272,7 +257,8 @@ let lastFov = -1;
 
 function loop(now) {
   if (!ready || document.hidden) { running = false; return; }
-  running = true; const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+  running = true; if (SC.calm && introT >= 1 && now - last < 30) { requestAnimationFrame(loop); return; } // dimmed behind the works: 30 frames a second is plenty
+  const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
   U.time.value += dt; px += (tx - px) * 0.05; py += (ty - py) * 0.05;
   if (SC.vel > 1.8) state.warp = Math.max(state.warp, Math.min(0.55, (SC.vel - 1.8) * 0.25));
   const w = state.warp; state.warp = Math.max(0, w - dt * 0.5); U.warp.value = w;
@@ -298,6 +284,6 @@ function loop(now) {
   tMet -= dt * (1 + SC.vel); if (tMet < 0 && !meteor.visible) { tMet = R(8, 16); meteor.position.set(R(-22, 8), R(8, 16), -40); meteor.visible = true; meteor.userData.t = 0; Sfx.meteor(); }
   if (meteor.visible) { const m = meteor.userData; m.t += dt; meteor.position.x += 60 * dt; meteor.position.y -= 24 * dt; meteor.material.opacity = Math.max(0, Math.sin(Math.min(1, m.t / 0.7) * Math.PI)); if (m.t > 0.7) meteor.visible = false; }
   composer.render();
-  if (quality > 0) { slow = dt > 0.026 ? slow + 1 : Math.max(0, slow - 1); if (slow > 45) { quality--; slow = 0; resize(); } }
+  if (quality > 0) { slow = dt > (SC.calm ? 0.05 : 0.026) ? slow + 1 : Math.max(0, slow - 1); if (slow > 45) { quality--; slow = 0; resize(); } }
   requestAnimationFrame(loop);
 }
