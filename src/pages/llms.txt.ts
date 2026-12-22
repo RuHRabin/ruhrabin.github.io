@@ -20,7 +20,7 @@ ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 
 ## Services
 
-${services.map((s) => `- [${s.name}](${site.url}/#services): ${s.price}${s.days ? `, about ${s.days} days` : ''}. ${s.for} Includes: ${s.points.join('; ')}.`).join('\n')}
+${services.map((s) => `- [${s.name}](${site.url}/#services): ${s.for}${s.days ? ` Takes about ${s.days} days.` : ''} Includes: ${s.points.join('; ')}.`).join('\n')}
 
 ## Case studies
 
@@ -36,7 +36,7 @@ ${curated.map((p) => {
 
 ## Pages
 
-- [Home](${site.url}/): who he is, services and prices, selected work, tech stack, GitHub activity, FAQ and contact
+- [Home](${site.url}/): who he is, selected work, the ideas behind it, services, tech stack, GitHub activity, FAQ and contact
 - [Work](${site.url}/work): every public project, synced from GitHub, with screenshots, live demos and READMEs
 - [Profile as JSON](${site.url}/profile.json): the same facts, services, projects and FAQ in machine-readable form
 

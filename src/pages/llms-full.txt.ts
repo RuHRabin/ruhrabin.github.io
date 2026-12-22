@@ -16,10 +16,10 @@ ${site.description}
 ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 - GitHub activity: ${gh.total} contributions in the last year, ${repos.length} public projects (snapshot ${gh.updated})
 
-## Services and prices
-${services.map((s) => `### ${s.name}\nPrice: ${s.price}${s.days ? `, about ${s.days} days` : ''}\nFor: ${s.for}\nIncludes: ${s.points.join('; ')}`).join('\n\n')}
+## Services
+${services.map((s) => `### ${s.name}\nFor: ${s.for}${s.days ? `\nTime: about ${s.days} days` : ''}\nIncludes: ${s.points.join('; ')}`).join('\n\n')}
 
-Ask for a quote: ${site.email}.
+Discuss a project: ${site.email}.
 
 ## Case studies
 ${cases.map((c) => `### ${c.name}: ${site.url}/projects/${c.slug}

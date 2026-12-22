@@ -3,11 +3,11 @@
 import { $, $$, h, reduce, SC } from './lib.js';
 import { Sfx } from './sfx.js';
 
-const prog = $('#prog'), hero = $('#hero'), pin = $('#focus'), hx = $('#hx'), cards = $$('#hx .win'), fc = $('#fc'), fb = $('.fbar');
+const prog = $('#prog'), vig = $('#vig'), hero = $('#hero'), pin = $('#focus'), hx = $('#hx'), cards = $$('#hx .win'), fc = $('#fc'), fb = $('.fbar');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const CH = [['hero', 'Home'], ['services', 'Services'], ['selected', 'Work'], ['focus', 'Focus'], ['stack', 'Stack'], ['archive', 'Archive'], ['terminal', 'Terminal'], ['about', 'About'], ['contact', 'Contact']];
+const CH = [['hero', 'Home'], ['selected', 'Work'], ['ideas', 'Ideas'], ['services', 'Services'], ['focus', 'Focus'], ['stack', 'Stack'], ['archive', 'Archive'], ['terminal', 'Terminal'], ['about', 'About'], ['contact', 'Contact']];
 let vw = innerWidth, vh = innerHeight, pinTop = 0, pinH = 0, pd = 0, centers = [], tops = [], cur = -1, prevY = scrollY, last = 0, ready = false;
-let lastP = -1, lastFp = -1, lastTx = NaN, lastFc = '', bw = 0, bh = 0; // guards so we only touch styles/text when a value actually changed
+let lastP = -1, lastDim = '', lastFp = -1, lastTx = NaN, lastFc = '', bw = 0, bh = 0; // guards so we only touch styles/text when a value actually changed
 const railLinks = [];
 
 const mq = $$('.mq').map((e) => { const inner = e.firstElementChild; e.appendChild(inner.cloneNode(true)); e.appendChild(inner.cloneNode(true)); return { e, w: 0, x: 0, dir: +e.dataset.dir, sp: +e.dataset.sp }; });
@@ -38,6 +38,7 @@ function loop(n) {
   SC.p = clamp(y / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1);
   const pp = SC.p.toFixed(4); if (pp !== lastP) { lastP = pp; prog.style.setProperty('--p', pp); rail.style.setProperty('--rp', pp); }
   const hp = reduce ? 0 : clamp(SC.y / (vh * 0.9), 0, 1); if (Math.abs(hp - SC.hp) > 0.0005) { SC.hp = hp; hero.style.setProperty('--hp', hp.toFixed(4)); }
+  const dim = (clamp(y / (vh * 0.9), 0, 1) * 0.62).toFixed(2); if (dim !== lastDim) { lastDim = dim; vig.style.setProperty('--dim', dim); } // past the hero the sky steps back so text stays readable
   if (ready && vw > 760 && pd) {
     const p = clamp((y - pinTop) / Math.max(1, pinH - vh), 0, 1), tx = -p * pd;
     const fpv = p.toFixed(4), fcv = '0' + (Math.min(3, Math.round(p * 3)) + 1); if (fpv !== lastFp) { lastFp = fpv; fb.style.setProperty('--fp', fpv); } if (fcv !== lastFc) { lastFc = fcv; fc.textContent = fcv; }

@@ -87,18 +87,18 @@ export const projects = [
   },
 ];
 
-// what I sell.
+// what I offer.
 // `proof` lists repos from `projects` above that show the work.
 export const services = [
-  { name: 'Speed & mobile fix', price: '$90', min: 90, days: '3', for: 'Your site is slow or broken on phones.',
+  { name: 'Speed & mobile fix', days: '3', for: 'Your site is slow or broken on phones.',
     points: ['Compress and resize images', 'Remove what slows the first load', 'Fix layout on phones', 'Before / after report'], proof: ['ruhrabin.github.io'] },
-  { name: 'Google basics', price: '$60', min: 60, days: '2', for: 'Google does not show your site, or shows it badly.',
+  { name: 'Google basics', days: '2', for: 'Google does not show your site, or shows it badly.',
     points: ['Titles and descriptions for every page', 'Sitemap and Search Console setup', 'Fix broken links and missing alt text', 'Business details Google can read'], proof: ['Science'] },
-  { name: 'New fast website', price: 'from $250', min: 250, from: true, days: '7', for: 'You need a website that loads fast and brings in customers.',
+  { name: 'New fast website', days: '7', for: 'You need a website that loads fast and brings in customers.',
     points: ['Up to 5 pages, built to score 90+', 'Works great on phones', 'Contact or booking form', 'Free hosting setup'], proof: ['earthpulse', 'ruhrabin.github.io'] },
-  { name: 'Python tools & automation', price: 'Quote', for: 'You have repetitive work, messy data or a model to try.',
+  { name: 'Python tools & automation', for: 'You have repetitive work, messy data or a model to try.',
     points: ['Scripts and command-line tools', 'APIs with FastAPI', 'Data cleaning and machine learning'], proof: ['Schemify', 'Bangla-Sentiment'] },
-  { name: 'Interactive 3D & games', price: 'Quote', for: 'You want a product viewer, simulation or game in the browser.',
+  { name: 'Interactive 3D & games', for: 'You want a product viewer, simulation or game in the browser.',
     points: ['Three.js and WebGL scenes', 'Browser games that run on phones', 'Sound made with Web Audio'], proof: ['Gargantua', 'Science'] },
 ];
 
@@ -111,7 +111,6 @@ export const faq = [
   { q: 'What technologies does Rabin use?', a: 'Python, Bash, C and TypeScript. PyTorch, TensorFlow, scikit-learn and Hugging Face for machine learning. FastAPI, Supabase, Firebase and Docker for backends, and Next.js for the web.' },
   { q: 'What has Rabin built?', a: 'Open-source web apps, games and tools. Gargantua is a black-hole browser game built with Three.js, React and Vite. EarthPulse is a serverless earthquake and severe-weather dashboard. Science is a collection of interactive 3D simulations for physics, chemistry and math. All of them are listed at ruhrbin.site/work.' },
   { q: 'Where can I see examples of Rabin’s work?', a: 'Three projects have full case studies with the problem, the solution, screenshots and the tech stack: Gargantua (ruhrbin.site/projects/gargantua), EarthPulse (ruhrbin.site/projects/earthpulse) and Science (ruhrbin.site/projects/science). Every other project is on ruhrbin.site/work.' },
-  { q: 'What does Rabin charge?', a: 'A speed and mobile fix is $90 (about 3 days), a Google basics SEO fix is $60 (about 2 days) and a new fast website of up to 5 pages starts at $250 (about 7 days). Python tools, automation and interactive 3D work are quoted per project.' },
   { q: 'Does Rabin work on AI and machine learning?', a: 'Yes. Most of his time goes into machine learning experiments, LLM and neural network work, and simulation.' },
   { q: 'Which operating system does Rabin use?', a: 'Arch Linux with Bash as his daily environment.' },
   { q: 'Where is Rabin based?', a: 'Bangladesh.' },

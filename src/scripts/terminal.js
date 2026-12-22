@@ -27,7 +27,7 @@ $$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var 
    theme:function(a){if(a==='mac'||a==='linux'){skin(a);return'Switched to '+a}return'usage: theme mac|linux'}
   };
   C.skin=C.theme;C.music=function(a){if(a==='on'||a==='off'){window.dispatchEvent(new CustomEvent('music:set',{detail:{on:a==='on'}}));return'Music '+a+(a==='on'&&!Sfx.on?' (turn sound on first: sound on)':'')}return'usage: music on|off'};C.volume=function(a){var n=parseInt(a,10);if(isNaN(n)||n<0||n>100)return'usage: volume 0-100';window.dispatchEvent(new CustomEvent('music:set',{detail:{volume:n/100}}));return'Music volume '+n};C.reopen=function(){return reopenAll()+' window(s) reopened'};C.windows=function(){return listWindows()};
-  function run(v){var p=v.trim().split(/\s+/),k=p[0].toLowerCase();if(!k)return;out('rabin@ruhrbin:~$ '+v,'c');hist.push(v);hi=hist.length;
+  function run(v){var p=v.trim().split(/\s+/),k=p[0].toLowerCase();if(!k)return;out('rabin@ruhrbin › '+v,'c');hist.push(v);hi=hist.length;
     if(k==='sudo'){out('rabin is not in the sudoers file. This incident will be reported.','e');return}
     if(C[k]){var r=C[k](p[1]);if(r)out(r)}else out('command not found: '+k+'. Try help.','e')}
   $('#tf').addEventListener('submit',function(e){e.preventDefault();Sfx.enter();run(inp.value);inp.value=''});

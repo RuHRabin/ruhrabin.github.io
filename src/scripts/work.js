@@ -146,7 +146,7 @@ async function open(repo, card) {
   ttl.textContent = repo + ' / README.md';
   meta.textContent = [p.lang, p.stars ? '★ ' + p.stars : '', p.updated ? 'updated ' + ago(p.updated) : ''].filter(Boolean).join(' · ');
   links.innerHTML = (p.live ? `<a class="btn main" href="${esc(p.live)}" target="_blank" rel="noopener">Try it live</a>` : '') + `<a class="btn" href="${site.github}/${esc(repo)}" target="_blank" rel="noopener">Open on GitHub</a>`;
-  body.innerHTML = '<p class="rd-load"><span class="p">$</span> curl api.github.com/repos/' + esc(USER) + '/' + esc(repo) + '/readme<span class="cur"></span></p>';
+  body.innerHTML = '<p class="rd-load"><span class="p">›</span> curl api.github.com/repos/' + esc(USER) + '/' + esc(repo) + '/readme<span class="cur"></span></p>';
   rd.hidden = false; lockScroll(true); animateOpen(from); Sfx.winMax(); $('#rd-x').focus();
   if (history.state?.rd !== repo) history.pushState({ rd: repo }, '', '#' + encodeURIComponent(repo));
   try {

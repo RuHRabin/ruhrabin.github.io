@@ -58,7 +58,7 @@ export function cardHTML(p, i = 0) {
   return `<article class="win glow wc${p.featured ? ' big' : ''}" data-repo="${esc(p.repo)}" data-lang="${esc(p.lang)}" data-stars="${p.stars}" data-updated="${esc(p.updated)}" data-name="${esc(p.name.toLowerCase())}" style="--i:${i % 3};--hu:${hu};--lc:${col};view-transition-name:${vt}">
 <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">~/code/${esc(p.repo)}</span>${p.lang ? `<span class="wlang"><i></i>${esc(p.lang)}</span>` : ''}</div>
 <div class="wc-cv${p.shot ? ' has-shot' : ''}">${p.shot ? shotHTML(p, { sizes: p.featured ? '(max-width: 720px) 92vw, 46vw' : undefined }) : `<b aria-hidden="true">${mono}</b>`}<span class="wc-scan" aria-hidden="true"></span>
-<div class="wc-peek" aria-hidden="true"><p><span class="p">$</span> git log -1 --format=%cr</p><p class="o">${esc(p.updated ? ago(p.updated) : 'unknown')}</p><p><span class="p">$</span> gh repo view --stats</p><p class="o">★ ${p.stars}  ⑂ ${p.forks}  ${esc(p.lang || 'mixed')}</p><p class="cta">${p.live ? '● live demo ready' : '↵ click to read the README'}</p></div></div>
+<div class="wc-peek" aria-hidden="true"><p><span class="p">›</span> git log -1 --format=%cr</p><p class="o">${esc(p.updated ? ago(p.updated) : 'unknown')}</p><p><span class="p">›</span> gh repo view --stats</p><p class="o">★ ${p.stars}  ⑂ ${p.forks}  ${esc(p.lang || 'mixed')}</p><p class="cta">${p.live ? '● live demo ready' : '↵ click to read the README'}</p></div></div>
 <div class="wb">
 <p class="pk">${esc(p.kind)}${p.live ? '<span class="pl">● live</span>' : ''}</p>
 <h3><button type="button" class="wc-open" data-readme="${esc(p.repo)}">${esc(p.name)}</button></h3>
