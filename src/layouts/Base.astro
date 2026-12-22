@@ -1,15 +1,10 @@
 ---
-import '@fontsource-variable/geist';
-import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/stix-two-text';
-import '@fontsource-variable/stix-two-text/wght-italic.css';
 import '../styles/global.css';
-import geistFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
-import serifFont from '@fontsource-variable/stix-two-text/files/stix-two-text-latin-wght-normal.woff2?url';
+import font from '../fonts/anek-latin.woff2?url';
 import gh from '../data/github.json';
 import { site, isoDate } from '../data/site.js';
 // props: title, description, image (path in /public), noindex, page ('home' | 'work' | '404'), ld (extra JSON-LD nodes for @graph)
-const { title = site.title, description = site.description, image = 'og.jpg', imageAlt = `${site.name} (${site.alt}), Python developer and AI builder`, noindex = false, page = 'home', ld: extra = [] } = Astro.props;
+const { title = site.title, description = site.description, image = 'og.jpg', imageAlt = `${site.name} (${site.alt}), Python developer and AI builder`, noindex = false, page = 'home', ld: extra = [], theme = '#A3121F' } = Astro.props;
 // clean URLs: /work, not /work.html (GitHub Pages serves both, search engines should only see one)
 const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site).href;
 const og = new URL(image, Astro.site).href;
@@ -18,7 +13,7 @@ const person = {
   givenName: 'Rakib Ul Hasan', familyName: 'Rabin',
   jobTitle: site.role, description: site.description, email: `mailto:${site.email}`, image: new URL('og.jpg', Astro.site).href,
   homeLocation: { '@type': 'Country', name: 'Bangladesh' }, address: { '@type': 'PostalAddress', addressCountry: 'BD' },
-  knowsAbout: ['Python', 'Machine learning', 'Artificial intelligence', 'Large language models', 'Natural language processing', 'Linux', 'Arch Linux', 'Bash', 'TypeScript', 'C', 'Three.js', 'WebGL', 'FastAPI', 'Operating systems'],
+  knowsAbout: ['Python', 'WebGL', 'Generative art', 'Machine learning', 'Artificial intelligence', 'Large language models', 'Natural language processing', 'Linux', 'Arch Linux', 'Bash', 'TypeScript', 'C', 'Three.js', 'FastAPI', 'Operating systems'],
   sameAs: [site.github, site.x],
   mainEntityOfPage: { '@id': `${site.url}/#profile` },
 };
@@ -33,20 +28,18 @@ const ld = { '@context': 'https://schema.org', '@graph': graph };
 const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.*' } }] }, eagerness: 'moderate' }] };
 ---
 <!doctype html>
-<html lang="en" data-skin="linux" data-page={page}>
+<html lang="en" data-page={page}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content={description} />
   <meta name="author" content={site.name} />
-  <meta name="theme-color" content="#04060a" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content={theme} />
   <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'} />
   <meta name="format-detection" content="telephone=no" />
   <meta name="view-transition" content="same-origin" />
-  <link rel="preload" as="font" type="font/woff2" href={geistFont} crossorigin />
-  <link rel="preload" as="font" type="font/woff2" href={serifFont} crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href={font} crossorigin />
   {!noindex && <link rel="canonical" href={canonical} />}
   <link rel="icon" href="/favicon.ico" sizes="16x16" />
   <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
@@ -83,19 +76,7 @@ const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href
   <meta name="twitter:image:alt" content={imageAlt} />
   <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   <script type="speculationrules" set:html={JSON.stringify(spec)} />
-  <script is:inline>
-    (function (d) {
-      d.classList.add('js');
-      try { var s = localStorage.getItem('skin'); if (s === 'mac' || s === 'linux') d.dataset.skin = s; } catch (e) {}
-      // the full loader only plays when you arrive from outside. moving between pages of the site uses a view transition instead
-      var inside = false; try { inside = !!document.referrer && new URL(document.referrer).origin === location.origin && localStorage.getItem('rr-seen') === '1'; } catch (e) {}
-      // phones and touch tablets get the light version: no loader, no 3D engine, content first (src/scripts/lib.js reads the same class)
-      var lite = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
-      if (lite) d.classList.add('lite');
-      if (d.dataset.page === 'home' && !lite && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
-    })(document.documentElement);
-  </script>
-<style is:global>html,body{overflow-x:clip}</style>
+  <script is:inline>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <slot />

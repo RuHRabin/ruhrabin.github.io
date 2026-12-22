@@ -1,7 +1,7 @@
 // /llms-full.txt: everything on the site as plain text, for answer engines that want the whole picture in one fetch.
 import type { APIRoute } from 'astro';
 import gh from '../data/github.json';
-import { site, services, faq } from '../data/site.js';
+import { site, faq } from '../data/site.js';
 import { cases } from '../data/cases.js';
 import { facts } from '../data/facts.js';
 import { mergeWork } from '../data/work.js';
@@ -15,11 +15,6 @@ ${site.description}
 ## Facts
 ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 - GitHub activity: ${gh.total} contributions in the last year, ${repos.length} public projects (snapshot ${gh.updated})
-
-## Services
-${services.map((s) => `### ${s.name}\nFor: ${s.for}${s.days ? `\nTime: about ${s.days} days` : ''}\nIncludes: ${s.points.join('; ')}`).join('\n\n')}
-
-Discuss a project: ${site.email}.
 
 ## Case studies
 ${cases.map((c) => `### ${c.name}: ${site.url}/projects/${c.slug}

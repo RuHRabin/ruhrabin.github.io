@@ -1,7 +1,7 @@
 // /llms.txt in the llmstxt.org format: a title, a one-paragraph summary, short facts, then sections of links with notes.
 import type { APIRoute } from 'astro';
 import gh from '../data/github.json';
-import { site, services, projects } from '../data/site.js';
+import { site, projects } from '../data/site.js';
 import { cases } from '../data/cases.js';
 import { facts } from '../data/facts.js';
 import { mergeWork } from '../data/work.js';
@@ -14,13 +14,9 @@ export const GET: APIRoute = () => {
   const caseOf = new Map(cases.map((c) => [c.repo.toLowerCase(), c]));
   const body = `# ${site.name}
 
-> ${site.name} (${site.alt}, @RuHRabin) is a Python and web developer and AI builder from Bangladesh. He builds fast websites, SEO fixes, Python tools and interactive 3D for the web, mostly for small businesses and founders, and is open to freelance work. This file lists his services, case studies and open-source projects.
+> ${site.name} (${site.alt}, @RuHRabin) is a Python and web developer and AI builder from Bangladesh. He builds browser games, interactive 3D simulations, live dashboards and Python tools, and is open to collaborations and freelance work. This file lists his case studies and open-source projects.
 
 ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
-
-## Services
-
-${services.map((s) => `- [${s.name}](${site.url}/#services): ${s.for}${s.days ? ` Takes about ${s.days} days.` : ''} Includes: ${s.points.join('; ')}.`).join('\n')}
 
 ## Case studies
 
@@ -36,9 +32,9 @@ ${curated.map((p) => {
 
 ## Pages
 
-- [Home](${site.url}/): who he is, selected work, the ideas behind it, services, tech stack, GitHub activity, FAQ and contact
+- [Home](${site.url}/): who he is, selected work, the ideas behind it, tech stack, GitHub activity, FAQ and contact
 - [Work](${site.url}/work): every public project, synced from GitHub, with screenshots, live demos and READMEs
-- [Profile as JSON](${site.url}/profile.json): the same facts, services, projects and FAQ in machine-readable form
+- [Profile as JSON](${site.url}/profile.json): the same facts, projects and FAQ in machine-readable form
 
 ## Profiles
 

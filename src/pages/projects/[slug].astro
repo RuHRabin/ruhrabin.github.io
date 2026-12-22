@@ -4,25 +4,23 @@ import Base from '../../layouts/Base.astro';
 import Bar from '../../components/Bar.astro';
 import Footer from '../../components/Footer.astro';
 import gh from '../../data/github.json';
-import { site, projects, services, isoDate } from '../../data/site.js';
+import { site, projects, isoDate } from '../../data/site.js';
 import { cases } from '../../data/cases.js';
 import { shotSrc, fmtDate } from '../../data/work.js';
-import '../../styles/work.css';
-import '../../styles/case.css';
+import { roomOf, vars, COTTON } from '../../data/rooms.js';
+import '../../styles/inner.css';
 
 export function getStaticPaths() {
   return cases.map((c, i) => ({ params: { slug: c.slug }, props: { c, prev: cases[(i - 1 + cases.length) % cases.length], next: cases[(i + 1) % cases.length] } }));
 }
-const { c, prev, next } = Astro.props;
+const { c, next } = Astro.props;
 const p = projects.find((x) => x.repo === c.repo) || {};
 const r = (gh.list || []).find((x) => x.n.toLowerCase() === c.repo.toLowerCase());
 const src = `${site.github}/${c.repo}`;
 const url = `${site.url}/projects/${c.slug}`;
-const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const svc = services.find((s) => slugify(s.name) === c.service);
+const room = roomOf(c.repo), nroom = roomOf(next.repo);
 const img = (k, w = 960) => shotSrc(k, w);
 const ext = (u) => !u.startsWith(site.url);
-const liveLabel = c.live ? c.live.replace(/^https:\/\//, '').replace(/\/$/, '') : '';
 const ld = [
   { '@type': 'WebPage', '@id': `${url}#page`, url, name: c.title, description: c.description, inLanguage: 'en', isPartOf: { '@id': `${site.url}/#website` },
     author: { '@id': `${site.url}/#person` }, breadcrumb: { '@id': `${url}#crumbs` }, mainEntity: { '@id': `${url}#app` }, primaryImageOfPage: `${site.url}/og/${c.slug}.jpg`,
@@ -37,94 +35,50 @@ const ld = [
     keywords: (p.tags || []).join(', '), image: `${site.url}${img(c.gallery[0][0])}`,
     screenshot: c.gallery.map(([k, cap]) => ({ '@type': 'ImageObject', url: `${site.url}${img(k)}`, width: 960, height: 600, caption: cap })) },
 ];
-const [hk, , halt] = c.gallery[0];
 ---
-<Base page="project" title={`${c.title} – ${site.name}`} description={c.description} image={`og/${c.slug}.jpg`} imageAlt={`${c.name}, a project by ${site.name}`} ld={ld}>
+<Base page="project" title={`${c.title} – ${site.name}`} description={c.description} image={`og/${c.slug}.jpg`} imageAlt={`${c.name}, a project by ${site.name}`} theme={room.ground} ld={ld}>
   <a class="skip" href="#main">Skip to content</a>
-  <div id="prog" aria-hidden="true"></div>
-  <canvas id="space" aria-hidden="true"></canvas>
-  <div id="vig" aria-hidden="true"></div>
+  <canvas id="cloth" aria-hidden="true"></canvas>
   <Bar page="project" />
-  <main id="main" class="cs">
+  <main id="main">
     <article>
-      <header class="wrap cs-top">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="/">~</a><span aria-hidden="true">/</span><a href="/work">work</a><span aria-hidden="true">/</span><span aria-current="page">{c.slug}</span></nav>
-        <p class="pk">{c.kicker}{c.live && <span class="pl">● live</span>}</p>
-        <h1 class="cs-h">{c.name}</h1>
-        <p class="cs-lede">{c.lede}</p>
-        <div class="row">
-          {c.live && <a class="btn main" href={c.live} target={ext(c.live) ? '_blank' : undefined} rel={ext(c.live) ? 'noopener' : undefined}>Try {c.name} live</a>}
-          <a class="btn" href={src} target="_blank" rel="noopener">Source code on GitHub</a>
+      <header class="room case-top" data-form={room.form} data-threads={JSON.stringify(room.threads)} style={vars(room)}>
+        <div class="slot" aria-hidden="true"></div>
+        <div class="plain">
+          <h1 class="title" style={`--len:${c.name.length}`} data-split>{c.name}</h1>
+          <div class="case-lede rise">
+            <p class="intro">{c.lede}</p>
+            <p class="acts">{c.live && <a class="btn" href={c.live} target={ext(c.live) ? '_blank' : undefined} rel={ext(c.live) ? 'noopener' : undefined}>Open {c.name}</a>}<a class="lnk" href={src} target="_blank" rel="noopener">Source code</a></p>
+          </div>
         </div>
-        <figure class="win glow cs-hero">
-          <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">~/code/{c.repo}</span></div>
-          <img class="shot" src={img(hk)} srcset={`${img(hk, 480)} 480w, ${img(hk)} 960w`} sizes="(max-width: 1100px) 94vw, 1040px" width="960" height="600" alt={halt} fetchpriority="high" decoding="async" />
-        </figure>
       </header>
 
-      <section class="wrap cs-sec" aria-labelledby="facts-h">
-        <h2 id="facts-h" class="wk-h2">Key facts</h2>
-        <dl class="cs-facts win glow rv">
-          {c.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-          <div><dt>Made by</dt><dd><a href="/">{site.name}</a></dd></div>
-          {r?.u && <div><dt>Last updated</dt><dd><time datetime={r.u}>{fmtDate(r.u)}</time></dd></div>}
-        </dl>
-      </section>
-
-      <section class="wrap cs-sec cs-cols" aria-labelledby="problem-h">
-        <h2 id="problem-h" class="wk-h2">The problem</h2>
-        <div class="cs-prose rv">{c.problem.map((t) => <p>{t}</p>)}</div>
-      </section>
-
-      <section class="wrap cs-sec cs-cols" aria-labelledby="solution-h">
-        <h2 id="solution-h" class="wk-h2">The solution</h2>
-        <ul class="cs-list rv">{c.solution.map((t) => <li>{t}</li>)}</ul>
-      </section>
-
-      <section class="wrap cs-sec" aria-labelledby="shots-h">
-        <h2 id="shots-h" class="wk-h2">Screenshots</h2>
-        <div class="cs-gal">
-          {c.gallery.map(([k, cap, alt]) => (
-            <figure class="win glow rv">
-              <img class="shot" src={img(k)} srcset={`${img(k, 480)} 480w, ${img(k)} 960w`} sizes="(max-width: 860px) 94vw, 50vw" width="960" height="600" alt={alt} loading="lazy" decoding="async" />
-              <figcaption>{cap}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section class="wrap cs-sec cs-cols" aria-labelledby="tech-h">
-        <h2 id="tech-h" class="wk-h2">Tech stack</h2>
-        <dl class="cs-tech rv">{c.tech.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      </section>
-
-      <section class="wrap cs-sec cs-cols" aria-labelledby="links-h">
-        <h2 id="links-h" class="wk-h2">Links</h2>
-        <ul class="cs-links rv">
-          {c.live && <li><a href={c.live} target={ext(c.live) ? '_blank' : undefined} rel={ext(c.live) ? 'noopener' : undefined}>Live: {liveLabel}</a></li>}
-          <li><a href={src} target="_blank" rel="noopener">Source: github.com/RuHRabin/{c.repo}</a></li>
-          <li><a href="/work">All projects by {site.name}</a></li>
-        </ul>
-      </section>
-    </article>
-
-    <section class="wrap cs-sec">
-      <div class="win glow rv cs-cta">
-        <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">next.sh</span></div>
-        <div class="wb">
-          <h2 class="wk-h2">Want something like this?</h2>
-          {svc && <p class="sub">The closest service is <a href={`/#svc-${c.service}`}>{svc.name}</a>{svc.days ? `, usually about ${svc.days} days of work` : ''}. Tell me what you need and I’ll reply within a day or two.</p>}
-          <div class="row"><a class="btn main" href={`mailto:${site.email}?subject=${encodeURIComponent('Project like ' + c.name)}`}>Email me</a><a class="btn" href="/#services">All services</a></div>
+      <div class="room case-body" style={vars(COTTON)}>
+        <div class="plain">
+          <dl class="facts rise">
+            {c.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+            {r?.u && <div><dt>Last updated</dt><dd><time datetime={r.u}>{fmtDate(r.u)}</time></dd></div>}
+          </dl>
+          <section aria-labelledby="problem-h"><h2 id="problem-h">The problem</h2><div class="prose rise">{c.problem.map((t) => <p>{t}</p>)}</div></section>
+          <figure class="patch wide-shot"><img src={img(c.gallery[0][0])} srcset={`${img(c.gallery[0][0], 480)} 480w, ${img(c.gallery[0][0])} 960w`} sizes="(max-width: 1200px) 92vw, 1100px" width="960" height="600" alt={c.gallery[0][2]} loading="lazy" decoding="async" /></figure>
+          <p class="cap">{c.gallery[0][1]}</p>
+          <section aria-labelledby="solution-h"><h2 id="solution-h">How it works</h2><div class="prose rise">{c.solution.map((t) => <p>{t}</p>)}</div></section>
+          <div class="pair">
+            {c.gallery.slice(1).map(([k, cap, alt]) => <div><figure class="patch"><img src={img(k)} srcset={`${img(k, 480)} 480w, ${img(k)} 960w`} sizes="(max-width: 860px) 92vw, 46vw" width="960" height="600" alt={alt} loading="lazy" decoding="async" /></figure><p class="cap">{cap}</p></div>)}
+          </div>
+          <section aria-labelledby="tech-h"><h2 id="tech-h">Made with</h2><dl class="facts tech rise">{c.tech.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl></section>
         </div>
       </div>
-      <nav class="cs-pn" aria-label="More case studies">
-        <a href={`/projects/${prev.slug}`} rel="prev"><small>Previous case study</small>{prev.name}</a>
-        <a href={`/projects/${next.slug}`} rel="next"><small>Next case study</small>{next.name}</a>
-      </nav>
+    </article>
+
+    <section class="room case-next" data-form={nroom.form} data-threads={JSON.stringify(nroom.threads)} style={vars(nroom)} aria-labelledby="next-h">
+      <a class="plain" href={`/projects/${next.slug}`} rel="next"><p>Next case study</p><h2 class="title" id="next-h" style={`--len:${next.name.length}`} data-split>{next.name}</h2></a>
+      <div class="slot" aria-hidden="true"></div>
+      <Footer page="project" />
     </section>
   </main>
-  <Footer page="project" />
   <script>
-    import '../../scripts/case.js';
+    import { start } from '../../scripts/page.js';
+    start();
   </script>
 </Base>

@@ -12,7 +12,7 @@ export const site = {
   title: 'Rakib Ul Hasan Rabin (RuH Rabin) – Python & Web Developer, AI Builder',
   role: 'Python & Web Developer, AI Builder',
   description:
-    'Rakib Ul Hasan Rabin is a Python and web developer from Bangladesh who builds fast websites, SEO fixes, Python tools and 3D web apps. See projects and hire him.',
+    'Works by Rakib Ul Hasan Rabin, a Python and web developer from Bangladesh: browser games, 3D science simulations, live data dashboards and Python tools.',
 };
 
 // hand-picked work. `case` is the slug of its case study at /projects/<case> (src/data/cases.js). `shot` is the alt text of public/projects/<repo in lower case>-{480,960}.webp (real screenshots).
@@ -80,33 +80,18 @@ export const projects = [
   },
   {
     repo: 'ruhrabin.github.io',
-    shot: 'ruhrbin.site home page: the RUHRABIN wordmark over a 3D space scene with Earth, and a terminal showing whoami', name: 'ruhrbin.site', kind: 'This portfolio',
-    blurb: 'The site you are on: a dual-boot Arch Linux / macOS style portfolio with a real-time Three.js space scene, generative Web Audio music, a terminal and live GitHub data. Built with Astro.',
-    tags: ['Astro', 'Three.js', 'Web Audio', 'JavaScript'],
+    shot: 'ruhrbin.site home page: the name Rabin in large letters beside a white stitched alpana on a red cloth', name: 'ruhrbin.site', kind: 'This portfolio',
+    blurb: 'The site you are on. A few thousand running stitches, drawn with WebGL, sew an alpana and then re-sew themselves into a different artwork for every project. Built with Astro.',
+    tags: ['Astro', 'WebGL', 'GLSL', 'JavaScript'],
     live: 'https://ruhrbin.site/',
   },
-];
-
-// what I offer.
-// `proof` lists repos from `projects` above that show the work.
-export const services = [
-  { name: 'Speed & mobile fix', days: '3', for: 'Your site is slow or broken on phones.',
-    points: ['Compress and resize images', 'Remove what slows the first load', 'Fix layout on phones', 'Before / after report'], proof: ['ruhrabin.github.io'] },
-  { name: 'Google basics', days: '2', for: 'Google does not show your site, or shows it badly.',
-    points: ['Titles and descriptions for every page', 'Sitemap and Search Console setup', 'Fix broken links and missing alt text', 'Business details Google can read'], proof: ['Science'] },
-  { name: 'New fast website', days: '7', for: 'You need a website that loads fast and brings in customers.',
-    points: ['Up to 5 pages, built to score 90+', 'Works great on phones', 'Contact or booking form', 'Free hosting setup'], proof: ['earthpulse', 'ruhrabin.github.io'] },
-  { name: 'Python tools & automation', for: 'You have repetitive work, messy data or a model to try.',
-    points: ['Scripts and command-line tools', 'APIs with FastAPI', 'Data cleaning and machine learning'], proof: ['Schemify', 'Bangla-Sentiment'] },
-  { name: 'Interactive 3D & games', for: 'You want a product viewer, simulation or game in the browser.',
-    points: ['Three.js and WebGL scenes', 'Browser games that run on phones', 'Sound made with Web Audio'], proof: ['Gargantua', 'Science'] },
 ];
 
 // repositories never shown on /work (the profile README repo, for example). every other public repo you own appears automatically.
 export const hide = ['RuHRabin'];
 
 export const faq = [
-  { q: 'Who is Rakib Ul Hasan Rabin?', a: 'Rakib Ul Hasan Rabin, also known as RuH Rabin, is a Python and web developer and AI builder from Bangladesh. He builds fast websites, Python tools and interactive 3D for the web, and is obsessed with how computers work at the lowest level.' },
+  { q: 'Who is Rakib Ul Hasan Rabin?', a: 'Rakib Ul Hasan Rabin, also known as RuH Rabin, is a Python and web developer and AI builder from Bangladesh. He builds browser games, 3D simulations, live dashboards and Python tools, and is obsessed with how computers work at the lowest level.' },
   { q: 'Is Rabin available for freelance work?', a: 'Yes. He is open to freelance work, collaborations and curious conversations. The best way to reach him is rabin@ruhrbin.site.' },
   { q: 'What technologies does Rabin use?', a: 'Python, Bash, C and TypeScript. PyTorch, TensorFlow, scikit-learn and Hugging Face for machine learning. FastAPI, Supabase, Firebase and Docker for backends, and Next.js for the web.' },
   { q: 'What has Rabin built?', a: 'Open-source web apps, games and tools. Gargantua is a black-hole browser game built with Three.js, React and Vite. EarthPulse is a serverless earthquake and severe-weather dashboard. Science is a collection of interactive 3D simulations for physics, chemistry and math. All of them are listed at ruhrbin.site/work.' },
