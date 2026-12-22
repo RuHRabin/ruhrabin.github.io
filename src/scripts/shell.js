@@ -2,6 +2,7 @@
 // nav highlight, mobile menu and scroll progress. the home page has its own, richer version in main.js and ui.js.
 import { $, $$, reduce, lite, root, SC, state, lockScroll } from './lib.js';
 import { Sfx } from './sfx.js';
+import { stage } from '../art/stage.js';
 
 // the 2D space background: right away on desktop, after the page is idle on phones so the cards paint first
 if (!lite) import('./space.js');
@@ -44,3 +45,5 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 setInterval(() => { SC.vel *= 0.85; }, 100);
 $('#warp')?.addEventListener('click', () => { state.warp = 1; Sfx.whoosh(); });
 
+// the star picture beside the page title
+addEventListener('load', () => setTimeout(() => { const c = $('#stars'); if (c) stage(c, { reduce, lite }); }, 150), { once: true });

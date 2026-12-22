@@ -9,6 +9,7 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 ## What's inside
 
 - **Two desktop skins.** Switch between a Linux (Arch) look and a macOS look. The window buttons really close, minimize and maximize.
+- **Works drawn in stars.** A galaxy of 9,000 stars rearranges itself into a picture of each project as you scroll: the lensed disk of a black hole, the Earth with its strongest earthquakes, the Solar System, a peer-to-peer mesh and more. Every picture is computed in `src/art/forms.js` and drawn with one WebGL2 draw call in `src/art/stage.js`. Colours and captions are in `src/data/skies.js`.
 - **The ideas underneath.** Three figures drawn from the equations behind the flagship projects: light paths around a black hole, the golden-angle sunflower (with a slider) and earthquake energy. They are computed at build time in `src/components/Ideas.astro`.
 - **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. It's all generated in code, with no texture downloads.
 - **Cinematic loader.** A galaxy turns into my wordmark while the page loads, then jumps to hyperspace.

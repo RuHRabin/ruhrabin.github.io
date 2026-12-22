@@ -5,6 +5,7 @@ import Footer from '../components/Footer.astro';
 import gh from '../data/github.json';
 import { site, isoDate } from '../data/site.js';
 import { mergeWork, cardHTML, fmtDate, shotSrc } from '../data/work.js';
+import { START } from '../data/skies.js';
 import '../styles/work.css';
 
 const items = mergeWork(gh.list);
@@ -35,9 +36,11 @@ const ld = [
   <div id="prog" aria-hidden="true"></div>
   <canvas id="space" aria-hidden="true"></canvas>
   <div id="vig" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
   <Bar page="work" />
   <main id="main" class="wk">
-    <section class="wrap wk-top">
+    <section class="wrap wk-top" data-form={START.form} data-colors={JSON.stringify(START.colors)}>
+      <div class="slot" aria-hidden="true"></div>
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">~</a><span aria-hidden="true">/</span><span aria-current="page">work</span></nav>
       <h1 class="wk-h">Work, synced <span>from GitHub.</span></h1>
       <p class="sub">Every public project I own, pulled from <a href={site.github} target="_blank" rel="noopener">github.com/RuHRabin</a> and refreshed live in your browser. Hover a window to peek inside, click it to read the README.</p>

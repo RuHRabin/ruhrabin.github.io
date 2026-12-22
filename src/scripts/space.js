@@ -3,7 +3,7 @@ import { Sfx } from './sfx.js';
 
 /* ---------- space background: Milky Way, real star colors, lit planets ---------- */
 (function(){
-  var cv=$('#space'),g=cv.getContext('2d',{alpha:false}),W,H,dpr,S,sky,twk=[],earth,moon,giant,mars,ready=false,raf=0,last=0,slow=0,lite=phone,
+  var inner=document.documentElement.dataset.page!=='home',cv=$('#space'),g=cv.getContext('2d',{alpha:false}),W,H,dpr,S,sky,twk=[],earth,moon,giant,mars,ready=false,raf=0,last=0,slow=0,lite=phone,
       px=0,py=0,tx=0,ty=0,ang=0,met=null,tM=6,sat=null,tS=25,wp=[],BL={},ER=0,ECX=0,ECY=0;
   var R=function(a,b){return a+Math.random()*(b-a)},G=function(){return(Math.random()+Math.random()+Math.random()+Math.random()-2)/2};
   function H2(x,y,s){var n=Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453;return n-Math.floor(n)}
@@ -75,7 +75,7 @@ import { Sfx } from './sfx.js';
     g.restore();g.globalAlpha=1;
     if(ready){
       var zs=1+p*.55,mr=(W<700?22:34)*zs,gr=(W<700?42:70)*zs;
-      g.drawImage(giant,W*.7-px*22-gr,H*.24-py*14-sy*.05-gr,gr*2,gr*2);
+      if(!inner)g.drawImage(giant,W*.7-px*22-gr,H*.24-py*14-sy*.05-gr,gr*2,gr*2);
       g.drawImage(mars,W*.36-px*12-9,H*.11-py*8-sy*.03-9,18,18);
       g.drawImage(moon,W*.92-px*18-mr,H*.17-py*12-sy*.04-mr,mr*2,mr*2);
       var eh=earth.height*2,ey=Math.min(1,p*2.2)*eh*1.1;g.drawImage(earth,-20-px*10,H-eh+ey,W+40,eh);

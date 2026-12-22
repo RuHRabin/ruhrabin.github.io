@@ -356,3 +356,9 @@ p,li{text-wrap:pretty}
 /* the sky dims behind long text. scroll.js drives --dim on the home page, inner pages use a fixed value */
 #vig::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--dim,0)}
 [data-page="work"] #vig,[data-page="project"] #vig{--dim:.5}
+/* the star field that draws each project, above the sky and below the page */
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.cs-top,.wk-top{position:relative}
+.cs-top>.slot,.wk-top>.slot{position:absolute;z-index:-1;top:-30px;right:calc((100% - 100vw)/2);width:50vw;height:min(82svh,760px);animation:none}
+@media (min-width:861px){.cs-top>.cs-lede,.wk-top>.sub{max-width:min(46ch,44vw)}.cs-top>.cs-h{max-width:52vw}.cs-top>.row{margin-bottom:120px}}
+@media (max-width:860px){.cs-top>.slot,.wk-top>.slot{position:relative;right:auto;top:auto;width:auto;height:44svh;margin:-20px -16px 0}}

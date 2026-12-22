@@ -4,9 +4,10 @@ import Base from '../../layouts/Base.astro';
 import Bar from '../../components/Bar.astro';
 import Footer from '../../components/Footer.astro';
 import gh from '../../data/github.json';
-import { site, projects, services, isoDate } from '../../data/site.js';
+import { site, projects, isoDate } from '../../data/site.js';
 import { cases } from '../../data/cases.js';
 import { shotSrc, fmtDate } from '../../data/work.js';
+import { skyOf } from '../../data/skies.js';
 import '../../styles/work.css';
 import '../../styles/case.css';
 
@@ -18,8 +19,7 @@ const p = projects.find((x) => x.repo === c.repo) || {};
 const r = (gh.list || []).find((x) => x.n.toLowerCase() === c.repo.toLowerCase());
 const src = `${site.github}/${c.repo}`;
 const url = `${site.url}/projects/${c.slug}`;
-const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const svc = services.find((s) => slugify(s.name) === c.service);
+const sky = skyOf(c.repo);
 const img = (k, w = 960) => shotSrc(k, w);
 const ext = (u) => !u.startsWith(site.url);
 const liveLabel = c.live ? c.live.replace(/^https:\/\//, '').replace(/\/$/, '') : '';
@@ -44,10 +44,12 @@ const [hk, , halt] = c.gallery[0];
   <div id="prog" aria-hidden="true"></div>
   <canvas id="space" aria-hidden="true"></canvas>
   <div id="vig" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
   <Bar page="project" />
   <main id="main" class="cs">
     <article>
-      <header class="wrap cs-top">
+      <header class="wrap cs-top" data-form={sky.form} data-colors={JSON.stringify(sky.colors)}>
+        <div class="slot" aria-hidden="true"></div>
         <nav class="crumb" aria-label="Breadcrumb"><a href="/">~</a><span aria-hidden="true">/</span><a href="/work">work</a><span aria-hidden="true">/</span><span aria-current="page">{c.slug}</span></nav>
         <p class="pk">{c.kicker}{c.live && <span class="pl">● live</span>}</p>
         <h1 class="cs-h">{c.name}</h1>
@@ -113,8 +115,8 @@ const [hk, , halt] = c.gallery[0];
         <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">next.sh</span></div>
         <div class="wb">
           <h2 class="wk-h2">Want something like this?</h2>
-          {svc && <p class="sub">The closest service is <a href={`/#svc-${c.service}`}>{svc.name}</a>{svc.days ? `, usually about ${svc.days} days of work` : ''}. Tell me what you need and I’ll reply within a day or two.</p>}
-          <div class="row"><a class="btn main" href={`mailto:${site.email}?subject=${encodeURIComponent('Project like ' + c.name)}`}>Email me</a><a class="btn" href="/#services">All services</a></div>
+          <p class="sub">Tell me what you have in mind and I’ll reply within a day or two.</p>
+          <div class="row"><a class="btn main" href={`mailto:${site.email}?subject=${encodeURIComponent('Project like ' + c.name)}`}>Email me</a><a class="btn" href="/work">See all projects</a></div>
         </div>
       </div>
       <nav class="cs-pn" aria-label="More case studies">

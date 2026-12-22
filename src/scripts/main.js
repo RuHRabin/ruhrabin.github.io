@@ -10,6 +10,7 @@ import './palette.js';
 import './smooth.js';
 import './scroll.js';
 import { Loader } from './boot.js';
+import { stage } from '../art/stage.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function webgl2() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } }
@@ -44,3 +45,8 @@ const want3d = !lite && !reduce && !conn.saveData && (navigator.deviceMemory || 
   if (scene) scene.jump(); else state.warp = 1;
   window.dispatchEvent(new Event('boot:done'));
 })();
+
+// the stars that turn into each project start once the page is up, so they never compete with the loader
+const starMap = () => stage(document.getElementById('stars'), { reduce, lite });
+if (document.documentElement.classList.contains('boot')) addEventListener('boot:done', () => setTimeout(starMap, 1500), { once: true }); else addEventListener('load', () => setTimeout(starMap, 200), { once: true });
+if (document.readyState === 'complete' && !document.documentElement.classList.contains('boot')) starMap();
