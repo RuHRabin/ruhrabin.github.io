@@ -20,13 +20,6 @@ export const site = {
 // `repo` is matched against src/data/github.json for live stars and dates. every project site lives under the canonical domain.
 export const projects = [
   {
-    repo: 'fixlist', case: 'fixlist',
-    shot: 'Fixlist home page: a website checkup form next to a sample report grading a site C, 5.4 seconds to load on a phone, with a ranked fix list', name: 'Fixlist', kind: 'Web app · Website checkup',
-    blurb: 'A free website checkup for small businesses. It tests how fast a site loads on a phone with Google Lighthouse, finds what stops Google from showing it, and lists what to fix in plain English. Also checks up to 10 sites at once.',
-    tags: ['JavaScript', 'PageSpeed Insights API', 'Lighthouse', 'SEO'],
-    live: 'https://check.ruhrbin.site/', featured: true,
-  },
-  {
     repo: 'Gargantua', case: 'gargantua',
     shot: 'Gargantua title screen: the black hole Gargantua with a glowing, lensed accretion disk under the game’s title', name: 'Gargantua', kind: 'Browser game · WebGL',
     blurb: 'Fly a small ship around a black hole, collect data and make it back to the Endurance before Earth runs out of time. A ray-marching shader bends light around the accretion disk for every pixel, and all music and sound are synthesized live with Web Audio.',
@@ -39,13 +32,6 @@ export const projects = [
     blurb: 'A free, ad-free earthquake and severe-weather dashboard: live world map, charts, a searchable table of significant quakes and active US weather alerts. Refreshes every 15 minutes with no server, no API keys and no accounts.',
     tags: ['JavaScript', 'USGS feeds', 'NWS API', 'GitHub Actions'],
     live: 'https://ruhrbin.site/earthpulse/', featured: true,
-  },
-  {
-    repo: 'driving-school-3d', case: 'driving-school-3d',
-    shot: 'Driving School 3D free drive: an orange learner car on a 3D town street with a speedometer, speed-limit sign, score and mini-map', name: 'Driving School 3D', kind: 'Browser game · Three.js',
-    blurb: 'Learn the rules of the road in a 3D town: eight lessons and a final driving test with stop signs, traffic lights, turn signals, school zones and AI traffic. A rules engine checks every move, and it runs on low-end PCs and phones.',
-    tags: ['JavaScript', 'Three.js', 'Web Audio'],
-    live: 'https://ruhrbin.site/driving-school-3d/', featured: true,
   },
   {
     repo: 'Science', case: 'science',
@@ -101,19 +87,19 @@ export const projects = [
   },
 ];
 
-// what I sell. the three priced packages match Fixlist's config.js (https://check.ruhrbin.site), keep them in sync.
+// what I sell.
 // `proof` lists repos from `projects` above that show the work.
 export const services = [
   { name: 'Speed & mobile fix', price: '$90', min: 90, days: '3', for: 'Your site is slow or broken on phones.',
-    points: ['Compress and resize images', 'Remove what slows the first load', 'Fix layout on phones', 'Before / after report'], proof: ['fixlist', 'ruhrabin.github.io'] },
+    points: ['Compress and resize images', 'Remove what slows the first load', 'Fix layout on phones', 'Before / after report'], proof: ['ruhrabin.github.io'] },
   { name: 'Google basics', price: '$60', min: 60, days: '2', for: 'Google does not show your site, or shows it badly.',
-    points: ['Titles and descriptions for every page', 'Sitemap and Search Console setup', 'Fix broken links and missing alt text', 'Business details Google can read'], proof: ['fixlist', 'Science'] },
+    points: ['Titles and descriptions for every page', 'Sitemap and Search Console setup', 'Fix broken links and missing alt text', 'Business details Google can read'], proof: ['Science'] },
   { name: 'New fast website', price: 'from $250', min: 250, from: true, days: '7', for: 'You need a website that loads fast and brings in customers.',
     points: ['Up to 5 pages, built to score 90+', 'Works great on phones', 'Contact or booking form', 'Free hosting setup'], proof: ['earthpulse', 'ruhrabin.github.io'] },
   { name: 'Python tools & automation', price: 'Quote', for: 'You have repetitive work, messy data or a model to try.',
     points: ['Scripts and command-line tools', 'APIs with FastAPI', 'Data cleaning and machine learning'], proof: ['Schemify', 'Bangla-Sentiment'] },
   { name: 'Interactive 3D & games', price: 'Quote', for: 'You want a product viewer, simulation or game in the browser.',
-    points: ['Three.js and WebGL scenes', 'Browser games that run on phones', 'Sound made with Web Audio'], proof: ['Gargantua', 'driving-school-3d', 'Science'] },
+    points: ['Three.js and WebGL scenes', 'Browser games that run on phones', 'Sound made with Web Audio'], proof: ['Gargantua', 'Science'] },
 ];
 
 // repositories never shown on /work (the profile README repo, for example). every other public repo you own appears automatically.
@@ -123,9 +109,9 @@ export const faq = [
   { q: 'Who is Rakib Ul Hasan Rabin?', a: 'Rakib Ul Hasan Rabin, also known as RuH Rabin, is a Python and web developer and AI builder from Bangladesh. He builds fast websites, Python tools and interactive 3D for the web, and is obsessed with how computers work at the lowest level.' },
   { q: 'Is Rabin available for freelance work?', a: 'Yes. He is open to freelance work, collaborations and curious conversations. The best way to reach him is rabin@ruhrbin.site.' },
   { q: 'What technologies does Rabin use?', a: 'Python, Bash, C and TypeScript. PyTorch, TensorFlow, scikit-learn and Hugging Face for machine learning. FastAPI, Supabase, Firebase and Docker for backends, and Next.js for the web.' },
-  { q: 'What has Rabin built?', a: 'Open-source web apps, games and tools. Fixlist is a free website checkup for small businesses. Gargantua is a black-hole browser game built with Three.js, React and Vite. EarthPulse is a serverless earthquake and severe-weather dashboard. Driving School 3D teaches the rules of the road in a 3D town. Science is a collection of interactive 3D simulations for physics, chemistry and math. All of them are listed at ruhrbin.site/work.' },
-  { q: 'Where can I see examples of Rabin’s work?', a: 'Five projects have full case studies with the problem, the solution, screenshots and the tech stack: Fixlist (ruhrbin.site/projects/fixlist), Gargantua (ruhrbin.site/projects/gargantua), EarthPulse (ruhrbin.site/projects/earthpulse), Driving School 3D (ruhrbin.site/projects/driving-school-3d) and Science (ruhrbin.site/projects/science). Every other project is on ruhrbin.site/work.' },
-  { q: 'What does Rabin charge?', a: 'A speed and mobile fix is $90 (about 3 days), a Google basics SEO fix is $60 (about 2 days) and a new fast website of up to 5 pages starts at $250 (about 7 days). Python tools, automation and interactive 3D work are quoted per project. You can run a free website checkup first at check.ruhrbin.site.' },
+  { q: 'What has Rabin built?', a: 'Open-source web apps, games and tools. Gargantua is a black-hole browser game built with Three.js, React and Vite. EarthPulse is a serverless earthquake and severe-weather dashboard. Science is a collection of interactive 3D simulations for physics, chemistry and math. All of them are listed at ruhrbin.site/work.' },
+  { q: 'Where can I see examples of Rabin’s work?', a: 'Three projects have full case studies with the problem, the solution, screenshots and the tech stack: Gargantua (ruhrbin.site/projects/gargantua), EarthPulse (ruhrbin.site/projects/earthpulse) and Science (ruhrbin.site/projects/science). Every other project is on ruhrbin.site/work.' },
+  { q: 'What does Rabin charge?', a: 'A speed and mobile fix is $90 (about 3 days), a Google basics SEO fix is $60 (about 2 days) and a new fast website of up to 5 pages starts at $250 (about 7 days). Python tools, automation and interactive 3D work are quoted per project.' },
   { q: 'Does Rabin work on AI and machine learning?', a: 'Yes. Most of his time goes into machine learning experiments, LLM and neural network work, and simulation.' },
   { q: 'Which operating system does Rabin use?', a: 'Arch Linux with Bash as his daily environment.' },
   { q: 'Where is Rabin based?', a: 'Bangladesh.' },
