@@ -1,0 +1,71 @@
+---
+// the works. a galaxy opens the section, and its stars rearrange into a picture of each project as you scroll (src/art/stage.js)
+import gh from '../data/github.json';
+import { site, projects } from '../data/site.js';
+import { START, skyOf } from '../data/skies.js';
+import { mergeWork, shotHTML } from '../data/work.js';
+const total = mergeWork(gh.list).length;
+const byName = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r]));
+const items = projects.filter((p) => p.repo !== 'ruhrabin.github.io').map((p) => ({ ...p, src: `${site.github}/${p.repo}`, stars: byName.get(p.repo.toLowerCase())?.s || 0, sky: skyOf(p.repo) }));
+const own = (u) => u && u.startsWith(site.url);
+---
+<section id="selected" aria-labelledby="work-h">
+  <div class="wk0" data-form={START.form} data-colors={JSON.stringify(START.colors)}>
+    <div class="slot" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2 class="rv" id="work-h">Selected work.</h2>
+      <p class="sub rv">Nine things I’ve designed, built and shipped, all open source. Keep scrolling, and the stars in this galaxy will rearrange themselves into each one.</p>
+    </div>
+  </div>
+  {items.map((p, i) => (
+    <article class:list={['wk1', { flip: i % 2 === 1, big: p.featured }]} data-form={p.sky.form} data-colors={JSON.stringify(p.sky.colors)} style={`--g:${p.sky.colors[1]}`} aria-labelledby={`w${i}`}>
+      <div class="wrap">
+        <div class="art"><div class="slot" aria-hidden="true"></div></div>
+        <div class="txt">
+          <p class="pk rv">{p.kind}{p.live && <span class="pl">● live</span>}</p>
+          <h3 class="wt1 rv" id={`w${i}`}>{p.case ? <a class="pjl" href={`/projects/${p.case}`}>{p.name}</a> : p.name}</h3>
+          <p class="pd rv">{p.blurb}</p>
+          <ul class="pt rv" aria-label="Built with">{p.tags.map((t) => <li>{t}</li>)}</ul>
+          <div class="pa rv">
+            {p.live && <a class="btn main mag" href={p.live} target="_blank" rel="noopener">Try it live<span class="sr">: {p.name}</span></a>}
+            {p.case && <a class="btn mag" href={`/projects/${p.case}`}>Case study<span class="sr"> of {p.name}</span></a>}
+            <a class="btn mag" href={p.src} target="_blank" rel="noopener">Source<span class="sr"> code of {p.name}</span></a>
+          </div>
+          <p class="wn rv">{p.sky.note}</p>
+          {p.shot && (
+            <div class="win glow rv wsh">
+              <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">~/code/{p.repo}</span></div>
+              <a class="pjs" href={p.case ? `/projects/${p.case}` : p.live || p.src} target={p.case || own(p.live) ? undefined : '_blank'} rel={p.case || own(p.live) ? undefined : 'noopener'} tabindex="-1" set:html={shotHTML(p, { sizes: '(max-width: 860px) 92vw, 42vw' })} />
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  ))}
+  <div class="wrap"><div class="row rv pmore"><a class="btn main mag" href="/work">Browse all {total} projects</a><a class="btn mag" href="#archive">GitHub activity</a></div></div>
+</section>
+
+<style is:global>
+  .wk0{position:relative;min-height:128svh;margin-top:var(--sp-sec)}
+  .wk0 .slot{position:absolute;inset:6svh -6vw 4svh}
+  .wk0 .wrap{position:relative;padding-top:14svh}
+  .wk1{position:relative}
+  .wk1::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(42vw 60svh at 24% 50%,color-mix(in srgb,var(--g) 11%,transparent),transparent 70%)}
+  .wk1.flip::before{background:radial-gradient(42vw 60svh at 76% 50%,color-mix(in srgb,var(--g) 11%,transparent),transparent 70%)}
+  .wk1 .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);max-width:1360px}
+  .wk1.flip .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)}
+  .wk1.flip .art{order:2}
+  .wk1 .slot{position:sticky;top:0;height:100svh}
+  .wk1:not(.flip) .slot{margin-left:-3vw}.wk1.flip .slot{margin-right:-1vw}
+  .wk1 .txt{display:flex;flex-direction:column;justify-content:center;min-height:118svh;padding:calc(var(--barh) + 40px) 0 60px}
+  .wt1{font:500 clamp(2.7rem,5vw,4.9rem)/1 var(--head);letter-spacing:-.025em;margin:0 0 20px;text-wrap:balance}
+  .big .wt1{font-size:clamp(3.2rem,7vw,7rem)}
+  .wk1 .pd{font-size:1.1rem;color:color-mix(in srgb,var(--ink) 84%,transparent)}
+  .wn{margin:26px 0 0;max-width:46ch;font:italic 400 1.05rem/1.5 var(--head);color:var(--muted)}
+  .wsh{margin-top:34px;max-width:520px}
+  @media (max-width:860px){
+    .wk0{min-height:112svh}.wk0 .slot{inset:34svh -14vw 6svh}.wk0 .wrap{padding-top:4svh}
+    .wk1 .wrap,.wk1.flip .wrap{display:block}.wk1 .slot{position:relative;height:56svh;margin:0!important}
+    .wk1 .txt{min-height:0;padding:10px 0 90px}
+  }
+</style>

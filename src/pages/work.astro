@@ -5,10 +5,12 @@ import Footer from '../components/Footer.astro';
 import gh from '../data/github.json';
 import { site, isoDate } from '../data/site.js';
 import { mergeWork, cardHTML, fmtDate, shotSrc } from '../data/work.js';
-import '../styles/inner.css';
+import { START } from '../data/skies.js';
+import '../styles/work.css';
 
 const items = mergeWork(gh.list);
-const ordered = [...items].sort((a, b) => b.featured - a.featured);
+const featured = items.filter((p) => p.featured);
+const rest = items.filter((p) => !p.featured);
 const langs = [...new Set(items.map((p) => p.lang).filter(Boolean))].sort();
 const url = `${site.url}/work`;
 const title = `Projects & open-source work – ${site.name} (${site.alt})`;
@@ -29,27 +31,70 @@ const ld = [
       keywords: p.tags.join(', ') || undefined, dateModified: isoDate(p.updated), author: { '@id': `${site.url}/#person` } } })) },
 ];
 ---
-<Base page="work" title={title} description={description} image="og-work.jpg" imageAlt={`Projects by ${site.alt}`} theme="#F2F3F0" ld={ld}>
+<Base page="work" title={title} description={description} image="og-work.jpg" imageAlt={`Work by ${site.alt}, synced from GitHub`} ld={ld}>
   <a class="skip" href="#main">Skip to content</a>
+  <div id="prog" aria-hidden="true"></div>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div id="vig" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
   <Bar page="work" />
-  <main id="main" class="room plain-room">
-    <div class="plain wide">
-      <h1 class="title" style="--len:12" data-split>All projects</h1>
-      <p class="intro rise">Every public project on <a href={site.github} target="_blank" rel="noopener">my GitHub</a>, each with its own stitched cover. <span id="sync">This list was synced on {fmtDate(gh.updated)}.</span></p>
-      <div class="tools-row rise" role="search">
-        <label class="sr" for="q">Search projects</label><input id="q" type="search" placeholder="Search projects" autocomplete="off" spellcheck="false" />
-        <div class="chips" id="chips" role="group" aria-label="Filter by language"><button type="button" aria-pressed="true" data-lang="">All</button>{langs.map((l) => <button type="button" aria-pressed="false" data-lang={l}>{l}</button>)}</div>
-        <label class="sr" for="sort">Sort by</label><select id="sort"><option value="">Featured first</option><option value="updated">Recently updated</option><option value="stars">Most stars</option><option value="name">Name A to Z</option></select>
+  <main id="main" class="wk">
+    <section class="wrap wk-top" data-form={START.form} data-colors={JSON.stringify(START.colors)}>
+      <div class="slot" aria-hidden="true"></div>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">~</a><span aria-hidden="true">/</span><span aria-current="page">work</span></nav>
+      <h1 class="wk-h">Work, synced <span>from GitHub.</span></h1>
+      <p class="sub">Every public project I own, pulled from <a href={site.github} target="_blank" rel="noopener">github.com/RuHRabin</a> and refreshed live in your browser. Hover a window to peek inside, click it to read the README.</p>
+      <div class="win glow wk-term" id="wkterm">
+        <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">rabin@ruhrbin: ~/work</span></div>
+        <div class="wb">
+          <p><span class="p">›</span> gh repo list RuHRabin --source</p>
+          <p class="o" id="wk-sum"><b>{items.length}</b> projects · <b>{gh.total}</b> contributions in the last year · <b>{langs.length}</b> languages</p>
+          <p class="o"><span class="fl" id="wk-live" data-live="0"><i></i><b id="wk-state">Snapshot</b></span> <span id="wk-upd">synced at build, {fmtDate(gh.updated)}</span></p>
+        </div>
       </div>
-      <div class="cards" id="cards" set:html={ordered.map(cardHTML).join('')} />
-      <p class="none" id="none" hidden>No project matches that. <button type="button" class="lnk" id="reset">Clear the filters</button></p>
-    </div>
+    </section>
+
+    <section class="wrap wk-sec" aria-labelledby="feat-h">
+      <h2 id="feat-h" class="wk-h2">Featured</h2>
+      <div class="wk-grid feat" id="wk-feat" set:html={featured.map((p, i) => cardHTML(p, i)).join('')} />
+    </section>
+
+    <section class="wrap wk-sec" aria-labelledby="all-h">
+      <div class="wk-head">
+        <h2 id="all-h" class="wk-h2">Everything else</h2>
+        <div class="wk-tools" role="search">
+          <label class="sr" for="wk-q">Search projects</label>
+          <input id="wk-q" type="search" placeholder="grep projects…" autocomplete="off" spellcheck="false" />
+          <label class="sr" for="wk-sort">Sort by</label>
+          <select id="wk-sort"><option value="updated">Recently updated</option><option value="stars">Most stars</option><option value="name">Name A–Z</option></select>
+        </div>
+      </div>
+      <div class="wk-chips" id="wk-chips" role="group" aria-label="Filter by language">
+        <button type="button" class="chipf" aria-pressed="true" data-lang="">All</button>
+        {langs.map((l) => <button type="button" class="chipf" aria-pressed="false" data-lang={l}>{l}</button>)}
+      </div>
+      <div class="wk-grid" id="wk-all" set:html={rest.map((p, i) => cardHTML(p, i)).join('')} />
+      <p class="wk-empty" id="wk-empty" hidden>No project matches that. Try another word, or <button type="button" id="wk-reset">clear the filters</button>.</p>
+    </section>
+
+    <section class="wrap wk-sec wk-cta">
+      <div class="win glow">
+        <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">next.sh</span></div>
+        <div class="wb"><h2 class="wk-h2">Have something in mind?</h2><p class="sub">I’m open to freelance work and collaborations, from Python tools and ML experiments to fast, interactive web apps.</p>
+          <div class="row"><a class="btn main mag" href="/#contact">Get in touch</a><a class="btn mag" href={`${site.github}?tab=repositories`} target="_blank" rel="noopener">All repositories on GitHub</a></div></div>
+      </div>
+    </section>
   </main>
-  <div class="plain-foot"><Footer page="work" /></div>
-  <dialog id="rd" aria-labelledby="rd-t">
-    <header><h2 id="rd-t">README</h2><p class="acts" id="rd-links"></p><button type="button" class="btn" id="rd-x">Close</button></header>
-    <div id="rd-body" tabindex="0"></div>
-  </dialog>
+  <Footer page="work" />
+
+  <div id="rd" class="rd" hidden>
+    <article class="win rd-win" data-wm="x" role="dialog" aria-modal="true" aria-labelledby="rd-t">
+      <div class="wt"><button type="button" class="tl r" id="rd-x" aria-label="Close README"></button><span class="tl y" aria-hidden="true"></span><span class="tl g" aria-hidden="true"></span><span class="wtt" id="rd-t">README.md</span></div>
+      <div class="rd-bar"><span id="rd-meta"></span><span class="rd-links" id="rd-links"></span></div>
+      <div class="rd-body" id="rd-body" data-lenis-prevent tabindex="0"></div>
+    </article>
+  </div>
+
   <script>
     import '../scripts/work.js';
   </script>

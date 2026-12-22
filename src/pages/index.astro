@@ -1,83 +1,43 @@
 ---
 import Base from '../layouts/Base.astro';
+import Boot from '../components/Boot.astro';
 import Bar from '../components/Bar.astro';
-import Work from '../components/Work.astro';
+import Hero from '../components/Hero.astro';
+import Manifesto from '../components/Manifesto.astro';
+import Focus from '../components/Focus.astro';
+import Projects from '../components/Projects.astro';
+import Ideas from '../components/Ideas.astro';
+import Stack from '../components/Stack.astro';
+import Archive from '../components/Archive.astro';
+import Terminal from '../components/Terminal.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
-import gh from '../data/github.json';
-import { site, projects, faq, isoDate } from '../data/site.js';
-import { mergeWork } from '../data/work.js';
-import { HOME, YEAR, COTTON, HEM, vars } from '../data/rooms.js';
-
-const works = projects.filter((p) => p.repo !== 'ruhrabin.github.io');
-const layout = { Gargantua: 'low', earthpulse: 'top', Science: 'side' };
-const total = mergeWork(gh.list).length;
-let days = 0, run = 0, long = 0;
-for (const wk of gh.w) for (const c of wk) { if (!c) continue; if (c[1] > 0) { days++; run++; long = Math.max(long, run); } else run = 0; }
-const ld = [
-  { '@type': 'FAQPage', '@id': `${site.url}/#faq`, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
-  { '@type': 'ItemList', '@id': `${site.url}/#works`, name: `Works by ${site.name}`, numberOfItems: works.length, itemListElement: works.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'CreativeWork', name: p.name, description: p.blurb, url: p.live || `${site.github}/${p.repo}`, author: { '@id': `${site.url}/#person` }, ...(p.shot ? { image: `${site.url}/projects/${p.repo.toLowerCase()}-960.webp` } : {}) } })) },
-];
-const th = (r) => JSON.stringify(r.threads);
+import Sig from '../components/Sig.astro';
 ---
-<Base page="home" ld={ld}>
+<Base page="home">
   <a class="skip" href="#main">Skip to content</a>
-  <canvas id="cloth" aria-hidden="true"></canvas>
+  <div id="prog" aria-hidden="true"></div>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div id="vig" aria-hidden="true"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <Boot />
   <Bar page="home" />
-  <div id="needle" aria-hidden="true"><i></i><b></b></div>
   <main id="main">
-    <section class="room hero" id="top" data-form={HOME.form} data-threads={th(HOME)} style={vars(HOME)}>
-      <div class="slot" aria-hidden="true"></div>
-      <div class="hero-in">
-        <div class="hero-p">
-          <p class="lead">I make games, simulations and tools that run in your browser, and I work with machine learning in Python.</p>
-          <p>Scroll, and the stitches behind my name are unpicked and sewn into each of my works in turn.</p>
-        </div>
-        <h1 aria-label={site.name}><span class="given" aria-hidden="true">Rakib Ul Hasan</span><span class="rabin" id="rabin" aria-hidden="true">{[...'Rabin'].map((c, i) => <span style={`--i:${i}`}><i>{c}</i></span>)}</span></h1>
-      </div>
-    </section>
-
-    <div id="works">
-      {works.map((p, i) => <Work p={p} i={i} big={layout[p.repo] || ''} />)}
-    </div>
-
-    <section class="room year" id="year" data-form={YEAR.form} data-threads={th(YEAR)} style={vars(YEAR)} aria-labelledby="year-h">
-      <div class="year-in">
-        <h2 class="title" id="year-h" style="--len:19" data-split>A year in cross-stitch</h2>
-        <p class="rise"><b id="y-total">{gh.total}</b> GitHub contributions in the last twelve months, on <b id="y-days">{days}</b> different days. One cross is one day, with more thread on the busier ones. The longest run without a gap was <b id="y-long">{long}</b> days.</p>
-        <div class="slot" role="img" aria-label={`Contribution calendar for the last year: ${gh.total} contributions on ${days} days`}></div>
-        <p class="acts rise"><a class="btn" href="/work">See all {total} projects</a><a class="lnk" href={site.github} target="_blank" rel="noopener">GitHub profile</a><span class="stamp" id="y-stamp">Calendar from {gh.updated}</span></p>
-      </div>
-    </section>
-
-    <section class="room about" id="about" data-form={COTTON.form} data-threads={th(COTTON)} style={vars(COTTON)} aria-labelledby="about-h">
-      <div class="about-in">
-        <h2 class="say rise" id="about-h">I’m a programmer obsessed with how computers work at the lowest level. Linux is my playground, Python is my language, and curiosity is my fuel.</h2>
-        <div class="slot" aria-hidden="true"></div>
-        <dl class="tools rise">
-          <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, Kotlin, C, Bash</dd></div>
-          <div><dt>Graphics and web</dt><dd>Three.js, WebGL, GLSL, Web Audio, React, Next.js</dd></div>
-          <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow, scikit-learn, Hugging Face</dd></div>
-          <div><dt>Behind the scenes</dt><dd>FastAPI, Docker, Supabase, Firebase, GitHub Actions, Arch Linux</dd></div>
-        </dl>
-        <div class="faq rise">
-          <h3>Questions people ask</h3>
-          {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
-        </div>
-      </div>
-    </section>
-
-    <section class="room end" id="contact" data-form={HEM.form} data-threads={th(HEM)} style={vars(HEM)} aria-labelledby="end-h">
-      <div class="end-in">
-        <h2 class="title" id="end-h" style="--len:9" data-split>Say hello</h2>
-        <p class="rise">I’m open to collaborations, freelance work and curious conversations. Short messages are perfect, and I usually reply within a day or two.</p>
-        <p class="mail rise"><a href={`mailto:${site.email}`}>{site.email}</a></p>
-        <p class="acts rise"><button type="button" class="btn" id="copy" data-copy={site.email}>Copy the address</button><a class="lnk" href={site.github} target="_blank" rel="noopener">GitHub</a><a class="lnk" href={site.x} target="_blank" rel="noopener">X</a></p>
-      </div>
-      <div class="slot" aria-hidden="true"></div>
-      <Footer page="home" />
-    </section>
+    <Hero />
+    <Manifesto />
+    <Projects />
+    <Ideas />
+    <Focus />
+    <Stack />
+    <Archive />
+    <Terminal />
+    <About />
+    <Contact />
   </main>
+  <Footer page="home" />
+  <Sig />
   <script>
-    import '../scripts/home.js';
+    import '../scripts/main.js';
   </script>
 </Base>

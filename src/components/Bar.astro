@@ -1,9 +1,21 @@
 ---
+// page="home" (default) uses in-page anchors; any other page links back to the home sections.
 const { page = 'home' } = Astro.props;
 const p = page === 'home' ? '' : '/';
-const links = [['Works', `${p}#works`], ['All projects', '/work'], ['About', `${p}#about`], ['Contact', `${p}#contact`]];
+const links = [['Work', page === 'home' ? '#selected' : '/work'], ['Ideas', `${p}#ideas`], ['Focus', `${p}#focus`], ['Archive', `${p}#archive`], ['Terminal', `${p}#terminal`], ['About', `${p}#about`], ['Contact', `${p}#contact`]];
 ---
-<header id="bar">
-  <a class="mark" href={page === 'home' ? '#top' : '/'}><img src="/logo-64.png" width="28" height="28" alt="" decoding="async" /><span>Rabin</span></a>
-  <nav aria-label="Main">{links.map(([t, h]) => <a href={h} aria-current={h === '/work' && page === 'work' ? 'page' : undefined}>{t}</a>)}</nav>
-</header>
+<header id="bar"><div class="bar-in">
+  <a class="logo" href={page === 'home' ? '#hero' : '/'} aria-label={page === 'home' ? 'Rabin, back to top' : 'Rabin, home page'}><img class="rr" src="/logo-64.png" width="30" height="30" alt="" decoding="async" fetchpriority="high" /><span class="lt">~/rabin{page === 'work' && <span class="lt2">/work</span>}{page === 'project' && <span class="lt2">/projects</span>}</span></a>
+  <nav id="ws" aria-label="Main"><i id="navhl" aria-hidden="true"></i>
+    {links.map(([t, h]) => <a class="nl" href={h} aria-current={h === '/work' ? (page === 'work' ? 'page' : page === 'project' ? 'true' : undefined) : undefined}>{t}</a>)}
+  </nav>
+  <div class="bctl">
+    <div class="skin" role="group" aria-label="Interface style"><button type="button" data-skin="linux" aria-pressed="true">Linux</button><button type="button" data-skin="mac" aria-pressed="false">macOS</button></div>
+    {page === 'home' && <button type="button" class="sbtn" id="kbd" aria-label="Open command palette">⌘K</button>}
+    {page === 'home' && <button type="button" class="sbtn" data-sig>Ask SIG</button>}
+    <button type="button" class="sbtn" id="snd" aria-pressed="false">Sound off</button>
+    <time id="clock">--:--:--</time>
+    <button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
+  </div>
+</div></header>
+<div id="menu" aria-label="Menu">{links.map(([t, h], i) => <a href={h} style={`--i:${i}`}>{t}</a>)}</div>

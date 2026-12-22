@@ -80,9 +80,9 @@ export const projects = [
   },
   {
     repo: 'ruhrabin.github.io',
-    shot: 'ruhrbin.site home page: the name Rabin in large letters beside a white stitched alpana on a red cloth', name: 'ruhrbin.site', kind: 'This portfolio',
-    blurb: 'The site you are on. A few thousand running stitches, drawn with WebGL, sew an alpana and then re-sew themselves into a different artwork for every project. Built with Astro.',
-    tags: ['Astro', 'WebGL', 'GLSL', 'JavaScript'],
+    shot: 'ruhrbin.site home page: the RUHRABIN wordmark over a 3D space scene with Earth, and a terminal showing whoami', name: 'ruhrbin.site', kind: 'This portfolio',
+    blurb: 'The site you are on: a flight through a real-time 3D space scene, where thousands of stars rearrange themselves into a picture of every project. With generative Web Audio music, a terminal and live GitHub data. Built with Astro.',
+    tags: ['Astro', 'Three.js', 'WebGL', 'Web Audio'],
     live: 'https://ruhrbin.site/',
   },
 ];

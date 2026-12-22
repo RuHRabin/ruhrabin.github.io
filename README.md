@@ -1,33 +1,29 @@
-# Rakib Ul Hasan Rabin (RuHRabin): portfolio
+# Rakib Ul Hasan Rabin (RuHRabin) – Portfolio Website
 
-The source of **[ruhrbin.site](https://ruhrbin.site)**. The site is one piece of cloth: a few thousand running stitches sew an alpana, the floor art of Bengal, behind my name, and as you scroll they are unpicked and sewn into a different artwork for every project. The stitch is borrowed from kantha, the quilted embroidery of Bengal.
+This is the source code of my personal portfolio, **[ruhrbin.site](https://ruhrbin.site)**. I'm a Python developer and AI builder from Bangladesh, and I like understanding how computers work at the lowest level. The site is a dual-boot **Arch Linux / macOS style portfolio** with a real-time **3D space scene** (Three.js), a live **GitHub activity** section, a tiny AI assistant and even a small game on the 404 page.
 
-GitHub: [@RuHRabin](https://github.com/RuHRabin) · X: [@RuHRabin](https://x.com/RuHRabin)
+I built it with [Astro](https://astro.build), so it ships as fast static HTML with a small amount of JavaScript, and it deploys to **GitHub Pages** with GitHub Actions.
 
-## The artworks
+Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRabin) · X: [@RuHRabin](https://x.com/RuHRabin)
 
-Every artwork is computed. There are no images or art libraries behind them.
+## What's inside
 
-| Work | What is drawn |
-| --- | --- |
-| Gargantua | Rings of an accretion disk, placed where their bent light reaches a distant observer (null geodesics around a Schwarzschild black hole, after Luminet 1979) |
-| EarthPulse | A seismograph drum with one earthquake dying away |
-| Science | Vogel's sunflower: each seed turned 137.508° from the last |
-| Schemify | Loose threads that leave sorted into columns |
-| Bangla Sentiment | The word ভাষা (language), filled with rows of stitches |
-| Sol-Mesh | A Gabriel graph of peers, with traffic running both ways on every link |
-| Lantern Keeper | A moon, its reflection and fireflies |
-| Anime Assault | Manga focus lines over a city |
-| WebVid | A sunset over hills, framed as film |
-| A year in cross-stitch | My real GitHub contribution calendar, one cross per active day |
+- **Two desktop skins.** Switch between a Linux (Arch) look and a macOS look. The window buttons really close, minimize and maximize.
+- **Works drawn in stars.** A galaxy of 9,000 stars rearranges itself into a picture of each project as you scroll: the lensed disk of a black hole, the Earth with its strongest earthquakes, the Solar System, a peer-to-peer mesh and more. Every picture is computed in `src/art/forms.js` and drawn with one WebGL2 draw call in `src/art/stage.js`. Colours and captions are in `src/data/skies.js`.
+- **The ideas underneath.** Three figures drawn from the equations behind the flagship projects: light paths around a black hole, the golden-angle sunflower (with a slider) and earthquake energy. They are computed at build time in `src/components/Ideas.astro`.
+- **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. It's all generated in code, with no texture downloads.
+- **Cinematic loader.** A galaxy turns into my wordmark while the page loads, then jumps to hyperspace.
+- **Live GitHub section.** Real repositories, activity and a contribution heatmap drawn in ASCII.
+- **SIG, a visitor assistant.** It answers from the FAQ, and can use a free AI model through a Cloudflare Worker.
+- **Generative music and sound effects.** Made with WebAudio, no audio files needed.
+- **Command palette.** Press `Ctrl/⌘ + K` or `/`.
+- **/work page, synced from GitHub.** Every public repo you own shows up automatically (built daily, then refreshed live in the browser). Hover a card for a terminal peek and 3D tilt, click it to open the README in a window that zooms out of the card. Search, language filters and sorting included.
+- **Cinematic page transitions.** Moving between pages uses native view transitions: a slide on the Linux skin, a soft zoom with blur on macOS. The loader only plays when someone arrives from outside.
+- **404 page with a game.** *Signal Run*: fly a ship through an asteroid field and collect rings.
 
-## How it works
+## Tech stack
 
-- `src/art/forms.js` describes each artwork as a set of curves and sews them into stitches. The same curves are written out as `/art/*.svg` at build time for the covers on `/work`.
-- `src/art/stage.js` draws the stitches with one WebGL2 canvas and one draw call. It shows the artwork of the section on screen and moves every stitch to its place in the next one when that section arrives. The canvas lies above the section backgrounds and below the text.
-- `src/data/rooms.js` holds the look of each work: cloth, ink, three thread colours, artwork and caption.
-- With reduced motion the artworks are still and change without animation. Without WebGL2 they are shown as SVG.
-- Everything except the 404 game is plain JavaScript and CSS. The 404 game is the only page that loads Three.js.
+Astro 7, JavaScript, Three.js, Lenis (smooth scrolling), WebAudio, Cloudflare Workers (optional), GitHub Actions and GitHub Pages. Fonts (STIX Two Text for headings and equations, Geist and JetBrains Mono) are self-hosted through `@fontsource`.
 
 ## Run it locally
 
@@ -38,27 +34,82 @@ npm run build      # fetches my GitHub activity, then builds ./dist
 npm run preview    # serves the production build
 ```
 
-## Editing
+## SEO and discoverability
 
-- Text, links and projects: `src/data/site.js`
-- Case studies: `src/data/cases.js`
-- Colours, captions and which artwork a project uses: `src/data/rooms.js`
-- Layout and type: `src/styles/global.css`, and `src/styles/inner.css` for `/work` and the case studies
+I tried to make the site easy for both search engines and AI answer engines to understand:
 
-**Adding a project.** Every public repository appears on `/work` by itself, with its GitHub description, topics and homepage, and a small alpana as its cover. To give one a section on the home page, add it to `projects` in `site.js` and give it a room in `rooms.js`. To hide one, add its name to `hide`.
+- Clean semantic HTML with one `h1`, a canonical URL, a meta description and Open Graph / Twitter cards.
+- **JSON-LD** structured data (`Person`, `WebSite`, `ProfilePage`) built from `src/data/site.js`.
+- Auto-generated `sitemap-index.xml` (through `@astrojs/sitemap`) and a `robots.txt` that allows search and AI crawlers.
+- **`/llms.txt`, `/llms-full.txt` and `/profile.json`** generated at build time, so AI assistants can read a plain summary of who I am and what I've built.
+- Web app manifest, favicons and a 1200×630 social preview image.
+- Fast by default: static HTML, self-hosted fonts with preload, and the heavy 3D code loads as a separate chunk.
 
-## GitHub data
+To change the site's text, title or description, edit `src/data/site.js`. It also feeds the FAQ, the JSON-LD, `llms.txt` and the assistant.
 
-`scripts/fetch-github.mjs` saves my contribution calendar and repositories to `src/data/github.json` at build time, and `src/scripts/live.js` refreshes them in the browser. If GitHub can't be reached, the snapshot stays. The calendar can come from my own worker (`PUBLIC_GH_ENDPOINT`, see `worker/github-worker.js`) or a public community API.
+## Deploy to GitHub Pages
 
-## Search engines and AI assistants
+1. Put this project in the repo that serves your site (mine is `RuHRabin/ruhrabin.github.io`), on the `main` branch.
+2. Go to Settings → Pages and set **Source: GitHub Actions**. `public/CNAME` already contains `ruhrbin.site`.
+3. Push to `main`. `.github/workflows/deploy.yml` builds and deploys the site. It also rebuilds every day so the GitHub heatmap stays current.
 
-Each page has a canonical URL, Open Graph image and JSON-LD built from `src/data`. `/llms.txt`, `/llms-full.txt` and `/profile.json` are generated at build time, along with the sitemap.
+If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, build with `BASE=/<repo>/ SITE=https://<user>.github.io`.
 
-## Deploy
+## The 3D scene and loader
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes it to GitHub Pages. It also rebuilds every day so the calendar stays current.
+- `src/scripts/scene3d.js` is the Three.js scene: a noise-based Earth, a baked Milky Way, instanced stars, a cratered asteroid, a cratered Moon and a black hole. Your scroll position flies the camera. It's a separate chunk (about 146 kB gzipped) that downloads while the loader runs.
+- `src/scripts/bootfx.js` draws the loader. It runs in a Web Worker on an OffscreenCanvas, so it stays smooth while the main thread is busy, and it falls back to the main thread if workers aren't available. `boot.js` controls it: progress, sound, skip (`Esc` / `Enter`) and the hand-off to the 3D scene.
+- Visitors with reduced motion, Save-Data or no WebGL2 automatically get a lighter 2D space background (`space.js`). The same happens if a shader fails to compile.
+- Smooth scrolling comes from Lenis (`smooth.js`). Add `?nojump` to the URL to skip the intro jump while developing.
+- The asteroid (`makeRock`) and the Moon (`bakeMoon`) are generated once at load. If frames run slow, the pixel ratio and bloom drop automatically.
+
+## Live GitHub section
+
+- At build time, `scripts/fetch-github.mjs` saves my real contribution calendar, repositories and counts to `src/data/github.json`.
+- In the browser, `src/scripts/live.js` refreshes profile, repositories and latest activity from the public GitHub API (cached for 10 minutes). The contribution calendar comes from my own worker (`PUBLIC_GH_ENDPOINT`, see `worker/github-worker.js`) or a public community API. If anything fails, the page keeps the build snapshot and the badge says SNAPSHOT instead of LIVE.
+
+## The /work page
+
+- `src/pages/work.astro` renders every project at build time (good for search engines), and `src/scripts/work.js` refreshes it from the GitHub API in the browser.
+- Add your own wording, tags and live-demo links for any repo in `projects` in `src/data/site.js`. Mark the best ones `featured: true`. Repos without an entry still appear, using their GitHub description, topics and homepage, so filling in the **About** box and **Website** field on GitHub is enough for new projects.
+- Hide a repo from the page by adding its name to `hide` in the same file. Forks and archived repos are skipped automatically.
+- `src/data/work.js` holds the card template that the build and the browser share.
+
+## SIG, the assistant
+
+SIG answers from the FAQ on its own. To turn on a real AI model for free:
+
+1. Run `cd worker && npx wrangler deploy` (Cloudflare Workers AI, free tier, no API key in the browser).
+2. Edit `ALLOW` in `worker/sig-worker.js` if your domain is different, and add a Cloudflare rate-limit rule.
+3. In GitHub go to Settings → Secrets and variables → Actions → **Variables** and set `PUBLIC_SIG_ENDPOINT` to your worker URL. Then redeploy.
+
+If the endpoint can't be reached, SIG quietly goes back to the local answers.
+
+## Music and sound
+
+Turning sound on starts a generative score (`src/scripts/music.js`) that follows your scroll: a slow A-minor opening above the Earth, a brighter D-lydian mood near the Moon, and a darker D-minor mood with a low pulse near the black hole. The arpeggio gets busier when you scroll faster. Use `music on|off` and `volume 0-100` in the terminal or the command palette.
+
+To use a fixed track instead, put an MP3 in `public/audio/` and list it under `"music"` in `manifest.json`. You can also swap the synthesized sound effects for real recordings. See `public/audio/README.md`.
+
+## Editing the site
+
+- Text and links: `src/data/site.js`
+- Sections: `src/components/*.astro`
+- Behavior: `src/scripts/*.js`
+- Colors and sizes: the top of `src/styles/global.css`
+- 404 page and game: `src/pages/404.astro`
+
+## Checking performance
+
+Run Lighthouse against the production build, not `npm run dev`. The dev server sends every module unminified (about 3 MB, 1.7 MB of it Three.js) and without compression, which gives a misleading slow result.
+
+```bash
+npm run build
+npm run preview   # then run Lighthouse on http://localhost:4321
+```
+
+On a machine without a GPU (CI or headless Chrome) the WebGL scene is drawn on the CPU, so Total Blocking Time looks much worse than it is for real visitors. Judge it on a real device.
 
 ## License
 
-The code is under the license in [LICENSE](LICENSE). The typeface is [Anek Latin](https://github.com/EkType/Anek) by Ek Type, under the SIL Open Font License (`src/fonts/OFL.txt`).
+See the [LICENSE](LICENSE) file.

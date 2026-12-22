@@ -1,126 +1,99 @@
-// the stage: one WebGL2 canvas and one draw call. a fixed number of stitches is sewn into the artwork of whichever
-// section ([data-form]) is on screen, and re-sewn into the next one as you scroll.
-// it draws over the section backgrounds and under the text. each artwork fills its section's .slot, so CSS decides the layout.
-import { FORMS, sew, svgArt, STRIDE } from './forms.js';
+// the star field that turns into each project. one small WebGL2 canvas and one draw call, no library.
+// every section with [data-form] has an empty .slot; the stars form its picture there and fly on when the next section arrives.
+import { FORMS, pack, STRIDE } from './forms.js';
 
 const VS = `#version 300 es
 precision highp float;
-in vec2 q; in vec4 a0,a1,b0,b1; in float a2,b2;
-uniform vec4 uRA,uRB; uniform vec2 uWid,uRes; uniform float uT,uP,uN,uD; uniform vec3 uPtr;
-out vec2 vL,vH,vS; out float vC; out float vY;
+in vec4 a0,a1,a2,b0,b1,b2;
+uniform vec4 uRA,uRB; uniform vec2 uTA,uTB,uRes,uM; uniform float uT,uP,uN,uD; uniform vec3 uPtr;
+out float vC,vB,vS;
 float h(float n){return fract(sin(n*91.345)*47453.5453);}
-void put(vec4 a,vec4 b,float id,vec4 R,out vec2 p,out float an,out float ln){
-  vec2 u=a.xy; an=a.z; float s=h(id);
-  u+=vec2(cos(an),sin(an))*(a.w/.62)*fract(uT*b.y+.0001);
-  if(b.w>0.)u+=b.w*vec2(sin(uT*.7+floor(u.x*9.+u.y*7.)*2.1),cos(uT*.9+floor(u.x*8.-u.y*9.)*1.7))*.8;
-  if(b.w<0.){float f=mod(uT*.55,5.)-2.5,x=u.x-f+u.y*.25,e=exp(-x*x*16.),k=70.;float y=-b.w*e;u.y+=y*sin(x*k);an+=atan(y*k*cos(x*k))*.8;}
-  float w=uT*b.z,c=cos(w),d=sin(w); u=mat2(c,d,-d,c)*u; an+=w;
-  p=R.xy+u*R.z; ln=a.w*R.z;
+void put(vec4 a,vec4 b,vec4 c,vec4 R,vec2 T,float id,out vec2 p,out float s,out float br){
+  vec3 u=a.xyz+c.xyz*(fract(uT*c.w)-.5); float w=uT*b.z,q=h(id); br=b.y;
+  if(b.w>0.)u+=b.w*vec3(sin(uT*.8+q*40.),cos(uT*.6+q*70.),sin(uT*.5+q*90.));
+  if(b.w<0.)br*=.12+pow(1.-abs(fract(-b.w-uT*.42)*2.-1.),3.)*1.1;
+  u.xz=mat2(cos(w),-sin(w),sin(w),cos(w))*u.xz;
+  float tx=T.x+uM.y*.16,ty=uM.x*.2; u.xz=mat2(cos(ty),-sin(ty),sin(ty),cos(ty))*u.xz; u.yz=mat2(cos(tx),sin(tx),-sin(tx),cos(tx))*u.yz;
+  float k=1./(1.-u.z*.22); p=R.xy+vec2(u.x,-u.y)*k*R.z; s=a.w*k*clamp(R.z/uD/300.,.72,1.35);
+  br*=mix(1.,smoothstep(-.75,.5,u.z),T.y);
 }
 void main(){
-  float id=float(gl_InstanceID),s=h(id+3.); vec2 pa,pb; float aa,ab,la,lb;
-  put(a0,a1,id,uRA,pa,aa,la); put(b0,b1,id,uRB,pb,ab,lb);
-  float o=id/uN*.5+s*.015,k=clamp((uP-o)/.485,0.,1.); k=k*k*(3.-2.*k);
-  float da=mod(ab-aa+1.5708,3.14159)-1.5708; vec2 D=pb-pa; float arc=sin(3.14159*k);
-  vec2 p=mix(pa,pb,k)+vec2(-D.y,D.x)*arc*(.12+.1*sin(id/uN*19.))+arc*(vec2(s,h(id+9.))-.5)*7.*uD;
-  float an=aa+da*k+arc*.5*(s-.5),ln=mix(la,lb,k),wd=mix(a2*uWid.x,b2*uWid.y,k);
-  vec2 e=p-uPtr.xy; float f=uPtr.z*exp(-dot(e,e)/(uD*uD*15000.)); p+=(e/(length(e)+1.)*46.+vec2(-e.y,e.x)/(length(e)+1.)*30.)*f*uD; an+=f*1.4;
-  vec2 hs=vec2(max(ln*.5,wd*.5),wd*.5),pd=hs+2.5*uD; float c=cos(an),d=sin(an); vL=q*pd; vH=hs;
-  vec2 so=vec2(.5,1.5)*uD; vS=vec2(c*so.x+d*so.y,-d*so.x+c*so.y);
-  vec2 x=p+vec2(c*vL.x-d*vL.y,d*vL.x+c*vL.y); vC=mix(a1.x,b1.x,k); vY=x.y;
-  gl_Position=vec4(x.x/uRes.x*2.-1.,1.-x.y/uRes.y*2.,0.,1.);
+  float id=float(gl_VertexID),q=h(id+3.),r=h(id+9.); vec2 pa,pb; float sa,sb,ba,bb;
+  put(a0,a1,a2,uRA,uTA,id,pa,sa,ba); put(b0,b1,b2,uRB,uTB,id,pb,sb,bb);
+  float o=q*.3+id/uN*.16,k=clamp((uP-o)/.54,0.,1.); k=k*k*(3.-2.*k); float arc=sin(3.14159*k);
+  vec2 D=pb-pa; vec2 p=mix(pa,pb,k)+vec2(-D.y,D.x)*arc*(.18+.22*r)+arc*(vec2(q,r)-.5)*90.*uD;
+  vec2 e=p-uPtr.xy; float f=uPtr.z*exp(-dot(e,e)/(uD*uD*14000.)); p+=(e/(length(e)+1.)*34.+vec2(-e.y,e.x)/(length(e)+1.)*22.)*f*uD;
+  float s=mix(sa,sb,k); vC=mix(a1.x,b1.x,k); vS=s;
+  vB=mix(ba,bb,k)*(.82+.18*sin(uT*(1.+q*2.5)+r*40.))*(1.+arc*.25)+f*.35;
+  gl_Position=vec4(p.x/uRes.x*2.-1.,1.-p.y/uRes.y*2.,0.,1.); gl_PointSize=(s*2.3+4.6)*1.55*uD;
 }`;
 const FS = `#version 300 es
 precision highp float;
-in vec2 vL,vH,vS; in float vC,vY; uniform vec3 uA[3],uB[3]; uniform float uEdge,uD; out vec4 o;
-float cap(vec2 p){return length(vec2(max(abs(p.x)-vH.x+vH.y,0.),p.y))-vH.y;}
+in float vC,vB,vS; uniform vec3 uA[3],uB[3]; uniform float uP,uD; out vec4 o;
 vec3 pick(vec3 a,vec3 b,vec3 c){float k=clamp(vC,0.,2.);return k<1.?mix(a,b,k):mix(b,c,k-1.);}
 void main(){
-  float a=clamp(.5-cap(vL),0.,1.),sh=clamp(.5-cap(vL-vS)/uD,0.,1.)*.24;
-  vec3 c=vY<uEdge?pick(uA[0],uA[1],uA[2]):pick(uB[0],uB[1],uB[2]);
-  float v=vL.y/max(vH.y,.5); c*=1.-.16*smoothstep(.1,1.,v)-.07*sin((vL.x+vL.y*1.4)/uD*1.9);
-  o=vec4(c*a,a+sh*(1.-a)); if(o.a<.004)discard;
+  vec2 q=(gl_PointCoord-.5)*2.; float px=(vS*2.3+4.6)*.775,d=length(q)*px,core=exp(-d*d/(vS*vS*.75+.12)),halo=exp(-d*.95)*.34;
+  if(vS>2.)halo+=(exp(-abs(q.x)*px*1.8)*exp(-abs(q.y)*px*.42)+exp(-abs(q.y)*px*1.8)*exp(-abs(q.x)*px*.42))*.45;
+  float edge=smoothstep(1.,.7,length(q)),a=clamp((core+halo)*vB,0.,1.)*edge;
+  vec3 c=mix(pick(uA[0],uA[1],uA[2]),pick(uB[0],uB[1],uB[2]),uP); c=mix(c,vec3(1.),core*.45*min(1.,vB));
+  o=vec4(c*a,a);
 }`;
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-export function stage(canvas, { reduce = false, intro = false } = {}) {
-  const rooms = [...document.querySelectorAll('[data-form]')].map((el) => ({ el, slot: el.querySelector('.slot'), form: el.dataset.form, threads: JSON.parse(el.dataset.threads), opts: {}, vbo: null, key: '' }));
-  if (!rooms.length) return null;
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
-  const still = () => { canvas.remove(); rooms.forEach((r) => { const b = r.slot.getBoundingClientRect(); r.slot.innerHTML = svgArt(r.form, r.threads, { w: Math.round(b.width), h: Math.round(b.height), opts: r.opts, stitch: 8, width: 2.2 }); }); };
-  if (!gl) { still(); return { set(form, opts) { rooms.filter((r) => r.form === form).forEach((r) => { r.opts = opts; }); still(); } }; }
-  const small = Math.min(innerWidth, innerHeight) < 600, N = small ? 3200 : 5600;
-
+export function stage(canvas, { reduce = false, lite = false } = {}) {
+  const rooms = [...document.querySelectorAll('[data-form]')].map((el) => ({ el, slot: el.querySelector('.slot'), form: el.dataset.form, colors: JSON.parse(el.dataset.colors), vbo: null, key: '' }));
+  const gl = rooms.length && canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
+  if (!gl) { canvas.remove(); return false; }
+  const N = lite ? 4200 : 9000, cap = lite ? 2 : 1.5;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-  let P, U, quad, vao;
+  let P, U;
   function setup() {
-    P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); gl.useProgram(P);
-    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P) || 'link');
-    U = new Proxy({}, { get: (t, k) => (k in t ? t[k] : (t[k] = gl.getUniformLocation(P, k))) });
-    vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    const l = gl.getAttribLocation(P, 'q'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U.uN, N);
-    rooms.forEach((r) => { r.vbo = null; r.key = ''; }); spool.vbo = null; spool.key = '';
+    P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P);
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P) || 'link failed');
+    gl.useProgram(P); const at = {}; U = (k) => (k in at ? at[k] : (at[k] = gl.getUniformLocation(P, k)));
+    gl.bindVertexArray(gl.createVertexArray()); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U('uN'), N);
+    rooms.forEach((r) => { r.vbo = null; r.key = ''; });
   }
-  // the hero starts as one straight thread across the screen
-  const spool = { form: 'spool', threads: rooms[0].threads, opts: {}, vbo: null, key: '' };
-  let W = 0, H = 0, D = 1;
-  function rect(r) { // where a room's artwork is right now, in device pixels
-    if (r === spool) return { x: W / 2, y: H * 0.5, s: Math.min(W, H) / 2, X: W / Math.min(W, H), Y: H / Math.min(W, H) };
-    const b = r.slot.getBoundingClientRect(), s = (Math.min(b.width, b.height) / 2) * 0.95;
-    return { x: (b.left + b.width / 2) * D, y: (b.top + b.height / 2) * D, s: s * D, X: b.width / 2 / s * 0.95, Y: b.height / 2 / s * 0.95, t: b.top, b: b.bottom };
-  }
+  let W = 0, H = 0, D = 1, bound = '';
+  function size() { D = Math.min(devicePixelRatio || 1, cap); W = Math.round(canvas.clientWidth * D); H = Math.round(canvas.clientHeight * D); canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
+  function rect(r) { const b = r.slot.getBoundingClientRect(), s = Math.max(1, Math.min(b.width, b.height) / 2); return { x: (b.left + b.width / 2) * D, y: (b.top + b.height / 2) * D, s: s * D, X: b.width / 2 / s, Y: b.height / 2 / s, t: b.top, b: b.bottom }; }
   function build(r, q) {
-    const key = q.X.toFixed(1) + '|' + q.Y.toFixed(1) + '|' + Math.round(q.s / D / 25) + (r.stamp || ''); if (r.vbo && r.key === key) return; r.key = key;
-    const cv = r === spool ? [{ p: [[-q.X * 1.02, 0], [q.X * 1.02, 0]], c: 0 }] : FORMS[r.form]({ X: q.X, Y: q.Y, ...r.opts });
-    r.vbo = r.vbo || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo); gl.bufferData(gl.ARRAY_BUFFER, sew(cv, N, r === spool ? 0 : q.s / D), gl.STATIC_DRAW);
+    const key = q.X.toFixed(1) + '|' + q.Y.toFixed(1); if (r.vbo && r.key === key) return; r.key = key; bound = '';
+    r.vbo = r.vbo || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo); gl.bufferData(gl.ARRAY_BUFFER, pack(r.form, N, { X: q.X, Y: q.Y }), gl.STATIC_DRAW);
   }
-  let bound = '';
-  function bind(r, pre) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo);
-    [['0', 4, 0], ['1', 4, 16], ['2', 1, 32]].forEach(([n, c, off]) => { const l = gl.getAttribLocation(P, pre + n); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, gl.FLOAT, false, STRIDE * 4, off); gl.vertexAttribDivisor(l, 1); });
-  }
-  function size() { D = Math.min(devicePixelRatio || 1, 2); W = Math.round(canvas.clientWidth * D); H = Math.round(canvas.clientHeight * D); canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
+  function bind(r, pre) { gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo); for (let i = 0; i < 3; i++) { const l = gl.getAttribLocation(P, pre + i); if (l < 0) continue; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, STRIDE * 4, i * 16); } }
 
-  let G = -1, t = 0, last = 0, raf = 0, born = 0, ptr = { x: -9e3, y: -9e3, on: 0, s: 0 };
-  let opening = intro && !reduce;
-  // which room the thread belongs to: the last one whose top edge has come up past 62% of the screen
-  function where() { const y = innerHeight * 0.62; let i = 0; for (let k = 1; k < rooms.length; k++) if (rooms[k].el.getBoundingClientRect().top < y) i = k; return i; }
-  const wide = (q) => clamp(q.s / D / 140, 1.6, 3) * D;
+  let G = -1, t = 40, last = 0, raf = 0, near = false, mx = 0, my = 0; const ptr = { x: 0, y: 0, on: 0, s: 0 };
+  // the section the stars belong to: the last one whose top edge has come up past 62% of the screen
+  const where = () => { const y = innerHeight * 0.62; let i = 0; for (let k = 1; k < rooms.length; k++) if (rooms[k].el.getBoundingClientRect().top < y) i = k; return i; };
   function frame(now) {
     raf = 0; const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (!reduce) t += dt;
-    const target = where();
-    if (G < 0) G = target; if (Math.abs(target - G) > 1.3) G = target - Math.sign(target - G); // a long jump goes straight to the last change
-    G = reduce ? target : G + clamp(target - G, -dt / 1.9, dt / 1.9); // one change takes 1.9 seconds, however fast you scroll
-    let i = Math.min(rooms.length - 1, Math.floor(G)), p = G - i, A = rooms[i], B = rooms[Math.min(i + 1, rooms.length - 1)];
-    if (opening) { born = born || now; const e = (now - born - 250) / 2900; if (target > 0.02 || e >= 1) opening = false; else { A = spool; B = rooms[0]; p = clamp(e, 0, 1); } }
-    if (p === 0 && !opening) B = A;
-    const ra = rect(A), rb = B === A ? ra : rect(B), vh = innerHeight;
-    const off = !opening && ((ra.b < -20 || ra.t > vh + 20) && (rb.b < -20 || rb.t > vh + 20)) && (p === 0 || p > 0.999);
+    const to = where(); if (G < 0) G = to; if (Math.abs(to - G) > 1.3) G = to - Math.sign(to - G); // a long jump goes straight to the last change
+    G = reduce ? to : G + clamp(to - G, -dt / 2, dt / 2); // one change takes two seconds, however fast you scroll
+    const i = Math.min(rooms.length - 1, Math.floor(G)), p = G - i, A = rooms[i], B = p ? rooms[i + 1] : A, ra = rect(A), rb = B === A ? ra : rect(B);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    if (!off) {
-      build(A, ra); build(B, rb); const k = A.form + A.key + '>' + B.form + B.key; if (k !== bound) { bind(A, 'a'); bind(B, 'b'); bound = k; }
-      ptr.s += (ptr.on - ptr.s) * Math.min(1, dt * 5);
-      gl.uniform4f(U.uRA, ra.x, ra.y, ra.s, 0); gl.uniform4f(U.uRB, rb.x, rb.y, rb.s, 0); gl.uniform2f(U.uWid, wide(ra), wide(rb)); gl.uniform2f(U.uRes, W, H);
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uP, p); gl.uniform1f(U.uD, D); gl.uniform3f(U.uPtr, ptr.x * D, ptr.y * D, reduce ? 0 : ptr.s);
-      gl.uniform3fv(U['uA[0]'], A.threads.flatMap(rgb)); gl.uniform3fv(U['uB[0]'], B.threads.flatMap(rgb));
-      gl.uniform1f(U.uEdge, B === A || A === spool ? 1e6 : B.el.getBoundingClientRect().top * D);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+    const out = (q) => q.b < -80 || q.t > innerHeight + 80;
+    if (!(out(ra) && out(rb))) {
+      build(A, ra); build(B, rb); const k = i + '>' + (B === A ? i : i + 1); if (k !== bound) { bind(A, 'a'); bind(B, 'b'); bound = k; }
+      ptr.s += (ptr.on - ptr.s) * Math.min(1, dt * 5); mx += ((ptr.x / innerWidth) * 2 - 1 - mx) * Math.min(1, dt * 2.5) * ptr.on; my += ((ptr.y / innerHeight) * 2 - 1 - my) * Math.min(1, dt * 2.5) * ptr.on;
+      gl.uniform4f(U('uRA'), ra.x, ra.y, ra.s, 0); gl.uniform4f(U('uRB'), rb.x, rb.y, rb.s, 0); gl.uniform2f(U('uTA'), FORMS[A.form][1], FORMS[A.form][2]); gl.uniform2f(U('uTB'), FORMS[B.form][1], FORMS[B.form][2]);
+      gl.uniform2f(U('uRes'), W, H); gl.uniform2f(U('uM'), reduce ? 0 : mx, reduce ? 0 : my); gl.uniform1f(U('uT'), t); gl.uniform1f(U('uP'), p); gl.uniform1f(U('uD'), D); gl.uniform3f(U('uPtr'), ptr.x * D, ptr.y * D, reduce ? 0 : ptr.s);
+      gl.uniform3fv(U('uA[0]'), A.colors.flatMap(rgb)); gl.uniform3fv(U('uB[0]'), B.colors.flatMap(rgb)); gl.drawArrays(gl.POINTS, 0, N);
     }
-    if (!reduce && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!reduce && near && !document.hidden) raf = requestAnimationFrame(frame);
   }
-  const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } };
-  try { setup(); } catch (e) { console.warn('stitches: using still images', e); still(); return null; }
-  size(); kick();
+  const kick = () => { if (!raf && !gl.isContextLost()) { last = 0; raf = requestAnimationFrame(frame); } };
+  try { setup(); } catch (e) { console.warn('star forms are off:', e); canvas.remove(); return false; }
+  size();
   new ResizeObserver(() => { size(); kick(); }).observe(canvas);
-  addEventListener('scroll', kick, { passive: true });
+  // only runs while one of its sections is near the screen
+  const seen = new Set(), io = new IntersectionObserver((en) => { en.forEach((x) => (x.isIntersecting ? seen.add(x.target) : seen.delete(x.target))); near = seen.size > 0; kick(); }, { rootMargin: '20% 0px' });
+  rooms.forEach((r) => io.observe(r.el));
+  if (reduce) addEventListener('scroll', kick, { passive: true });
   document.addEventListener('visibilitychange', kick);
   if (matchMedia('(hover:hover)').matches) { addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = 1; }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { ptr.on = 0; }); }
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 1; });
-  canvas.addEventListener('webglcontextrestored', () => { raf = 0; bound = ''; setup(); size(); kick(); });
-  // prepare the other artworks while the browser is idle, so scrolling never waits for one
-  const queue = [...rooms], idle = window.requestIdleCallback || ((f) => setTimeout(f, 60));
-  const prep = () => { const r = queue.shift(); if (!r) return; if (!gl.isContextLost()) { build(r, rect(r)); bound = ''; } idle(prep); }; setTimeout(() => idle(prep), 600);
-  return { set(form, opts) { rooms.filter((r) => r.form === form).forEach((r) => { r.opts = opts; r.stamp = Date.now(); }); bound = ''; kick(); } };
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { bound = ''; setup(); size(); kick(); });
+  // work the pictures out while the browser is idle, one at a time, so scrolling never waits for one
+  const queue = [...rooms], idle = window.requestIdleCallback || ((f) => setTimeout(f, 80)), prep = () => { const r = queue.shift(); if (!r) return; if (!gl.isContextLost()) build(r, rect(r)); idle(prep); }; idle(prep);
+  return true;
 }
