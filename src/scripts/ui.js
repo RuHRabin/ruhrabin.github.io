@@ -63,3 +63,7 @@ tick();setInterval(tick,1000);document.addEventListener('visibilitychange',tick)
   addEventListener('resize',function(){if(innerWidth>980&&menu.classList.contains('open'))openMenu(false)});
 })();
 
+
+/* ---------- copy buttons, warp ---------- */
+$$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var m=$('#copied'),v=b.dataset.copy,no='Press and hold the address to copy it';if(navigator.clipboard)navigator.clipboard.writeText(v).then(function(){m.textContent='Copied '+v;setTimeout(function(){m.textContent=''},2400)},function(){m.textContent=no});else m.textContent=no})});
+$('#warp').addEventListener('click',function(){state.warp=1;Sfx.whoosh()});

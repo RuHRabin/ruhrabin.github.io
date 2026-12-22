@@ -14,10 +14,9 @@ function sync() { const mm = ensure(); if (!mm) return; if (soundOn && wanted) m
 addEventListener('sfx:toggle', (e) => { soundOn = !!e.detail; sync(); });
 if (Sfx.on) { soundOn = true; sync(); } // sound was restored from the previous page before this module loaded
 addEventListener('boot:done', () => { if (m) m.open(); });
-addEventListener('music:set', (e) => {
-  const d = e.detail || {};
+export function set(d) {
   if (typeof d.on === 'boolean') wanted = d.on;
   if (typeof d.volume === 'number') { vol = Math.max(0, Math.min(1, d.volume)); if (m) m.volume(vol); }
   sync();
-});
+}
 window.__musicRunning = () => !!(m && m.running); // tiny hook so tests can check if music is playing

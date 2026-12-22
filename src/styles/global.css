@@ -142,12 +142,6 @@ html.boot .gl{opacity:0;animation-play-state:paused}
 .js #tip{position:fixed;z-index:65;pointer-events:none;padding:8px 12px;border-radius:10px;background:var(--scrim-hi);box-shadow:inset 0 0 0 1px var(--bd);font:600 .78rem var(--sans);opacity:0;transform:translate(-50%,-130%);transition:opacity .15s;white-space:nowrap}
 
 /* terminal */
-#log{height:300px;overflow:auto;padding:16px 22px;font:400 .88rem/1.6 var(--mono);white-space:pre-wrap;overscroll-behavior:contain;position:relative;z-index:2}
-#log .c{color:var(--ok)}#log .e{color:var(--err)}
-.tin{display:flex;gap:10px;align-items:center;padding:4px 22px;font:400 .88rem var(--mono);box-shadow:inset 0 1px 0 var(--bd);position:relative;z-index:2}
-.tin label{color:var(--ok);white-space:nowrap}
-.tin input{flex:1;min-width:0;background:none;border:0;border-radius:10px;box-shadow:inset 0 0 0 1px var(--muted);padding:0 14px;color:var(--ink);font:inherit;min-height:48px;outline:0}
-.tin input:focus-visible{box-shadow:inset 0 0 0 2px var(--a)}
 .qs{display:flex;gap:8px;flex-wrap:wrap;padding:6px 22px 20px;position:relative;z-index:2}
 .qs button{font:400 .8rem var(--mono);color:var(--a);background:var(--fill-2);border:0;border-radius:8px;padding:0 14px;min-height:42px;cursor:pointer;transition:transform .15s,box-shadow .15s}
 .qs button:hover{background:var(--fill-3)}
@@ -213,7 +207,6 @@ footer{margin-top:120px;background:linear-gradient(180deg,transparent,var(--scri
 .hx .wm-ph{flex:0 0 var(--card-w);align-self:flex-start}
 .wm-ov{position:fixed;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 72px) 16px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);animation:fadein .25s}
 .win.wm-max{width:min(1180px,100%);height:100%;display:flex;flex-direction:column;transform:none!important;flex:none;animation:wopen .35s cubic-bezier(.2,1.1,.3,1)}
-.wm-max .wb,.wm-max #log{flex:1;min-height:0;overflow:auto}.wm-max #log{height:auto}
 #sig.wm-max{position:relative;right:auto;left:auto;margin-left:0;max-width:none;bottom:auto;max-height:none;width:min(900px,100%)}
 .js #tasks{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);z-index:48;display:flex;gap:8px;padding:8px;border-radius:99px;background:var(--glass);box-shadow:var(--sh),inset 0 0 0 1px var(--bd);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,1.2,.3,1)}
 #tasks.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
@@ -266,10 +259,9 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 /* loader: event horizon */
 #boot{display:none;position:fixed;inset:0;z-index:80;background:var(--void);font-family:var(--mono);transition:opacity .9s cubic-bezier(.4,0,.2,1)}
 html.boot #boot,#boot.on{display:block}
-#boot.out{opacity:0;pointer-events:none}
-#boot::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse 85% 75% at 50% 46%,transparent 45%,rgba(0,0,0,.6) 100%)}
+#boot.dive{background:none;pointer-events:none;transition:opacity .5s}#boot.dive::after{display:none}#boot.dive .bl{opacity:0;transform:scale(1.25)}#boot.out{opacity:0;pointer-events:none}
 #bootfx{position:absolute;inset:0;width:100%;height:100%}
-#boot .bl{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto 1fr auto;padding:calc(env(safe-area-inset-top,0px) + 22px) var(--pad) calc(env(safe-area-inset-bottom,0px) + 22px);transition:opacity .35s}
+#boot .bl{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto 1fr auto auto;padding:calc(env(safe-area-inset-top,0px) + 22px) var(--pad) calc(env(safe-area-inset-bottom,0px) + 22px);transition:opacity .35s,transform .9s cubic-bezier(.5,0,1,.6)}
 #boot.out .bl{opacity:0}
 .bhd{display:flex;align-items:center;gap:12px;font:600 .88rem var(--sans);color:var(--muted);letter-spacing:.01em}
 .brr{display:block;width:28px;height:28px;border-radius:8px;object-fit:cover}
@@ -280,10 +272,9 @@ html.boot #boot,#boot.on{display:block}
 .bsd i::after{content:"";position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--muted);transition:transform .25s,background .25s}
 .bsd input:checked+i{background:color-mix(in srgb,var(--a) 28%,transparent)}.bsd input:checked+i::after{transform:translateX(14px);background:var(--a)}
 .bsd input:focus-visible+i{outline:2px solid var(--a);outline-offset:3px}
-.bhint{margin-left:auto;opacity:.55}
 #bskip{font:600 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:none;border:0;box-shadow:inset 0 0 0 1px var(--bd);border-radius:99px;padding:0 22px;min-height:40px;cursor:pointer;transition:box-shadow .2s,background .2s}
 #bskip:hover{box-shadow:inset 0 0 0 1px var(--a);background:var(--fill)}
-@media(max-width:700px){.bhint{display:none}.bft{justify-content:space-between}}
+@media(max-width:700px){.bft{justify-content:space-between}}
 
 /* chapter rail */
 #rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:40;display:none;flex-direction:column;gap:6px;align-items:flex-end}
@@ -362,3 +353,10 @@ p,li{text-wrap:pretty}
 .cs-top>.slot,.wk-top>.slot{position:absolute;z-index:-1;top:-30px;right:calc((100% - 100vw)/2);width:50vw;height:min(82svh,760px);animation:none}
 @media (min-width:861px){.cs-top>.cs-lede,.wk-top>.sub{max-width:min(46ch,44vw)}.cs-top>.cs-h{max-width:52vw}.cs-top>.row{margin-bottom:120px}}
 @media (max-width:860px){.cs-top>.slot,.wk-top>.slot{position:relative;right:auto;top:auto;width:auto;height:44svh;margin:-20px -16px 0}}
+/* loader: the number under the black hole */
+.bmid{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:clamp(8px,4vh,44px);color:var(--ink);text-shadow:0 0 24px #03050a}
+#bnum{font:400 clamp(3.4rem,8vw,6rem)/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
+#blab{font:italic 400 1.1rem/1.4 var(--head);color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.bft{justify-content:space-between}
+.fallfx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
+.wm-max .wb{flex:1;min-height:0;overflow:auto}

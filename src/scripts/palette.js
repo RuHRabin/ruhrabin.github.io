@@ -38,7 +38,7 @@ function render() {
   });
 }
 function run(it) { if (!it) return; close(); setTimeout(it[2], 60); }
-function open() { if (!el) build(); last = document.activeElement; el.classList.add('open'); input.value = ''; sel = 0; render(); input.focus(); Sfx.click(); }
+export function open() { if (!el) build(); last = document.activeElement; el.classList.add('open'); input.value = ''; sel = 0; render(); input.focus(); Sfx.click(); }
 function close() { if (el) el.classList.remove('open'); if (last && last.focus) last.focus(); }
 document.addEventListener('keydown', (e) => {
   const typing = /^(input|textarea|select)$/i.test((e.target.tagName || '')) || e.target.isContentEditable;
@@ -46,4 +46,4 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === '/' && !typing) { e.preventDefault(); open(); }
   else if ((e.key === 'c' || e.key === 'C') && !typing && !e.ctrlKey && !e.metaKey && window.__const) window.__const();
 });
-const kbd = $('#kbd'); if (kbd) kbd.addEventListener('click', open);
+$('#kbd')?.addEventListener('click', open);

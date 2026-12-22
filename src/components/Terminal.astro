@@ -1,10 +1,13 @@
 <section class="sec wrap" id="terminal">
-    <h2 class="rv">Try the terminal.</h2>
-    <p class="sub rv">Type a command, or tap one. Try: whoami, projects, skills, github, theme mac, sound on.</p>
-    <div class="win glow rv">
-      <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">rabin@ruhrbin: ~</span></div>
-      <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Terminal output"></div>
-      <form class="tin" id="tf" autocomplete="off"><label for="ti">rabin@ruhrbin ›</label><input id="ti" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send"></form>
-      <div class="qs"><button type="button">help</button><button type="button">whoami</button><button type="button">projects</button><button type="button">skills</button><button type="button">github</button><button type="button">neofetch</button><button type="button">theme mac</button></div>
+  <h2 class="rv">Try the terminal.</h2>
+  <p class="sub rv">It’s a working shell with its own file system: pipes, sudo, vim and all. There is a mission hidden in the home folder, and one command you should never run.</p>
+  <div class="win glow rv" id="term">
+    <div class="wt"><i class="tl"></i><i class="tl"></i><i class="tl"></i><span class="wtt">rabin@ruhrbin: ~</span></div>
+    <div id="tty" data-lenis-prevent>
+      <div id="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+      <p id="boot-tty">Starting the shell…</p>
+      <form id="tf" autocomplete="off" hidden><label id="ps" for="ti"></label><span class="ln"><span id="mir" aria-hidden="true"></span><input id="ti" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="send" aria-label="Terminal input"></span></form>
     </div>
-  </section>
+    <div class="qs"><button type="button">help</button><button type="button">ls -a</button><button type="button">fastfetch</button><button type="button">cat mission.txt</button><button type="button">htop</button><button type="button">cmatrix</button><button type="button" class="danger" data-c="sudo rm -rf /">never press this</button></div>
+  </div>
+</section>

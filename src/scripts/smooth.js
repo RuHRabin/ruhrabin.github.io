@@ -12,7 +12,7 @@ if (!reduce && !lite) import('lenis').then(({ default: Lenis }) => {
     e.preventDefault(); l.scrollTo(el || 0, { offset: el ? -8 : 0, duration: 1.7 }); history.replaceState(null, '', id ? '#' + id : location.pathname);
   });
 }).catch(() => {});
-['#log', '#sigl', '.hm-s', '#menu'].forEach((s) => $$(s).forEach((e) => e.setAttribute('data-lenis-prevent', '')));
+['#tty', '#sigl', '.hm-s', '#menu'].forEach((s) => $$(s).forEach((e) => e.setAttribute('data-lenis-prevent', '')));
 
 // split headings into words so each one can be masked and revealed
 $$('h2.rv').forEach((hd) => {

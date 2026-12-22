@@ -51,7 +51,7 @@ async function ask(q) {
     history.push({ role: 'assistant', content: a }); Sfx.click();
   } finally { busy = false; }
 }
-function open(v) {
+export function open(v) {
   box.classList.toggle('open', v);
   if (v) { if (!log.children.length) add('Hi, I’m SIG. I can answer questions about Rabin’s work, skills and availability. What would you like to know?'); setTimeout(() => inp.focus(), 60); }
 }
