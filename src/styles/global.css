@@ -369,6 +369,7 @@ p,li{text-wrap:pretty}
 .m small{display:block;margin-top:6px;color:var(--muted);font-size:.8rem}
 #sig[data-live="1"] .wtt::before{content:"●";color:var(--ok)}[data-skin="mac"] #sig[data-live="1"] .wtt::before{content:"●";margin-right:6px}
 .m.wait::after{content:"";display:block;width:34px;height:1.4em;background:radial-gradient(circle 3px,var(--muted) 98%,transparent) 0 50%/12px 12px repeat-x;animation:think 1s steps(4) infinite}@keyframes think{50%{opacity:.35}}
+#sigx{margin-left:auto;position:relative;z-index:1}/* always on the right, clear of the title */
 #sig .sq,#sig #sigf,#sig .wt{flex:none}#sigl{flex:1;min-height:0}
 @media (max-width:760px){#sig{max-width:none;height:min(78svh,640px);max-height:none;background:#0a0e16;box-shadow:0 -20px 80px 20px rgba(0,0,0,.7),inset 0 0 0 1px var(--bd)}.sq{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sq button{flex:none;min-height:44px}#sigf input{font-size:16px}}
 /* the short intro on phones: the name and the stars, nothing else to read */

@@ -14,7 +14,7 @@ const ENDPOINT = import.meta.env.PUBLIC_SIG_ENDPOINT || '', box = $('#sig'), log
 const make = (live) => knowledge({ snapshot: GH, live, work: mergeWork, site, faq, facts, cases, ai: !!ENDPOINT });
 let K = make(null), mem = {}, busy = false, asked = 0, chat = [], fresh = null, at = 0;
 // live data is fetched when SIG opens and again after ten minutes (live.js keeps its own cache, so this is cheap)
-function sync() { if (fresh && Date.now() - at < 6e5) return fresh; at = Date.now(); const use = (d) => { if (d) K = make(d); if (title) title.textContent = K.live ? 'SIG, live' : 'SIG, offline copy'; box.dataset.live = K.live ? '1' : '0'; };
+function sync() { if (fresh && Date.now() - at < 6e5) return fresh; at = Date.now(); const use = (d) => { if (d) K = make(d); if (title) title.textContent = K.live ? 'SIG, live' : 'SIG, offline'; box.dataset.live = K.live ? '1' : '0'; };
   fetchRepos().then((r) => { if (r && !K.live) use({ repos: r }); }).catch(() => {}); fresh = fetchLive().catch(() => null).then(use); return fresh; } // the projects first, the rest when it arrives
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -24,7 +24,9 @@ function links(d, L) { if (!L?.length) return; const w = h('div', 'ml'); for (co
 function chips(N) { if (!N?.length) return; quick.replaceChildren(...N.slice(0, 4).map((t) => { const b = h('button', '', t); b.type = 'button'; return b; })); }
 function act(a) {
   if (!a) return; if (a.go) { const e = document.getElementById(a.go); if (e) { if (lite) open(false); window.__lenis ? window.__lenis.scrollTo(e, { offset: -8, duration: 1.7 }) : e.scrollIntoView({ behavior: 'smooth' }); setTimeout(() => { if (Math.abs(e.getBoundingClientRect().top) > 160 && !window.__lenis) e.scrollIntoView({ behavior: 'smooth' }); }, 1300); /* sections above may have grown while loading */ } }
-  if (a.open) window.open(a.open, '_blank', 'noopener'); if (a.skin) import('./ui.js').then((m) => m.skin(a.skin)); if (a.sound !== undefined) setSound(a.sound);
+  if (a.url) setTimeout(() => { location.href = a.url; }, 450);
+  if (a.open) { const w = window.open(a.open, '_blank'); if (w) w.opener = null; else location.href = a.open; } // some phones block new tabs, so it opens here instead
+  if (a.skin) import('./ui.js').then((m) => m.skin(a.skin)); if (a.sound !== undefined) setSound(a.sound);
 }
 async function model(q, bubble) { // the optional AI model, always given today's facts first
   const ac = new AbortController(), to = setTimeout(() => ac.abort(), 20000), messages = [...brief(K).map((content) => ({ role: 'user', content })), { role: 'assistant', content: 'Understood. I will use these current facts.' }, ...chat.slice(-3), { role: 'user', content: q }];
