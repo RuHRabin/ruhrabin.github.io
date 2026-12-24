@@ -1,21 +1,24 @@
-// everything the game draws that isn't a line: planets, the black hole and Pip. all painted in code.
-import { STRIDE, pack } from '../art/forms.js';
-const { sin, cos, sqrt, abs, max, min, atan2, asin, floor, exp, hypot, PI } = Math, TAU = PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = (v, a = 0, b = 1) => max(a, min(b, v));
+// the look of the worlds (used for the small pictures here and, wrapped around a ball, in the race) and of Pip. all painted in code.
+const { sin, cos, sqrt, abs, max, min, floor, exp, hypot, atan2, PI } = Math, TAU = PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), clamp = (v, a = 0, b = 1) => max(a, min(b, v));
 const h3 = (x, y, z) => { const n = sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return n - floor(n); };
 function vn(x, y, z) { const X = floor(x), Y = floor(y), Z = floor(z), f = (t) => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), w = f(z - Z), l = (a, b, k) => a + (b - a) * k, g = (i, j, k) => h3(X + i, Y + j, Z + k); return l(l(l(g(0, 0, 0), g(1, 0, 0), u), l(g(0, 1, 0), g(1, 1, 0), u), v), l(l(g(0, 0, 1), g(1, 0, 1), u), l(g(0, 1, 1), g(1, 1, 1), u), v), w); }
 const fbm = (x, y, z, o = 4) => { let a = 0.5, s = 0; for (let i = 0; i < o; i++) { s += a * vn(x, y, z); x = x * 2.1 + 9; y = y * 2.1 + 5; z = z * 2.1 + 3; a *= 0.5; } return s; };
 // the colour of a point (x, y, z) on each world; y is towards its north pole
+const CRATERS = Array.from({ length: 46 }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / 46 + (h3(i, 1, 2) - 0.5) * 0.1, a = i * 2.39996 + h3(i, 3, 1), r = sqrt(max(0, 1 - y * y)); return [r * cos(a), y, r * sin(a), 0.035 + 0.11 * Math.pow(h3(i, 5, 7), 3), i % 15 === 4 ? 2 : 1]; });
 const SKIN = {
-  neptune: (x, y, z) => { let c = mix([38, 78, 190], [92, 150, 240], fbm(x * 1.5, y * 7, z * 1.5)); const s = hypot((x + 0.3) * 2.4, (y - 0.32) * 5); if (s < 0.5) c = mix([22, 44, 130], c, s * 2); if (vn(x * 5, y * 26, z * 5) > 0.8) c = mix(c, [235, 244, 255], 0.55); return c; },
+  neptune: (x, y, z) => { let c = mix([38, 78, 190], [92, 150, 240], fbm(x * 1.5, y * 7, z * 1.5)); const s = hypot((x + 0.3) * 2.4, (y - 0.32) * 5); if (s < 0.5) c = mix([22, 44, 130], c, s * 2); const w = fbm(x * 3.2 + 4, y * 21, z * 3.2, 4); return mix(c, [232, 243, 255], clamp((w - 0.6) * 5) * 0.6); },
   uranus: (x, y, z) => mix([140, 208, 214], [188, 236, 234], clamp(0.5 + y * 0.45 + 0.2 * (fbm(x, y * 6, z) - 0.5))),
   saturn: (x, y, z) => mix([176, 140, 92], [244, 220, 168], clamp(0.5 + 0.42 * sin(y * 17 + fbm(x * 2, y * 4, z * 2) * 1.5))),
   jupiter: (x, y, z) => { const t = fbm(x * 3, y * 9, z * 3) * 1.6, b = 0.5 + 0.5 * sin(y * 15 + t); let c = mix([168, 104, 66], [246, 224, 190], b); c = mix(c, [120, 74, 52], clamp(fbm(x * 6, y * 22, z * 6) - 0.52) * 1.6); const s = hypot((x - 0.25) * 1.5, (y + 0.36) * 3.1); if (s < 0.42) c = mix([206, 84, 50], c, clamp(s * 2.6 - 0.2)); return c; },
   ceres: (x, y, z) => { const c = fbm(x * 4, y * 4, z * 4) * 90 + 78; return vn(x * 5, y * 5, z * 5) > 0.88 ? [235, 235, 230] : [c, c * 0.97, c * 0.93]; },
   mars: (x, y, z) => { let c = mix([112, 50, 34], [226, 128, 78], clamp(fbm(x * 2.2 + 3, y * 2.2, z * 2.2, 5) * 1.5 - 0.25)); if (abs(y) > 0.88 + 0.05 * vn(x * 8, 1, z * 8)) c = [244, 240, 236]; return c; },
-  moon: (x, y, z) => { const m = fbm(x * 1.7 + 4, y * 1.7, z * 1.7), c = (m < 0.44 ? 112 : 186) + (vn(x * 9, y * 9, z * 9) - 0.5) * 46; return [c, c * 0.985, c * 0.95]; },
+  moon: (x, y, z) => { const m = fbm(x * 1.7 + 4, y * 1.7, z * 1.7, 5), s = clamp((m - 0.4) * 11); let c = 98 + 78 * s * s * (3 - 2 * s) + (fbm(x * 9, y * 9, z * 9, 3) - 0.45) * 62; for (const [a, b, d, r, k] of CRATERS) { const q = hypot(x - a, y - b, z - d) / r; if (q < 1) c *= 0.8 + 0.12 * q; else if (q < 1.22) c += 34 * (1 - abs(q - 1.1) / 0.12) * k; else if (k > 1 && q < 6) c += (12 * max(0, sin(atan2(y - b, hypot(x - a, z - d) + (x - a) * 3) * 17)) * (6 - q)) / 6; } return [c, c * 0.985, c * 0.95]; },
   earth: (x, y, z) => { const l = fbm(x * 1.5 + 7.3, y * 1.6 + 2, z * 1.5 + 1, 5), k = fbm(x * 2.4 + 20, y * 4.5, z * 2.4, 5); let c = l > 0.5 ? mix([60, 118, 58], [186, 156, 96], clamp((l - 0.5) * 6 + (0.3 - abs(y)) * 0.8)) : mix([12, 46, 118], [28, 98, 168], clamp(l * 2 - 0.2)); if (abs(y) > 0.86) c = [240, 246, 250]; return mix(c, [250, 252, 255], clamp((k - 0.5) * 5)); },
 };
 const AIR = { neptune: [90, 150, 255], uranus: [170, 240, 240], saturn: [250, 224, 170], jupiter: [250, 210, 170], mars: [255, 150, 100], earth: [110, 180, 255] }, TILT = { saturn: -0.42, uranus: 1.45, neptune: 0.45, earth: -0.41, mars: -0.44 };
+// the same skin unrolled onto a w x w/2 map, for the 3D worlds
+export function unroll(kind, w) { const h = w >> 1, d = new Uint8Array(w * h * 4), f = SKIN[kind]; for (let j = 0; j < h; j++) { const lat = ((j + 0.5) / h - 0.5) * PI, y = sin(lat), r = cos(lat); for (let i = 0; i < w; i++) { const lon = ((i + 0.5) / w) * TAU, c = f(-r * cos(lon), y, r * sin(lon)), k = (j * w + i) * 4; d[k] = min(255, c[0]); d[k + 1] = min(255, c[1]); d[k + 2] = min(255, c[2]); d[k + 3] = 255; } } return d; }
+export { AIR, TILT };
 const cache = new Map();
 export function sphere(kind, R) { // a lit ball, R pixels in radius; light comes from the upper right, where the Sun is
   const key = kind + Math.round(R); if (cache.has(key)) return cache.get(key); const pad = Math.ceil(R * 0.22) + 2, n = Math.ceil(R + pad) * 2, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = g.createImageData(n, n), d = im.data, t = TILT[kind] || 0, ct = cos(t), st = sin(t), air = AIR[kind], skin = SKIN[kind];
@@ -26,22 +29,6 @@ export function sphere(kind, R) { // a lit ball, R pixels in radius; light comes
   }
   g.putImageData(im, 0, 0); cache.set(key, c); return c;
 }
-function rings(g, R, front, list, tilt, squash) { g.save(); g.rotate(tilt); g.scale(1, squash); for (const [a, b, col] of list) { g.beginPath(); g.arc(0, 0, R * (a + b) / 2, front ? 0 : PI, front ? PI : TAU); g.lineWidth = R * (b - a); g.strokeStyle = col; g.stroke(); } g.restore(); }
-const SAT = [[1.3, 1.52, 'rgba(150,124,86,.45)'], [1.55, 1.95, 'rgba(238,214,164,.85)'], [2.02, 2.24, 'rgba(206,178,130,.7)']], URA = [[1.62, 1.66, 'rgba(190,230,232,.5)'], [1.8, 1.83, 'rgba(190,230,232,.35)']];
-let disk = null;
-export function body(g, b, x, y, R, D, t) {
-  g.save(); g.translate(x, y);
-  if (b.kind === 'hole') { // the same accretion disk as on the home page, as points
-    if (!disk) { const d = pack('gargantua', 2600, { X: 1.25, Y: 1 }); disk = Array.from({ length: 2600 }, (_, i) => i * STRIDE).map((q) => ({ q, c: d[q + 4] })).sort((a, z) => a.c - z.c); disk.d = d; }
-    const d = disk.d, S = R * 3.1, C = ['#fff3d6', '#ffd48a', '#ffb347', '#f0843a', '#e0571e'], glow = g.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 4.2); glow.addColorStop(0, 'rgba(255,150,60,.3)'); glow.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = glow; g.beginPath(); g.arc(0, 0, R * 4.2, 0, TAU); g.fill(); g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, R * 0.98, 0, TAU); g.fill();
-    let last = -1; for (const p of disk) { const q = p.q, m = ((t * d[q + 11]) % 1) - 0.5, c = min(4, floor(p.c * 2.2)); if (c !== last) { g.fillStyle = C[c]; last = c; } g.globalAlpha = min(1, d[q + 5]); const s = R * 0.024 * (1 + d[q + 3] * 0.5); g.fillRect((d[q] + d[q + 8] * m) * S, -(d[q + 1] + d[q + 9] * m) * S, s, s); }
-    g.restore(); return;
-  }
-  const im = sphere(b.kind, R * D), n = im.width / D; if (b.kind === 'saturn') rings(g, R, false, SAT, -0.42, 0.34); if (b.kind === 'uranus') rings(g, R, false, URA, 1.2, 0.3);
-  g.drawImage(im, -n / 2, -n / 2, n, n); if (b.kind === 'saturn') rings(g, R, true, SAT, -0.42, 0.34); if (b.kind === 'uranus') rings(g, R, true, URA, 1.2, 0.3); g.restore();
-}
-export function rock(g, r, x, y, R, i, t) { g.save(); g.translate(x, y); g.rotate(t * (0.5 + (i % 3) * 0.3) * (i % 2 ? 1 : -1) + i); const l = g.createLinearGradient(R, -R, -R, R); if (r.ice) { l.addColorStop(0, '#f4fbff'); l.addColorStop(1, '#5f7f9c'); } else { l.addColorStop(0, '#b7a894'); l.addColorStop(1, '#3a332c'); } g.fillStyle = l; g.beginPath(); for (let k = 0; k < 11; k++) { const a = (k / 11) * TAU, q = R * (0.84 + 0.28 * h3(k, i, 3)); g[k ? 'lineTo' : 'moveTo'](q * cos(a), q * sin(a)); } g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.22)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(R * (h3(k, i, 1) - 0.5), R * (h3(k, i, 2) - 0.5), R * (0.12 + 0.12 * h3(k, i, 4)), 0, TAU); g.fill(); } g.restore(); }
-
 // Pip: a small round probe with a face. mood: 'calm', 'wow', 'happy', 'ouch', 'sleep'. dir: where it is heading, look: where it looks (-1..1)
 export function pip(g, x, y, R, { dir = 0, mood = 'calm', t = 0, look = [0, 0], fire = 0 } = {}) {
   g.save(); g.translate(x, y);
