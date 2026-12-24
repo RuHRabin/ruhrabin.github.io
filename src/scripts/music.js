@@ -13,7 +13,7 @@ const SCENES = [
 ];
 const BPM = 66, BEAT = 60 / BPM, EIGHTH = BEAT / 2, CHORD = BEAT * 8;
 
-export function createMusic(ac, dest, verb, read) {
+export function createMusic(ac, dest, verb, read, phone = false) {
   const bus = ac.createGain(); bus.gain.value = 0;
   const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 0.4;
   bus.connect(lp); lp.connect(dest);
@@ -34,14 +34,14 @@ export function createMusic(ac, dest, verb, read) {
     const f = MID(midi), g = ac.createGain(), flt = ac.createBiquadFilter(), cut = 520 + inten * 2200; flt.type = 'lowpass'; flt.Q.value = 0.7;
     flt.frequency.setValueAtTime(cut * 0.7, t); flt.frequency.linearRampToValueAtTime(cut * 1.35, t + 4); flt.frequency.linearRampToValueAtTime(cut * 0.8, t + CHORD + 2.6);
     const end = envL(g, t, 2.4, 0.05, CHORD - 2.4, 2.6), sp = R(0.7, 1);
-    [[-10, -sp, 0], [10, sp, R(0.009, 0.021)]].forEach(([d, pn, ph]) => { const o = ac.createOscillator(), pa = ac.createStereoPanner(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d + R(-3, 3); pa.pan.value = pn; o.connect(flt); flt.connect(pa); pa.connect(g); o.start(t + ph); o.stop(end + 0.1); }); // start offset so left and right don't line up
-    const s = ac.createOscillator(), sg = ac.createGain(); s.type = 'sine'; s.frequency.value = f / 2; sg.gain.value = 0.6; s.connect(sg); sg.connect(g); s.start(t); s.stop(end + 0.1);
+    (phone ? [[0, 0, 0]] : [[-10, -sp, 0], [10, sp, R(0.009, 0.021)]]).forEach(([d, pn, ph]) => { const o = ac.createOscillator(), pa = ac.createStereoPanner(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d + R(-3, 3); pa.pan.value = pn; o.connect(flt); flt.connect(pa); pa.connect(g); o.start(t + ph); o.stop(end + 0.1); }); // start offset so left and right don't line up
+    const s = ac.createOscillator(), sg = ac.createGain(); s.type = 'sine'; s.frequency.value = phone ? f * 2 : f / 2; sg.gain.value = phone ? 0.35 : 0.6; s.connect(sg); sg.connect(g); s.start(t); s.stop(end + 0.1);
     g.connect(bus);
   }
   function bass(t, midi) {
-    const f = MID(midi), g = ac.createGain(), flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 420;
+    const f = MID(midi + (phone ? 24 : 0)), g = ac.createGain(), flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = phone ? 1500 : 420; // two octaves up, where a phone can play it
     const end = envL(g, t, 0.7, 0.07, CHORD - 0.7, 1.5);
-    [['sine', 1, 1], ['triangle', 1, 0.5], ['sine', 2, 0.35]].forEach(([ty, m, k]) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = ty; o.frequency.value = f * m; og.gain.value = k; o.connect(og); og.connect(flt); o.start(t); o.stop(end + 0.1); });
+    (phone ? [['triangle', 1, 0.55], ['sine', 2, 0.25]] : [['sine', 1, 1], ['triangle', 1, 0.5], ['sine', 2, 0.35]]).forEach(([ty, m, k]) => { const o = ac.createOscillator(), og = ac.createGain(); o.type = ty; o.frequency.value = f * m; og.gain.value = k; o.connect(og); og.connect(flt); o.start(t); o.stop(end + 0.1); });
     flt.connect(g); g.connect(bus);
   }
   function shimmer(t, midi) {
@@ -64,7 +64,7 @@ export function createMusic(ac, dest, verb, read) {
     s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random()); s.stop(t + len + 0.7);
   }
   function thump(t, a) {
-    [[0, 1], [0.21, 0.55]].forEach(([d, k]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(62, t + d); o.frequency.exponentialRampToValueAtTime(34, t + d + 0.2);
+    [[0, 1], [0.21, 0.55]].forEach(([d, k]) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.type = phone ? 'triangle' : 'sine'; o.frequency.setValueAtTime(phone ? 330 : 62, t + d); o.frequency.exponentialRampToValueAtTime(phone ? 210 : 34, t + d + 0.2);
       g.gain.setValueAtTime(0.0001, t + d); g.gain.linearRampToValueAtTime(0.09 * a * k, t + d + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.38); o.connect(g); g.connect(bus); o.start(t + d); o.stop(t + d + 0.45); });
   }
   const level = () => { const s = read(); return { p: s.p, inten: clamp(0.2 + s.p * 0.45 + s.vel * 0.12 + s.warp * 0.3, 0, 1) }; };
@@ -73,7 +73,7 @@ export function createMusic(ac, dest, verb, read) {
     while (nextChord < limit + 0.25) {
       const { p, inten } = level(), sc = p < 0.3 ? 0 : p < 0.68 ? 1 : 2, c = SCENES[sc][chordIdx % 4], t = nextChord;
       chords.push({ t, sc, c, p }); if (chords.length > 6) chords.shift();
-      bass(t, c[0]); c[1].forEach((n, i) => pad(t + i * 0.12, n, inten)); shimmer(t + 0.4, c[1][R(1, 4) | 0]);
+      bass(t, c[0]); (phone ? c[1].slice(1, 4) : c[1]).forEach((n, i) => pad(t + i * 0.12, n, inten)); shimmer(t + 0.4, c[1][R(1, 4) | 0]);
       if (chordIdx % 2 === 1 && inten > 0.3) riser(t + CHORD - 4.2, 4.2);
       if (sc === 2) { const a = clamp((p - 0.66) / 0.34, 0.25, 1); for (let b = 0; b < 8; b++) thump(t + b * BEAT, a * (b % 4 === 0 ? 1 : 0.6)); }
       chordIdx++; nextChord += CHORD;

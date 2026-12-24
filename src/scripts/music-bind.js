@@ -6,7 +6,7 @@ import { createMusic } from './music.js';
 let m = null, wanted = true, vol = 0.8, soundOn = false;
 function ensure() {
   const h = audioHandle(); if (!h) return null;
-  if (!m || m.ac !== h.ac) { m = createMusic(h.ac, h.out, h.rv, () => ({ p: SC.p, vel: Math.min(SC.vel, 4), warp: state.warp })); m.volume(vol); }
+  if (!m || m.ac !== h.ac) { m = createMusic(h.ac, h.out, h.rv, () => ({ p: SC.p, vel: Math.min(SC.vel, 4), warp: state.warp }), h.phone); m.volume(vol); }
   if (h.samples.music && h.samples.music[0]) m.useSample(h.samples.music[0]);
   return m;
 }

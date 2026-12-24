@@ -89,10 +89,11 @@ const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href
       try { var s = localStorage.getItem('skin'); if (s === 'mac' || s === 'linux') d.dataset.skin = s; } catch (e) {}
       // the full loader only plays when you arrive from outside. moving between pages of the site uses a view transition instead
       var inside = false; try { inside = !!document.referrer && new URL(document.referrer).origin === location.origin && localStorage.getItem('rr-seen') === '1'; } catch (e) {}
-      // phones and touch tablets get the light version: no loader, no 3D engine, content first (src/scripts/lib.js reads the same class)
+      // phones and touch tablets get the light version: a short intro, no 3D engine (src/scripts/lib.js reads the same class)
       var lite = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
       if (lite) d.classList.add('lite');
-      if (d.dataset.page === 'home' && !lite && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
+      var net = navigator.connection || {}, slow = lite && (net.saveData || /2g/.test(net.effectiveType || '')); // phones get a short intro, unless the connection is slow or saving data
+      if (d.dataset.page === 'home' && !slow && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
     })(document.documentElement);
   </script>
 <style is:global>html,body{overflow-x:clip}</style>

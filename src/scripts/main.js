@@ -6,7 +6,7 @@ import './ui.js';
 import './windows.js';
 import './smooth.js';
 import './scroll.js';
-import { Loader, fall } from './boot.js';
+import { Loader } from './boot.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function webgl2() { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } }
@@ -31,7 +31,7 @@ if (Sfx.on) music(); addEventListener('sfx:toggle', (e) => { if (e.detail) music
   Loader.begin('fonts', 'Setting the type'); await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(1200)]); Loader.done('fonts');
   if (want3d) {
     try {
-      Loader.begin('engine', 'Bending space'); const m = await engine; Loader.done('engine');
+      Loader.begin('engine', 'Folding space'); const m = await engine; Loader.done('engine');
       Loader.begin('galaxy', 'Lighting 9,000 stars'); await m.init((p) => Loader.progress('galaxy', p), sky); Loader.done('galaxy');
       Loader.begin('shaders', 'Building the Earth'); await m.warmup(); Loader.done('shaders'); if (m.ok()) scene = m; else throw new Error('shader compile failed');
     } catch (e) { console.warn('3D disabled, using 2D space:', e); $('#gl')?.remove(); }
@@ -44,4 +44,4 @@ if (Sfx.on) music(); addEventListener('sfx:toggle', (e) => { if (e.detail) music
 // the stars that turn into each project
 near('#selected', () => { const go = () => import('../art/stage.js').then((m) => m.stage($('#stars'), { reduce, lite })); if (document.documentElement.classList.contains('boot')) addEventListener('boot:done', () => setTimeout(go, 1200), { once: true }); else ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 300)); }, '90% 0px');
 // the reward for restoring the lost signal
-addEventListener('wormhole', async () => { Sfx.boom(); await fall(); if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo({ top: 0, behavior: 'instant' }); if (scene) scene.jump(); else state.warp = 1; Sfx.chime(); });
+addEventListener('wormhole', async () => { Sfx.boom(); await (await import('./hole.js')).fall(); if (window.__lenis) window.__lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo({ top: 0, behavior: 'instant' }); if (scene) scene.jump(); else state.warp = 1; Sfx.chime(); });

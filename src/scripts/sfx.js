@@ -1,6 +1,7 @@
 // sound engine. uses real recordings if they're listed in /audio/manifest.json,
 // otherwise it makes the sounds live: keyboard switches, room reverb, drive/fan hum and a space drone.
-import { $ } from './lib.js';
+import { $, $$, lite as phone } from './lib.js';
+import { phoneSounds, phoneAmbience } from './sfx-phone.js';
 
 const BASE = import.meta.env.BASE_URL || '/';
 const R = (a, b) => a + Math.random() * (b - a);
@@ -14,13 +15,16 @@ function init() {
   ac = new C();
   const comp = ac.createDynamicsCompressor();
   comp.threshold.value = -20; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
-  comp.connect(ac.destination);
+  if (phone) { // small speakers: cut the bass they can only rattle at, lift the voice range, and even out the level
+    const hp = ac.createBiquadFilter(), pk = ac.createBiquadFilter(), out = ac.createGain(); hp.type = 'highpass'; hp.frequency.value = 330; hp.Q.value = 0.8; pk.type = 'peaking'; pk.frequency.value = 1500; pk.Q.value = 0.7; pk.gain.value = 3.5; out.gain.value = 1.5; comp.threshold.value = -26; comp.ratio.value = 8;
+    comp.connect(hp); hp.connect(pk); pk.connect(out); out.connect(ac.destination);
+  } else comp.connect(ac.destination);
   mg = ac.createGain(); mg.gain.value = 0.9; mg.connect(comp);
   const n = ac.sampleRate * 2; nb = ac.createBuffer(1, n, ac.sampleRate);
   const d = nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   brown = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate);
   const e = brown.getChannelData(0); let l = 0; for (let i = 0; i < e.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; e[i] = l * 3.5; }
-  const len = ac.sampleRate * 2.4, ir = ac.createBuffer(2, len, ac.sampleRate); // generated room/hall impulse response
+  const len = Math.round(ac.sampleRate * (phone ? 1.1 : 2.4)), ir = ac.createBuffer(2, len, ac.sampleRate); // generated room/hall impulse response
   for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
   rv = ac.createConvolver(); rv.buffer = ir;
   const wet = ac.createGain(); wet.gain.value = 0.3; rv.connect(wet); wet.connect(mg);
@@ -38,7 +42,7 @@ async function loadSamples() {
     }
   } catch {}
 }
-function ctx() { if (!on || !init()) return null; if (ac.state === 'suspended') ac.resume(); return ac; }
+function ctx() { if (!on || !init()) return null; if (ac.state !== 'running') ac.resume(); return ac; }
 function route(node, o) {
   let n = node;
   if (o.pan) { const p = ac.createStereoPanner(); p.pan.value = o.pan; n.connect(p); n = p; }
@@ -78,6 +82,8 @@ function ambStart() {
   g.gain.linearRampToValueAtTime(0.55, a.currentTime + 3);
   if (samples.ambient && samples.ambient.length) {
     const s = a.createBufferSource(); s.buffer = samples.ambient[0]; s.loop = true; s.connect(g); s.start(); nodes.push(s);
+  } else if (phone) {
+    const p = phoneAmbience(a, g, { glassNote: (f) => tone({ f, d: 1.6, g: 0.02, atk: 0.01, verb: 0.8 }) }); nodes.push(...p.nodes); amb = { g, nodes, wf: null, iv: setInterval(p.every, R(5000, 9000)) }; return;
   } else {
     const bs = a.createBufferSource(), lp = a.createBiquadFilter(), bg = a.createGain();
     bs.buffer = brown; bs.loop = true; lp.type = 'lowpass'; lp.frequency.value = 170; bg.gain.value = 0.6;
@@ -99,7 +105,7 @@ function ambStop() {
   setTimeout(() => m.nodes.forEach((n) => { try { n.stop(); } catch {} }), 1800); amb = null; wind = null;
 }
 
-export function audioHandle() { if (!init()) return null; return { ac, out: mg, rv, samples }; }
+export function audioHandle() { if (!init()) return null; return { ac, out: mg, rv, samples, phone }; }
 export const Sfx = {
   set(v) { on = v; try { localStorage.setItem('rr-snd', v ? '1' : '0'); } catch {} if (v) { ctx(); ambStart(); } else ambStop(); window.dispatchEvent(new CustomEvent('sfx:toggle', { detail: v })); },
   get on() { return on; },
@@ -128,6 +134,7 @@ export const Sfx = {
   winMin() { noise({ d: 0.3, f: 2600, to: 380, q: 0.9, g: 0.07 }); tone({ f: 520, to: 260, d: 0.18, g: 0.04, type: 'triangle' }); },
   winMax() { noise({ d: 0.32, f: 380, to: 2800, q: 0.9, g: 0.07 }); tone({ f: 260, to: 640, d: 0.2, g: 0.04, type: 'triangle' }); noise({ d: 0.012, f: 3000, q: 2, g: 0.08, at: 0.3 }); },
   tick() { tone({ f: R(1300, 1700), d: 0.09, g: 0.03, type: 'triangle', verb: 0.4 }); noise({ d: 0.01, f: 5000, q: 2, g: 0.03 }); },
+  reply() { tone({ f: 660, d: 0.16, g: 0.03, type: 'triangle', verb: 0.3 }); tone({ f: 990, d: 0.22, g: 0.03, type: 'triangle', at: 0.07, verb: 0.4 }); },
   chapter() { tone({ f: 523.25, d: 1.4, g: 0.045, atk: 0.02, verb: 0.9 }); tone({ f: 783.99, d: 1.1, g: 0.02, at: 0.07, verb: 0.9 }); noise({ d: 0.5, f: 900, to: 200, q: 0.7, g: 0.03 }); },
   boom() { tone({ f: 62, to: 26, d: 2.2, g: 0.32, atk: 0.01, verb: 0.5 }); noise({ d: 1.8, type: 'lowpass', f: 900, to: 60, q: 0.6, g: 0.22, atk: 0.01, verb: 0.4 }); noise({ d: 0.12, f: 2400, q: 1, g: 0.1 }); },
   rumble(d) { const a = ctx(); if (!a) return; const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = brown; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(90, t); f.frequency.linearRampToValueAtTime(320, t + d * 0.45); f.frequency.linearRampToValueAtTime(60, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.4); g.gain.linearRampToValueAtTime(0.12, t + 1.2); g.gain.linearRampToValueAtTime(1.5, t + d * 0.42); g.gain.exponentialRampToValueAtTime(0.001, t + d); s.connect(f); f.connect(g); route(g, { verb: 0.3 }); s.start(t); s.stop(t + d + 0.1); },
@@ -135,6 +142,9 @@ export const Sfx = {
   powerDown() { tone({ f: 210, to: 24, d: 1.1, g: 0.16, verb: 0.2 }); noise({ d: 0.9, f: 1200, to: 60, q: 0.7, g: 0.06 }); },
   wind(v) { if (!wind || !ac) return; const q = Math.round(Math.min(3, v) * 40); if (q === lastW) return; lastW = q; const t = ac.currentTime; wind.gain.setTargetAtTime(Math.min(0.07, v * 0.03), t, 0.1); if (amb) amb.wf.frequency.setTargetAtTime(450 + Math.min(3, v) * 450, t, 0.1); },
 };
+
+// phones get their own set (sfx-phone.js)
+if (phone) Object.assign(Sfx, phoneSounds({ noise, tone, R, on: () => on }));
 
 // page changes: a sound-on visitor stays sound-on on the next page. browsers only let audio start after a click or key press,
 // so the engine is armed now and resumes on the first gesture (scrolling alone doesn't count as one).
@@ -152,10 +162,10 @@ document.addEventListener('click', (e) => {
   const a = on && e.target.closest && e.target.closest('a[href^="/"]'); if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const u = new URL(a.href, location.href); if (u.pathname !== location.pathname) Sfx.whoosh();
 }, true);
-export function syncSnd() { const b = $('#snd'); if (!b) return; b.textContent = Sfx.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(Sfx.on)); }
-export function setSound(v) { Sfx.set(v); syncSnd(); if (v) Sfx.chime(); }
+export function syncSnd() { $$('#snd,.sndb').forEach((b) => { const t = $('span', b) || b; t.textContent = Sfx.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(Sfx.on)); }); }
+export function setSound(v) { if (v && navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* older iOS */ } Sfx.set(v); syncSnd(); if (v) Sfx.chime(); }
 syncSnd();
-$('#snd')?.addEventListener('click', () => setSound(!Sfx.on));
+$$('#snd,.sndb').forEach((b) => b.addEventListener('click', () => setSound(!Sfx.on)));
 document.addEventListener('click', (e) => { if (Sfx.on && e.target.closest && e.target.closest('button,a.btn,.nl,.qk a')) Sfx.click(); });
 // hover ticks only for a real mouse: on phones a tap fires pointerover too, which doubled every click sound
 document.addEventListener('pointerover', (e) => { if (Sfx.on && e.pointerType === 'mouse' && e.target.closest && e.target.closest('.btn,.nl,.sbtn,.qs button,.mrow,.skin button,.qk a,.qk button,#menu a,.tl,.chip,.chipf')) Sfx.hover(); });

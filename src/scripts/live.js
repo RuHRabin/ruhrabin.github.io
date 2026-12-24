@@ -5,9 +5,10 @@ const USER = 'RuHRabin';
 const EP = (import.meta.env.PUBLIC_GH_ENDPOINT || '').replace(/\/$/, '');
 const TTL = 10 * 60e3;
 
+const going = {}; // one request at a time per kind, however many parts of the page ask
 function cached(key, fn) {
   try { const c = JSON.parse(localStorage.getItem(key)); if (c && Date.now() - c.t < TTL) return Promise.resolve(c.v); } catch {}
-  return fn().then((v) => { try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch {} return v; });
+  return going[key] ||= fn().then((v) => { try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch {} return v; }).finally(() => { delete going[key]; });
 }
 async function j(url, ms = 8000) {
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
