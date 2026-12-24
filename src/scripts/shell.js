@@ -5,7 +5,7 @@ import { Sfx } from './sfx.js';
 import { stage } from '../art/stage.js';
 
 // the 2D space background: right away on desktop, after the page is idle on phones so the cards paint first
-if (!lite) import('./space.js');
+if (!$('#space')) { /* the atlas paints its own sky */ } else if (!lite) import('./space.js');
 else addEventListener('load', () => { const go = () => import('./space.js'); 'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200); }, { once: true });
 // same-page view transition; if the page-to-page transition is still playing, the browser skips this one and just runs fn
 export const vt = (fn) => {
@@ -46,4 +46,4 @@ setInterval(() => { SC.vel *= 0.85; }, 100);
 $('#warp')?.addEventListener('click', () => { state.warp = 1; Sfx.whoosh(); });
 
 // the star picture beside the page title
-addEventListener('load', () => setTimeout(() => { const c = $('#stars'); if (c) stage(c, { reduce, lite }); }, 150), { once: true });
+addEventListener('load', () => { const go = () => { const c = $('#stars'); if (c) stage(c, { reduce, lite }); }; if (lite && 'requestIdleCallback' in window) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 150); }, { once: true });

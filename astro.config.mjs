@@ -1,6 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
+import { projects } from './src/data/site.js';
+import { cases } from './src/data/cases.js';
 
 // GitHub snapshot (src/data/github.json): its date and each repo's last push give the sitemap real "last modified" dates
 let gh = {};
@@ -8,11 +10,11 @@ try { gh = JSON.parse(readFileSync(new URL('./src/data/github.json', import.meta
 const pushed = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r.u]));
 const SITE = process.env.SITE || 'https://ruhrbin.site';
 // other repos published by GitHub Pages under this domain (ruhrbin.site/<repo>/). Science is left out here because it has its own sitemap.
-const projectSites = ['Gargantua', 'earthpulse', 'Pixel-Perfect-Web', 'Anime-Assault-Game', 'WebVid'];
+const projectSites = projects.map((p) => p.live || '').filter((u) => u.startsWith('https://ruhrbin.site/') && !/\.site\/(Science\/)?$/.test(u)).map((u) => u.split('/')[3]);
 // single pages inside those project sites that are worth indexing on their own
 const extraPages = ['WebVid/0.html', 'WebVid/nostalgia.html'];
-// case-study slug -> repo, for each page's last-modified date (keep in step with src/data/cases.js)
-const caseRepo = { gargantua: 'Gargantua', earthpulse: 'earthpulse', science: 'Science' };
+// case-study slug -> repo, for each page's last-modified date
+const caseRepo = Object.fromEntries(cases.map((c) => [c.slug, c.repo]));
 const day = (d) => (d ? new Date(d + 'T00:00:00Z').toISOString() : undefined);
 function lastmod(url) {
   const path = new URL(url).pathname;

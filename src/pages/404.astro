@@ -36,6 +36,7 @@ import Base from '../layouts/Base.astro';
     </section>
   </main>
 
+  <script is:inline>/* old links with a slash at the end */ if (/^\/(projects\/[\w-]+|work|atlas)\/$/.test(location.pathname)) location.replace(location.pathname.slice(0, -1) + location.search + location.hash);</script>
   <script>
     import {
       WebGLRenderer, Scene, PerspectiveCamera, Fog, Color, Points, BufferGeometry, BufferAttribute,

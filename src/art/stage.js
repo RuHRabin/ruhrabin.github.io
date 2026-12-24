@@ -44,17 +44,20 @@ export function stage(canvas, { reduce = false, lite = false } = {}) {
   const rooms = [...document.querySelectorAll('[data-form]')].map((el) => ({ el, slot: el.querySelector('.slot'), form: el.dataset.form, colors: JSON.parse(el.dataset.colors), vbo: null, key: '' }));
   const gl = rooms.length && canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) { canvas.remove(); return false; }
-  const N = lite ? 4200 : 9000, cap = lite ? 2 : 1.5;
+  const N = lite ? 4200 : 9000, cap = 1.5;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-  let P, U;
-  function setup() {
-    P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P);
-    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P) || 'link failed');
-    gl.useProgram(P); const at = {}; U = (k) => (k in at ? at[k] : (at[k] = gl.getUniformLocation(P, k)));
-    gl.bindVertexArray(gl.createVertexArray()); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U('uN'), N);
-    rooms.forEach((r) => { r.vbo = null; r.key = ''; });
+  let bound = ''; const later = gl.getExtension('KHR_parallel_shader_compile'); let P, U, live = false;
+  function setup() { live = false; bound = '';
+    P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(P); rooms.forEach((r) => { r.vbo = null; r.key = ''; });
+    if (!later) return ready();
+    const wait = () => { if (gl.isContextLost()) return; if (gl.getProgramParameter(P, later.COMPLETION_STATUS_KHR)) ready(); else setTimeout(wait, 30); }; wait(); // the driver compiles in the background
   }
-  let W = 0, H = 0, D = 1, bound = '';
+  function ready() {
+    if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.warn('star forms are off:', gl.getProgramInfoLog(P)); canvas.remove(); return; }
+    gl.useProgram(P); const at = {}; U = (k) => (k in at ? at[k] : (at[k] = gl.getUniformLocation(P, k)));
+    gl.bindVertexArray(gl.createVertexArray()); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(U('uN'), N); live = true; kick();
+  }
+  let W = 0, H = 0, D = 1;
   function size() { D = Math.min(devicePixelRatio || 1, cap); W = Math.round(canvas.clientWidth * D); H = Math.round(canvas.clientHeight * D); canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
   function rect(r) { const b = r.slot.getBoundingClientRect(), s = Math.max(1, Math.min(b.width, b.height) / 2); return { x: (b.left + b.width / 2) * D, y: (b.top + b.height / 2) * D, s: s * D, X: b.width / 2 / s, Y: b.height / 2 / s, t: b.top, b: b.bottom }; }
   function build(r, q) {
@@ -66,7 +69,9 @@ export function stage(canvas, { reduce = false, lite = false } = {}) {
   let G = -1, t = 40, last = 0, raf = 0, near = false, mx = 0, my = 0; const ptr = { x: 0, y: 0, on: 0, s: 0 };
   // the section the stars belong to: the last one whose top edge has come up past 62% of the screen
   const where = () => { const y = innerHeight * 0.62; let i = 0; for (let k = 1; k < rooms.length; k++) if (rooms[k].el.getBoundingClientRect().top < y) i = k; return i; };
+  let atY = -1, odd = false; // phones: full speed while you scroll, half speed while you read
   function frame(now) {
+    if (lite && scrollY === atY && (odd = !odd)) { raf = requestAnimationFrame(frame); return; } atY = scrollY;
     raf = 0; const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (!reduce) t += dt;
     const to = where(); if (G < 0) G = to; if (Math.abs(to - G) > 1.3) G = to - Math.sign(to - G); // a long jump goes straight to the last change
     G = reduce ? to : G + clamp(to - G, -dt / 2, dt / 2); // one change takes two seconds, however fast you scroll
@@ -82,9 +87,8 @@ export function stage(canvas, { reduce = false, lite = false } = {}) {
     }
     if (!reduce && near && !document.hidden) raf = requestAnimationFrame(frame);
   }
-  const kick = () => { if (!raf && !gl.isContextLost()) { last = 0; raf = requestAnimationFrame(frame); } };
-  try { setup(); } catch (e) { console.warn('star forms are off:', e); canvas.remove(); return false; }
-  size();
+  const kick = () => { if (!raf && live && !gl.isContextLost()) { last = 0; raf = requestAnimationFrame(frame); } };
+  size(); setup();
   new ResizeObserver(() => { size(); kick(); }).observe(canvas);
   // only runs while one of its sections is near the screen
   const seen = new Set(), io = new IntersectionObserver((en) => { en.forEach((x) => (x.isIntersecting ? seen.add(x.target) : seen.delete(x.target))); near = seen.size > 0; kick(); }, { rootMargin: '20% 0px' });
@@ -92,7 +96,7 @@ export function stage(canvas, { reduce = false, lite = false } = {}) {
   if (reduce) addEventListener('scroll', kick, { passive: true });
   document.addEventListener('visibilitychange', kick);
   if (matchMedia('(hover:hover)').matches) { addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = 1; }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { ptr.on = 0; }); }
-  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { bound = ''; setup(); size(); kick(); });
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { size(); setup(); });
   // work the pictures out while the browser is idle, one at a time, so scrolling never waits for one
   const queue = [...rooms], idle = window.requestIdleCallback || ((f) => setTimeout(f, 80)), prep = () => { const r = queue.shift(); if (!r) return; if (!gl.isContextLost()) build(r, rect(r)); idle(prep); }; idle(prep);
   return true;

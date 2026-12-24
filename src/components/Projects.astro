@@ -4,9 +4,10 @@ import gh from '../data/github.json';
 import { site, projects } from '../data/site.js';
 import { START, skyOf } from '../data/skies.js';
 import { mergeWork, shotHTML } from '../data/work.js';
+import { figures, figureSVG } from '../data/atlas.js';
 const total = mergeWork(gh.list).length;
 const byName = new Map((gh.list || []).map((r) => [r.n.toLowerCase(), r]));
-const items = projects.filter((p) => p.repo !== 'ruhrabin.github.io').map((p) => ({ ...p, src: `${site.github}/${p.repo}`, stars: byName.get(p.repo.toLowerCase())?.s || 0, sky: skyOf(p.repo) }));
+const items = projects.filter((p) => p.home).map((p) => ({ ...p, src: `${site.github}/${p.repo}`, stars: byName.get(p.repo.toLowerCase())?.s || 0, sky: skyOf(p.repo) }));
 const own = (u) => u && u.startsWith(site.url);
 ---
 <section id="selected" aria-labelledby="work-h">
@@ -14,7 +15,7 @@ const own = (u) => u && u.startsWith(site.url);
     <div class="slot" aria-hidden="true"></div>
     <div class="wrap">
       <h2 class="rv" id="work-h">Selected work.</h2>
-      <p class="sub rv">Nine things I’ve designed, built and shipped, all open source. Keep scrolling, and the stars in this galaxy will rearrange themselves into each one.</p>
+      <p class="sub rv">Six of the things I’ve designed, built and shipped, all open source. Keep scrolling, and the stars in this galaxy will rearrange themselves into each one.</p>
     </div>
   </div>
   {items.map((p, i) => (
@@ -42,10 +43,15 @@ const own = (u) => u && u.startsWith(site.url);
       </div>
     </article>
   ))}
-  <div class="wrap"><div class="row rv pmore"><a class="btn main mag" href="/work">Browse all {total} projects</a><a class="btn mag" href="#archive">GitHub activity</a></div></div>
+  <div class="wrap atl rv"><div class="atf" aria-hidden="true" set:html={figures.slice(0, 12).map((f) => `<i style="--g:${skyOf(f.repo).colors[1]}">${figureSVG(f.repo, skyOf(f.repo).colors)}</i>`).join('')} />
+    <div><h3>There are {figures.length} constellations in this sky.</h3><p class="sub">Every project has one. Draw them star by star in the Atlas, and keep a postcard of the sky you made.</p>
+      <div class="row pmore"><a class="btn main mag" href="/atlas">Open the Atlas</a><a class="btn mag" href="/work">Browse all {total} projects</a></div></div></div>
 </section>
 
 <style is:global>
+  .atl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center;padding-top:40px;padding-bottom:40px}.atl h3{font:500 clamp(1.9rem,3.6vw,3.2rem)/1.08 var(--head);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+  .atf{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,30px)}.atf i{display:block}.atf .fig{display:block;width:100%;overflow:visible}.atf .fig path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s cubic-bezier(.3,.7,.2,1) .3s}.atl.in .fig path,:root:not(.js) .atf .fig path{stroke-dashoffset:0}
+  @media (max-width:860px){.atl{grid-template-columns:1fr}}@media (prefers-reduced-motion:reduce){.atf .fig path{stroke-dashoffset:0;transition:none}}
   .wk0{position:relative;min-height:128svh;margin-top:var(--sp-sec)}
   .wk0 .slot{position:absolute;inset:6svh -6vw 4svh}
   .wk0 .wrap{position:relative;padding-top:14svh}
