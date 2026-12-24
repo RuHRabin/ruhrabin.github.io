@@ -1,0 +1,8 @@
+// the engine note: two soft oscillators and a little air, pitched by speed. phones get a higher, thinner one they can play.
+import { audioHandle, Sfx } from '../scripts/sfx.js';
+let n = null;
+export function engine(on, v = 0, boost = false) {
+  if (!on || !Sfx.on) { if (n) { const m = n; n = null; m.g.gain.setTargetAtTime(0, m.ac.currentTime, 0.12); setTimeout(() => { m.src.forEach((o) => { try { o.stop(); } catch { /* already stopped */ } }); m.g.disconnect(); }, 700); } return; }
+  if (!n) { const h = audioHandle(); if (!h) return; const { ac, out, phone } = h, g = ac.createGain(), f = ac.createBiquadFilter(), a = ac.createOscillator(), b = ac.createOscillator(), w = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain(), buf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; g.gain.value = 0; f.type = 'lowpass'; a.type = 'sawtooth'; b.type = 'triangle'; w.buffer = buf; w.loop = true; wf.type = 'bandpass'; wf.Q.value = 0.6; wg.gain.value = 0.05; a.connect(f); b.connect(f); f.connect(g); w.connect(wf); wf.connect(wg); wg.connect(g); g.connect(out); a.start(); b.start(); w.start(); n = { ac, g, f, a, b, wf, wg, src: [a, b, w], base: phone ? 210 : 62 }; }
+  const t = n.ac.currentTime, k = v / 88, hz = n.base * (0.6 + k * 0.75) * (boost ? 1.16 : 1); n.a.frequency.setTargetAtTime(hz, t, 0.08); n.b.frequency.setTargetAtTime(hz * 1.503, t, 0.08); n.f.frequency.setTargetAtTime(n.base * (3 + k * 5 + (boost ? 7 : 0)), t, 0.08); n.wf.frequency.setTargetAtTime(700 + k * 1300 + (boost ? 1200 : 0), t, 0.1); n.wg.gain.setTargetAtTime(0.16 + k * 0.3 + (boost ? 0.35 : 0), t, 0.1); n.g.gain.setTargetAtTime(0.045 + (boost ? 0.02 : 0), t, 0.1);
+}

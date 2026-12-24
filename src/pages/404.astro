@@ -1,55 +1,66 @@
 ---
-// the page for wrong addresses, and a game: The Long Way Home (src/game/). GitHub Pages serves this for every missing address.
+// the page for wrong addresses, and a race: The Long Way Home (src/game/). GitHub Pages serves this for every missing address.
 import Base from '../layouts/Base.astro';
 import '../styles/game.css';
 ---
-<Base title="404: you’re lost in space | RuHRabin" description="That page isn’t here. Play The Long Way Home, a small game that gets you back to Earth with nothing but gravity." noindex page="404">
+<Base title="404: you’re lost in space | RuHRabin" description="That page isn’t here. Race home from Neptune to the Earth in The Long Way Home, and learn how space works on the way." noindex page="404">
   <main class="g" id="main">
-    <canvas id="g-cv" tabindex="0" aria-label="The Long Way Home. Pull back and let go to launch. With the keyboard: left and right arrows turn, up and down change the power, Enter launches."></canvas>
+    <canvas id="g-cv" tabindex="-1" aria-label="A race through space. Steer with the left and right arrow keys, boost with the space bar, pause with Escape."></canvas>
+    <div class="scrim" aria-hidden="true"></div>
 
     <header class="g-top">
       <a href="/" class="g-home" aria-label="Home page"><img src="/logo-64.png" width="28" height="28" alt="" /><span>Home page</span></a>
-      <p class="g-lv"><b id="g-name"></b><span id="g-n"></span><span id="g-bits" class="g-bits" role="img"></span></p>
-      <div class="g-act"><button type="button" class="sbtn" data-log>Logbook</button><button type="button" class="sbtn sndb" aria-pressed="false">Sound off</button></div>
+      <nav aria-label="Game"><button type="button" data-facts>Facts</button><button type="button" class="sndb" aria-pressed="false">Sound off</button></nav>
     </header>
-    <p class="g-read" id="g-read" aria-hidden="true"></p>
 
-    <div class="g-foot">
-      <canvas id="g-face" width="112" height="112" aria-hidden="true"></canvas>
-      <p id="g-say" role="status">Pip is waiting.</p>
-      <div class="g-btn"><button type="button" class="btn" id="g-again" hidden>Try again</button><button type="button" class="btn main" id="g-help" hidden>Show the whole path</button><button type="button" class="btn" id="g-skip" hidden>Skip this stop</button></div>
+    <section class="scr" id="s-intro" aria-labelledby="i-h">
+      <p class="kick">404, page not found</p>
+      <h1 id="i-h">You’re lost in space. Race home.</h1>
+      <p id="i-where" hidden>There’s nothing at <code id="i-path"></code>.</p>
+      <p class="big">Eight races, from Neptune to the Earth. Fall past planets to gain speed, and steer through the gate with the right answer for a turbo.</p>
+      <div class="acts"><button type="button" class="btn main" id="i-go">Start racing</button><a class="btn" href="/">Take me straight home</a></div>
+      <p class="small" id="i-no" hidden>Your browser can’t show the 3D race, but the links work.</p>
+      <p class="small">Or go to <a href="/work">all projects</a> or <a href="/atlas">the Atlas</a>.</p>
+      <noscript><p>The race needs JavaScript. The way home doesn’t: <a href="/">ruhrbin.site</a></p></noscript>
+    </section>
+
+    <section class="scr" id="s-course" aria-labelledby="c-name" hidden>
+      <p class="kick" id="c-n"></p><h2 id="c-name"></h2><p class="twist" id="c-twist"></p>
+      <ul id="c-facts"></ul>
+      <div class="acts"><button type="button" class="btn main" id="c-go">Start the race</button></div>
+      <p class="small" id="c-best"></p>
+      <p class="keys"><span class="kb"><kbd>←</kbd> <kbd>→</kbd> steer</span><span class="kb"><kbd>Space</kbd> boost</span><span class="tc">Drag to steer, hold Boost to go faster</span></p>
+    </section>
+
+    <section class="scr" id="s-result" aria-labelledby="r-place" hidden>
+      <h2 id="r-place"></h2><p class="big" id="r-time"></p>
+      <div class="acts"><button type="button" class="btn main" id="r-next"></button><button type="button" class="btn" id="r-again">Race again</button></div>
+      <table><tbody id="r-table"></tbody></table>
+      <h3 id="r-kh"></h3><ul class="know" id="r-know"></ul>
+    </section>
+
+    <section class="scr" id="s-end" aria-labelledby="e-h" hidden>
+      <h2 id="e-h">You’re home.</h2><p class="big" id="e-sub"></p>
+      <table><tbody id="e-table"></tbody></table><p id="e-know"></p>
+      <div class="acts"><a class="btn main" href="/">Go to the home page</a><button type="button" class="btn" data-facts>See what you learned</button><button type="button" class="btn" id="e-again">Race again</button></div>
+    </section>
+
+    <div class="cup" id="g-cup" role="group" aria-label="The eight races" hidden></div>
+
+    <div class="hud" id="hud" hidden>
+      <div class="h-pos" aria-hidden="true"><b id="h-pl">4</b><span><i id="h-ord">th</i>of 4</span></div>
+      <div class="h-right" aria-hidden="true"><span id="h-time">0:00.00</span><svg id="h-map" viewBox="0 0 100 100"></svg></div>
+      <button type="button" class="h-pause" id="h-pause" aria-label="Pause"><i></i><i></i></button>
+      <div class="h-q" id="h-q" role="status" hidden><p id="q-ask"></p><div class="opts"><span id="q-l"></span><span id="q-r"></span></div><i class="q-bar"><i id="q-bar"></i></i></div>
+      <p id="h-count" hidden></p><p id="h-tip" role="status" hidden></p>
+      <div class="h-speed" aria-hidden="true"><canvas id="h-face" width="120" height="120"></canvas><div><p><b id="h-v">0.0</b> km/s</p><p id="h-g"></p></div></div>
+      <button type="button" class="h-boost" id="h-boost" tabindex="-1"><span>Boost</span><i class="track"><i id="h-bar"></i></i></button>
     </div>
 
-    <section class="g-card" id="g-intro" aria-labelledby="g-h">
-      <p class="g-404" aria-hidden="true">404</p>
-      <h1 id="g-h">You’re lost in space.</h1>
-      <p id="g-where" hidden>There’s nothing at <code id="g-path"></code>.</p>
-      <p>That page isn’t here, and neither are you: you’ve drifted out past Neptune. Get home with a small probe called Pip, using nothing but gravity. Eight stops, and one true thing to learn at each.</p>
-      <p class="g-more">Pull back and let go, with a mouse or a finger. The arrow keys and Enter work too.</p>
-      <div class="row"><button type="button" class="btn main" id="g-start">Start the journey</button><a class="btn" href="/">Take me straight home</a></div>
-      <p class="g-more">Or go to <a href="/work">all projects</a> or <a href="/atlas">the Atlas</a>.</p>
-      <noscript><p>The game needs JavaScript. The way home doesn’t: <a href="/">ruhrbin.site</a></p></noscript>
-    </section>
-
-    <section class="g-card g-nt" id="g-note" aria-labelledby="n-idea" hidden>
-      <p class="pk" id="n-place"></p><h2 id="n-idea"></h2>
-      <p id="n-note"></p><p class="g-fact" id="n-fact"></p><p class="g-more"><a id="n-link" hidden></a></p>
-      <div class="row"><button type="button" class="btn main" id="n-next"></button><button type="button" class="btn" id="n-more"></button></div>
-      <p class="g-got" id="n-got"></p>
-    </section>
-
-    <section class="g-card" id="g-end" aria-labelledby="e-h" hidden>
-      <h2 id="e-h">You’re home.</h2>
-      <p id="e-stat"></p><p class="g-msg" id="e-msg"></p><p class="g-more" id="e-help"></p>
-      <div class="row"><a class="btn main" href="/">Go to the home page</a><button type="button" class="btn" data-log>Logbook</button><button type="button" class="btn" id="g-over">Fly again</button></div>
-    </section>
+    <section class="pause" id="s-pause" role="dialog" aria-modal="true" aria-labelledby="p-h" hidden><h2 id="p-h">Paused</h2><div class="acts"><button type="button" class="btn main" id="p-go">Keep racing</button><button type="button" class="btn" id="p-restart">Start again</button><button type="button" class="btn" id="p-quit">Leave the race</button></div></section>
   </main>
 
-  <dialog id="g-log" class="g-log" aria-labelledby="l-h">
-    <div class="g-lh"><h2 id="l-h">Logbook</h2><span id="l-n"></span><button type="button" class="btn" id="l-x">Close</button></div>
-    <p class="g-msg" id="l-msg"></p>
-    <ol id="l-list"></ol>
-  </dialog>
+  <dialog id="g-facts" class="g-facts" aria-labelledby="f-h"><div class="fhd"><h2 id="f-h">What you’ve learned</h2><span id="f-n"></span><button type="button" class="btn" id="f-x">Close</button></div><div id="f-list"></div></dialog>
 
   <script is:inline>/* old links with a slash at the end */ if (/^\/(projects\/[\w-]+|work|atlas)\/$/.test(location.pathname)) location.replace(location.pathname.slice(0, -1) + location.search + location.hash);</script>
   <script>
