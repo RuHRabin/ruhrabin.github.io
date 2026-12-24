@@ -13,9 +13,9 @@ const links = [['Work', page === 'home' ? '#selected' : '/work'], ['Ideas', `${p
     <div class="skin" role="group" aria-label="Interface style"><button type="button" data-skin="linux" aria-pressed="true">Linux</button><button type="button" data-skin="mac" aria-pressed="false">macOS</button></div>
     {page === 'home' && <button type="button" class="sbtn" id="kbd" aria-label="Open command palette">⌘K</button>}
     {page === 'home' && <button type="button" class="sbtn" data-sig>Ask SIG</button>}
-    <button type="button" class="sbtn" id="snd" aria-pressed="false">Sound off</button>
+    <button type="button" class="sbtn" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound off</span></button>
     <time id="clock">--:--:--</time>
     <button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
   </div>
 </div></header>
-<div id="menu" aria-label="Menu">{links.map(([t, h], i) => <a href={h} style={`--i:${i}`}>{t}</a>)}</div>
+<div id="menu" aria-label="Menu">{links.map(([t, h], i) => <a href={h} style={`--i:${i}`}>{t}</a>)}<div class="mset"><div class="skin" role="group" aria-label="Interface style"><button type="button" data-skin="linux" aria-pressed="true">Linux</button><button type="button" data-skin="mac" aria-pressed="false">macOS</button></div><button type="button" class="sbtn sndb" aria-pressed="false"><span>Sound off</span></button></div></div>

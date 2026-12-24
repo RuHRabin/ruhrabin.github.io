@@ -1,6 +1,6 @@
 // loader controller. the picture is in bootfx.js and runs in a web worker; this file handles progress, sound, skipping and the hand-over:
 // it tells the picture where the page's title is, starts the page under the shockwave, and shows the real letters when the stars land on them.
-import { $, root, reduce } from './lib.js';
+import { $, root, reduce, lite } from './lib.js';
 import { Sfx, syncSnd } from './sfx.js';
 import { loaderEngine, readTitle } from './bootfx.js';
 
@@ -12,13 +12,13 @@ const onMsg = (m) => {
   if (m.t === 'st') { shown = m.shown; formed = m.formed; const v = Math.round(shown * 100); if (num && num.textContent !== String(v)) num.textContent = v; if (v >= mark + 10) { mark = v - (v % 10); if (sr) sr.textContent = 'Loading ' + mark + '%'; Sfx.tick(); } }
   else if (m.t === 'reveal') onReveal?.(); else if (m.t === 'land') root.classList.add('landed'); else if (m.t === 'end') onEnd?.(); else if (m.t === 'err') console.warn('loader shader:', m.v);
 };
-const size = () => ({ t: 'size', w: innerWidth, h: innerHeight, d: devicePixelRatio || 1 });
+const size = () => ({ t: 'size', w: innerWidth, h: innerHeight, d: devicePixelRatio || 1, mini: lite });
 let word = null;
 async function title() { // needs the real font, or the stars would write the wrong letters
-  const g = $('#giant'); try { await Promise.race([document.fonts.load('800 100px "Geist Variable"', 'RUHABIN'), new Promise((r) => setTimeout(r, 1500))]); } catch { /* the fallback font is fine */ }
-  word = readTitle(g, innerWidth < 900); if (word) fx.send({ t: 'pts', pts: word.pts }); place();
+  const g = $('#giant'); try { await Promise.race([document.fonts.load('800 100px "Geist Variable"', 'RUHABIN'), new Promise((r) => setTimeout(r, lite ? 700 : 1500))]); } catch { /* the fallback font is fine */ }
+  word = readTitle(g, lite ? 3400 : innerWidth < 900 ? 6500 : 11000); if (word) fx.send({ t: 'pts', pts: word.pts }); place();
 }
-function place() { const r = $('#giant')?.getBoundingClientRect(); if (word && r && r.bottom > 0 && r.top < innerHeight) { const t = readTitle($('#giant'), true); if (t) fx?.send({ t: 'box', v: t.box }); } }
+function place() { const r = $('#giant')?.getBoundingClientRect(); if (word && r && r.bottom > 0 && r.top < innerHeight) { const t = readTitle($('#giant'), 200); if (t) fx?.send({ t: 'box', v: t.box }); } }
 function onMain(c) { const e = loaderEngine(c, onMsg); fx = { send: (m) => e.msg(m), close: () => e.msg({ t: 'close' }) }; } // plan B: the same engine on the main thread
 function startFx() {
   if (typeof Worker !== 'undefined' && 'transferControlToOffscreen' in cv) {
@@ -34,9 +34,9 @@ const skip = () => { skipped = true; fx?.send({ t: 'skip' }); };
 if (!off) {
   root.classList.add('forge'); el.classList.add('on'); startFx(); fx.send(size()); title(); addEventListener('resize', () => { if (fx) { fx.send(size()); place(); } });
   const cb = $('#bsnd'); if (cb) { cb.checked = Sfx.on; cb.addEventListener('change', () => { Sfx.set(cb.checked); syncSnd(); if (cb.checked) Sfx.power(); }); }
-  let seen = false; try { seen = localStorage.getItem('rr-seen') === '1'; } catch { /* private mode */ } if (seen) skip(); // returning visitors get the short version
+  let seen = false; try { seen = localStorage.getItem('rr-seen') === '1'; } catch { /* private mode */ } if (seen || lite) skip(); // returning visitors and phones get the short version
   $('#bskip')?.addEventListener('click', skip); document.addEventListener('keydown', (e) => { if (root.classList.contains('boot') && (e.key === 'Escape' || e.key === 'Enter')) skip(); });
-  setTimeout(() => { root.classList.remove('boot'); root.classList.add('landed'); }, 20000); // never leave the loader up forever
+  setTimeout(() => { root.classList.remove('boot'); root.classList.add('landed'); }, lite ? 7000 : 20000); // never leave the loader up forever
 }
 const until = (fn) => new Promise((res) => { (function w() { if (fn()) res(); else setTimeout(w, 30); })(); });
 const sum = () => { let t = 0; for (const k in WEIGHT) t += WEIGHT[k] * (prog[k] || 0); target = Math.max(target, t); fx?.send({ t: 'p', v: target }); };

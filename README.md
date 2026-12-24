@@ -89,17 +89,15 @@ If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, bu
 
 ## SIG, the assistant
 
-SIG answers from the FAQ on its own. To turn on a real AI model for free:
+SIG answers from what is true right now. `src/scripts/sig-brain.js` reads the projects in `src/data/site.js` and live GitHub data (repositories, last updates, stars, contributions, recent activity), so nothing in it needs updating by hand. It understands follow-up questions and small typos, and it can do things: open a project, scroll to a section, switch the style or the sound. If GitHub can't be reached it says that it is using the last snapshot. If it doesn't know, it says so.
 
-1. Run `cd worker && npx wrangler deploy` (Cloudflare Workers AI, free tier, no API key in the browser).
-2. Edit `ALLOW` in `worker/sig-worker.js` if your domain is different, and add a Cloudflare rate-limit rule.
-3. In GitHub go to Settings → Secrets and variables → Actions → **Variables** and set `PUBLIC_SIG_ENDPOINT` to your worker URL. Then redeploy.
-
-If the endpoint can't be reached, SIG quietly goes back to the local answers.
+An AI model is optional. Set the repository variable `PUBLIC_SIG_ENDPOINT` (Settings → Secrets and variables → Actions → Variables) to an endpoint that accepts `POST {"messages": [{"role", "content"}]}` and returns JSON (`reply`) or a server-sent event stream. It is asked only when SIG has no answer of its own, always gets the current facts first, and its answers are labelled.
 
 ## Music and sound
 
 Turning sound on starts a generative score (`src/scripts/music.js`) that follows your scroll: a slow A-minor opening above the Earth, a brighter D-lydian mood near the Moon, and a darker D-minor mood with a low pulse near the black hole. The arpeggio gets busier when you scroll faster. Use `music on|off` and `volume 0-100` in the terminal or the command palette.
+
+Phones have their own sound set (`src/scripts/sfx-phone.js`): short glass and wood notes between 400 Hz and 2.5 kHz, where small speakers work, with every tap playing the next note of a melody, plus light vibration on Android. The music moves its bass up two octaves and uses fewer voices.
 
 To use a fixed track instead, put an MP3 in `public/audio/` and list it under `"music"` in `manifest.json`. You can also swap the synthesized sound effects for real recordings. See `public/audio/README.md`.
 

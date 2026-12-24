@@ -184,7 +184,9 @@ footer{margin-top:120px;background:linear-gradient(180deg,transparent,var(--scri
 @media (max-width:980px){.hgrid,.ab,.fg{grid-template-columns:1fr}.gst{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:760px){.pin-s{position:static;height:auto;padding-top:0;overflow:visible}.pin{height:auto!important}.hx{overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-width:none;perspective:none}.hx .win{scroll-snap-align:center;flex-basis:84%}.fcount,.fbar{display:none}
   .win{background:var(--glass)}.sl div{grid-template-columns:1fr}.fb .push{margin-left:0}}
-@media (max-width:560px){#snd,.lt{display:none}.gst{grid-template-columns:1fr 1fr}.skin button{padding:0 9px}.bctl{gap:6px}}
+#snd svg{display:none}#snd .on,#snd[aria-pressed="true"] .no{display:none}#snd[aria-pressed="true"] .on{display:inline}
+.mset{display:none}
+@media (max-width:560px){.lt,.bctl .skin{display:none}#snd{width:44px;padding:0;display:inline-grid;place-items:center}#snd svg{display:block}#snd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mset{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:18px}.mset .skin button,.mset .sbtn{min-height:44px;padding:0 18px}.gst{grid-template-columns:1fr 1fr}.skin button{padding:0 9px}.bctl{gap:6px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}.gl{opacity:1}.abn{clip-path:none}}
 
 /* window controls: working close / minimise / maximise */
@@ -362,3 +364,12 @@ p,li{text-wrap:pretty}
 .bft{justify-content:space-between}
 .fallfx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
 .wm-max .wb{flex:1;min-height:0;overflow:auto}
+/* SIG: links, live badge, thinking dots */
+.ml{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}.ml a{color:var(--a);font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}.ml a:hover{text-decoration:underline}
+.m small{display:block;margin-top:6px;color:var(--muted);font-size:.8rem}
+#sig[data-live="1"] .wtt::before{content:"●";color:var(--ok)}[data-skin="mac"] #sig[data-live="1"] .wtt::before{content:"●";margin-right:6px}
+.m.wait::after{content:"";display:block;width:34px;height:1.4em;background:radial-gradient(circle 3px,var(--muted) 98%,transparent) 0 50%/12px 12px repeat-x;animation:think 1s steps(4) infinite}@keyframes think{50%{opacity:.35}}
+#sig .sq,#sig #sigf,#sig .wt{flex:none}#sigl{flex:1;min-height:0}
+@media (max-width:760px){#sig{max-width:none;height:min(78svh,640px);max-height:none;background:#0a0e16;box-shadow:0 -20px 80px 20px rgba(0,0,0,.7),inset 0 0 0 1px var(--bd)}.sq{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sq button{flex:none;min-height:44px}#sigf input{font-size:16px}}
+/* the short intro on phones: the name and the stars, nothing else to read */
+.lite .bhd,.lite .bmid,.lite .bsd{visibility:hidden}
