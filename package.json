@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "check:game": "node scripts/check-game.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/fetch-github.mjs",
     "build": "astro build",

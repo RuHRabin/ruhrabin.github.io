@@ -23,7 +23,7 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 - **Command palette.** Press `Ctrl/⌘ + K` or `/`.
 - **/work page, synced from GitHub.** Every public repo you own shows up automatically (built daily, then refreshed live in the browser). Hover a card for a terminal peek and 3D tilt, click it to open the README in a window that zooms out of the card. Search, language filters and sorting included.
 - **Cinematic page transitions.** Moving between pages uses native view transitions: a slide on the Linux skin, a soft zoom with blur on macOS. The loader only plays when someone arrives from outside.
-- **404 page with a game.** *Signal Run*: fly a ship through an asteroid field and collect rings.
+- **404 page with an adventure.** In *The Long Way Home* you are lost past Neptune with a small probe called Pip, and get home by pulling back, letting go and letting gravity bend your path. Eight stops, each teaching one real idea: slingshots, launch windows, slow clocks near a black hole, Apollo 13’s way home. `npm run check:game` flies thousands of launches to prove that every stop can be won.
 
 ## Tech stack
 
@@ -111,7 +111,7 @@ To use a fixed track instead, put an MP3 in `public/audio/` and list it under `"
 - Sections: `src/components/*.astro`
 - Behavior: `src/scripts/*.js`
 - Colors and sizes: the top of `src/styles/global.css`
-- 404 page and game: `src/pages/404.astro`
+- 404 page: `src/pages/404.astro`, the game: `src/game/` (`levels.js` has the stops and the science notes)
 
 ## Checking performance
 
