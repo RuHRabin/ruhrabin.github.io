@@ -12,7 +12,7 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 - **Works drawn in stars.** A galaxy of 9,000 stars rearranges itself into a picture of each project as you scroll: the lensed disk of a black hole, the Earth with its strongest earthquakes, the Solar System, a peer-to-peer mesh and more. Every picture is computed in `src/art/forms.js` and drawn with one WebGL2 draw call in `src/art/stage.js`. Colours and captions are in `src/data/skies.js`.
 - **The ideas underneath.** Three figures drawn from the equations behind the flagship projects: light paths around a black hole, the golden-angle sunflower (with a slider) and earthquake energy. They are computed at build time in `src/components/Ideas.astro`.
 - **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. It's all generated in code, with no texture downloads.
-- **A loader you fall into.** A ray-traced black hole whose disk ignites as the site loads. At 100% you cross the horizon and the page is on the other side.
+- **A star-forged loader.** A galaxy opens, and a comet pulls stars out of its arms to write my name as the site loads. At 100% the name ignites, a shockwave clears the dark, and the star letters fly into place and become the page's real title.
 - **A working terminal.** A shell with its own file system: pipes, redirects, globs, variables, Tab completion, history search, `sudo`, `vim`, `nano`, `htop`, `man` and about 140 more. It behaves like bash on the Linux skin and zsh on the macOS skin. There is a small mystery to solve, starting in `mission.txt`.
 - **One command you should never run.** `sudo rm -rf /` brings the page down in an earthquake, with real physics, a kernel panic and a reboot. Nothing is actually deleted.
 - **Live GitHub section.** Real repositories, activity and a contribution heatmap drawn in ASCII.
@@ -60,7 +60,8 @@ If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, bu
 ## The 3D scene and loader
 
 - `src/scripts/scene3d.js` is the Three.js scene: a noise-based Earth, a baked Milky Way, instanced stars, a cratered asteroid, a cratered Moon and a black hole. Your scroll position flies the camera. It's a separate chunk (about 146 kB gzipped) that downloads while the loader runs.
-- `src/scripts/bootfx.js` is the loader: a fragment shader that follows light around a Schwarzschild black hole. It runs in a Web Worker on an OffscreenCanvas, so it stays smooth while the main thread is busy, and traces fewer rays on slow graphics cards. `boot.js` handles progress, sound, skipping (`Esc` / `Enter`) and the fall through the horizon.
+- `src/scripts/bootfx.js` is the loader: about 20,000 stars drawn with WebGL2 in a Web Worker on an OffscreenCanvas, so it stays smooth while the main thread is busy. It reads the position and shape of the page's own title, so the stars land exactly on the real letters in any window size. `boot.js` handles progress, sound, skipping (`Esc` / `Enter`) and the hand-over.
+- `src/scripts/hole.js` is a ray-traced black hole. It plays only for people who solve the mission in the terminal.
 - The Milky Way is painted in a second worker (`sky.worker.js`) while the 3D engine downloads. While the scene is dimmed behind the works it draws at 30 frames a second.
 - Visitors with reduced motion, Save-Data or no WebGL2 automatically get a lighter 2D space background (`space.js`). The same happens if a shader fails to compile.
 - Smooth scrolling comes from Lenis (`smooth.js`). Add `?nojump` to the URL to skip the intro jump while developing.

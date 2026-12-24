@@ -94,6 +94,8 @@ h1{margin:0;font:inherit}
 .gw{display:block;transform:translate3d(0,calc(var(--hp,0)*var(--k)*-1px),0) rotate(calc(var(--hp,0)*var(--rt)*1deg));opacity:calc(1 - var(--hp,0)*.85);will-change:transform}
 .gl{display:block;color:var(--ink);padding:0 .01em .06em;animation:gin 1.1s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.1s + var(--i)*.07s)}
 html.boot .gl{opacity:0;animation-play-state:paused}
+/* the loader's stars become these letters: hidden until they land, then simply there */
+.forge .gl{animation:none;opacity:0}.forge.landed .gl{opacity:1;transition:opacity .32s ease-out}
 @keyframes gin{from{transform:translateY(55%) rotate(6deg);opacity:0}to{transform:none;opacity:1}}
 .hbody{transform:translate3d(0,calc(var(--hp,0)*-50px),0);opacity:calc(1 - var(--hp,0)*.7)}
 .hgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:end}
@@ -259,7 +261,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 /* loader: event horizon */
 #boot{display:none;position:fixed;inset:0;z-index:80;background:var(--void);font-family:var(--mono);transition:opacity .9s cubic-bezier(.4,0,.2,1)}
 html.boot #boot,#boot.on{display:block}
-#boot.dive{background:none;pointer-events:none;transition:opacity .5s}#boot.dive::after{display:none}#boot.dive .bl{opacity:0;transform:scale(1.25)}#boot.out{opacity:0;pointer-events:none}
+#boot.dive{background:none;pointer-events:none}#boot.dive .bl{opacity:0}#boot.out{opacity:0;pointer-events:none}
 #bootfx{position:absolute;inset:0;width:100%;height:100%}
 #boot .bl{position:absolute;inset:0;z-index:2;display:grid;grid-template-rows:auto 1fr auto auto;padding:calc(env(safe-area-inset-top,0px) + 22px) var(--pad) calc(env(safe-area-inset-bottom,0px) + 22px);transition:opacity .35s,transform .9s cubic-bezier(.5,0,1,.6)}
 #boot.out .bl{opacity:0}
@@ -355,7 +357,7 @@ p,li{text-wrap:pretty}
 @media (max-width:860px){.cs-top>.slot,.wk-top>.slot{position:relative;right:auto;top:auto;width:auto;height:44svh;margin:-20px -16px 0}}
 /* loader: the number under the black hole */
 .bmid{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:clamp(8px,4vh,44px);color:var(--ink);text-shadow:0 0 24px #03050a}
-#bnum{font:400 clamp(3.4rem,8vw,6rem)/1 var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums}
+#bnum{font:400 clamp(2.2rem,4.4vw,3.4rem)/1 var(--head);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
 #blab{font:italic 400 1.1rem/1.4 var(--head);color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .bft{justify-content:space-between}
 .fallfx{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none}
