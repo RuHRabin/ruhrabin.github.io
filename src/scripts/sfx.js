@@ -134,6 +134,7 @@ export const Sfx = {
   winMin() { noise({ d: 0.3, f: 2600, to: 380, q: 0.9, g: 0.07 }); tone({ f: 520, to: 260, d: 0.18, g: 0.04, type: 'triangle' }); },
   winMax() { noise({ d: 0.32, f: 380, to: 2800, q: 0.9, g: 0.07 }); tone({ f: 260, to: 640, d: 0.2, g: 0.04, type: 'triangle' }); noise({ d: 0.012, f: 3000, q: 2, g: 0.08, at: 0.3 }); },
   tick() { tone({ f: R(1300, 1700), d: 0.09, g: 0.03, type: 'triangle', verb: 0.4 }); noise({ d: 0.01, f: 5000, q: 2, g: 0.03 }); },
+  note(i) { const f = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5]; const k = Math.abs((i % 14) - 7); tone({ f: f[k], d: 1.1, g: 0.07, atk: 0.004, verb: 0.6 }); tone({ f: f[k] * 2.76, d: 0.3, g: 0.018, verb: 0.4 }); },
   reply() { tone({ f: 660, d: 0.16, g: 0.03, type: 'triangle', verb: 0.3 }); tone({ f: 990, d: 0.22, g: 0.03, type: 'triangle', at: 0.07, verb: 0.4 }); },
   chapter() { tone({ f: 523.25, d: 1.4, g: 0.045, atk: 0.02, verb: 0.9 }); tone({ f: 783.99, d: 1.1, g: 0.02, at: 0.07, verb: 0.9 }); noise({ d: 0.5, f: 900, to: 200, q: 0.7, g: 0.03 }); },
   boom() { tone({ f: 62, to: 26, d: 2.2, g: 0.32, atk: 0.01, verb: 0.5 }); noise({ d: 1.8, type: 'lowpass', f: 900, to: 60, q: 0.6, g: 0.22, atk: 0.01, verb: 0.4 }); noise({ d: 0.12, f: 2400, q: 1, g: 0.1 }); },

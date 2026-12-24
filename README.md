@@ -10,13 +10,15 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 
 - **Two desktop skins.** Switch between a Linux (Arch) look and a macOS look. The window buttons really close, minimize and maximize.
 - **Works drawn in stars.** A galaxy of 9,000 stars rearranges itself into a picture of each project as you scroll: the lensed disk of a black hole, the Earth with its strongest earthquakes, the Solar System, a peer-to-peer mesh and more. Every picture is computed in `src/art/forms.js` and drawn with one WebGL2 draw call in `src/art/stage.js`. Colours and captions are in `src/data/skies.js`.
+- **The Atlas.** At [/atlas](https://ruhrbin.site/atlas) every project is a constellation. You draw it star by star with a mouse, a finger or the keyboard, and its stars turn into a picture of the project. Finish the whole sky and you can save a postcard with your name on it. The figures are in `src/data/atlas.js`, the sky in `src/scripts/atlas.js`.
+- **A page for every project.** The problem, the solution, screenshots, the tech stack and common questions, at `/projects/<name>`. The text is in `src/data/cases.js`.
 - **The ideas underneath.** Three figures drawn from the equations behind the flagship projects: light paths around a black hole, the golden-angle sunflower (with a slider) and earthquake energy. They are computed at build time in `src/components/Ideas.astro`.
 - **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. It's all generated in code, with no texture downloads.
 - **A star-forged loader.** A galaxy opens, and a comet pulls stars out of its arms to write my name as the site loads. At 100% the name ignites, a shockwave clears the dark, and the star letters fly into place and become the page's real title.
 - **A working terminal.** A shell with its own file system: pipes, redirects, globs, variables, Tab completion, history search, `sudo`, `vim`, `nano`, `htop`, `man` and about 140 more. It behaves like bash on the Linux skin and zsh on the macOS skin. There is a small mystery to solve, starting in `mission.txt`.
 - **One command you should never run.** `sudo rm -rf /` brings the page down in an earthquake, with real physics, a kernel panic and a reboot. Nothing is actually deleted.
 - **Live GitHub section.** Real repositories, activity and a contribution heatmap drawn in ASCII.
-- **SIG, a visitor assistant.** It answers from the FAQ, and can use a free AI model through a Cloudflare Worker.
+- **SIG, a visitor assistant.** It answers from live GitHub data and can open projects and pages.
 - **Generative music and sound effects.** Made with WebAudio, no audio files needed.
 - **Command palette.** Press `Ctrl/⌘ + K` or `/`.
 - **/work page, synced from GitHub.** Every public repo you own shows up automatically (built daily, then refreshed live in the browser). Hover a card for a terminal peek and 3D tilt, click it to open the README in a window that zooms out of the card. Search, language filters and sorting included.
@@ -41,11 +43,13 @@ npm run preview    # serves the production build
 I tried to make the site easy for both search engines and AI answer engines to understand:
 
 - Clean semantic HTML with one `h1`, a canonical URL, a meta description and Open Graph / Twitter cards.
-- **JSON-LD** structured data (`Person`, `WebSite`, `ProfilePage`) built from `src/data/site.js`.
+- **JSON-LD** structured data (`Person`, `WebSite`, `ProfilePage`, and for each project `SoftwareApplication`, `BreadcrumbList` and `FAQPage`) built from `src/data/`.
 - Auto-generated `sitemap-index.xml` (through `@astrojs/sitemap`) and a `robots.txt` that allows search and AI crawlers.
 - **`/llms.txt`, `/llms-full.txt` and `/profile.json`** generated at build time, so AI assistants can read a plain summary of who I am and what I've built.
 - Web app manifest, favicons and a 1200×630 social preview image.
 - Fast by default: static HTML, self-hosted fonts with preload, and the heavy 3D code loads as a separate chunk.
+
+**To add a project:** add it to `projects` in `src/data/site.js`, write its page in `src/data/cases.js`, give it a star picture in `src/data/skies.js` and a figure in `src/data/atlas.js`, and put screenshots in `public/projects/`. The page, sitemap, Atlas, `llms.txt` and SIG pick it up from there.
 
 To change the site's text, title or description, edit `src/data/site.js`. It also feeds the FAQ, the JSON-LD, `llms.txt` and the assistant.
 
@@ -63,7 +67,7 @@ If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, bu
 - `src/scripts/bootfx.js` is the loader: about 20,000 stars drawn with WebGL2 in a Web Worker on an OffscreenCanvas, so it stays smooth while the main thread is busy. It reads the position and shape of the page's own title, so the stars land exactly on the real letters in any window size. `boot.js` handles progress, sound, skipping (`Esc` / `Enter`) and the hand-over.
 - `src/scripts/hole.js` is a ray-traced black hole. It plays only for people who solve the mission in the terminal.
 - The Milky Way is painted in a second worker (`sky.worker.js`) while the 3D engine downloads. While the scene is dimmed behind the works it draws at 30 frames a second.
-- Visitors with reduced motion, Save-Data or no WebGL2 automatically get a lighter 2D space background (`space.js`). The same happens if a shader fails to compile.
+- Visitors with reduced motion, Save-Data or no WebGL2 automatically get a lighter 2D space background. It is painted in a worker (`space-core.js`, started by `space.js`), so it never blocks the page. The project pages use it too. The same happens if a shader fails to compile.
 - Smooth scrolling comes from Lenis (`smooth.js`). Add `?nojump` to the URL to skip the intro jump while developing.
 - The asteroid (`makeRock`) and the Moon (`bakeMoon`) are generated once at load. If frames run slow, the pixel ratio and bloom drop automatically.
 

@@ -165,7 +165,52 @@ export function dusk(n, { X, Y }) {
 }
 
 // name: [stars, tilt towards the viewer, how much the far side fades]
-export const FORMS = { galaxy: [galaxy, 0.95, 0.2], gargantua: [gargantua, 0, 0], globe: [globe, 0.32, 0.85], solar: [solar, 0.62, 0.15], streams: [streams, 0, 0.2], bhasha: [bhasha, 0, 0], mesh: [mesh, 0.2, 0.55], moon: [moon, 0, 0], city: [city, 0, 0], dusk: [dusk, 0, 0] };
+/* Neon Protocol: the aisle of the data center, server lights blinking, and a prompt waiting at the end */
+export function racks(n, { X, Y }) {
+  const q = rng(17), out = [], pr = (x, y, d) => [(x / d) * min(X, 1.5) * 0.88, (y / d) * Y * 0.95, 0.5 - d * 0.16], N = 8;
+  const g = (p) => p.map(([x, y]) => [x * 0.15 - 0.02, y * 0.15 + 0.01, -0.5]); // the prompt
+  flow(out, g([[-0.75, 0.6], [0, 0], [-0.75, -0.6]]), floor(n * 0.035), { c: 0, b: 1, s: 1.5, r: 0.2 }); flow(out, g([[0.2, -0.62], [0.95, -0.62]]), floor(n * 0.018), { c: 0, b: 1, s: 1.5, r: 0.2 });
+  for (const x of [-0.7, -0.35, 0, 0.35, 0.7]) flow(out, [pr(x, -1, 6), pr(x, -1, 1)], floor(n * 0.012), { c: 1, b: (t) => 0.12 + 0.6 * t, s: 0.8, r: 0.35 });
+  for (let i = 0; i < N; i++) { const d = 1 + i * 0.62; flow(out, [pr(-1, -1, d), pr(1, -1, d)], floor((n * 0.014) / d), { c: 1, b: 0.4, s: 0.7 }); }
+  const w = Array.from({ length: N }, (_, i) => 1 / (0.6 + i * 0.32)), sum = 2 * w.reduce((a, b) => a + b, 0), left = n - out.length;
+  for (const s of [-1, 1]) for (let i = 0; i < N; i++) {
+    const a = 1 + i * 0.62, b = a + 0.54, m = floor((left * w[i]) / sum), e = floor(m * 0.3); // one cabinet: its outline, then its lights in rows
+    flow(out, [pr(s, -1, a), pr(s, 0.86, a), pr(s, 0.86, b), pr(s, -1, b), pr(s, -1, a)], e, { c: 1, b: 0.75 - i * 0.05, s: 0.8, r: 0.1 });
+    for (let j = e; j < m; j++) { const d = a + 0.06 + (floor(q() * 7) / 7) * 0.44, y = -0.9 + (floor(q() * 26) / 26) * 1.7, hot = q(); out.push(S(...pr(s, y, d), { c: hot > 0.9 ? 2 : 0.1 + 0.6 * q(), b: (0.35 + 0.4 * q()) * (i > 4 ? 0.5 : 1), s: hot > 0.9 ? 1.5 : 0.8, w: q() > 0.5 ? -(0.001 + q() * 0.99) : 0 })); }
+  }
+  return out.slice(0, n);
+}
+
+/* Stillwater: mountains, the same mountains in the water, and northern lights */
+export function lake(n, { X, Y }) {
+  const q = rng(41), out = [], hz = -Y * 0.14, tri = (x) => 1 - abs(((x % 1) + 1) % 1 * 2 - 1), K = 3;
+  const ridge = (x, k) => Y * (0.1 + 0.2 * k + (0.2 + 0.09 * k) * (tri(x * (0.62 + k * 0.1) + k * 0.37 + 0.3) - 0.35) + 0.07 * tri(x * 2.3 + k * 0.6) + 0.03 * tri(x * 6.1 + k) + 0.012 * tri(x * 15)); // nearer ranges are lower
+  const cover = (x, k) => { let m = 0; for (let j = 0; j < k; j++) m = max(m, ridge(x, j)); return m; }, m = floor(n * 0.155);
+  for (let k = 0; k < K; k++) {
+    flow(out, line(220, (u) => { const x = -X + 2 * X * u; return [x, hz + max(cover(x, k), ridge(x, k)), 0]; }), floor(m * 0.32), { c: 0.2 + k * 0.5, b: 0.9 - k * 0.12, s: 1 });
+    for (let i = 0; i < m; i++) { // light falls on the slopes from the crest down, and the water returns a dimmer, wider copy
+      const x = -X + 2 * X * q(), t = ridge(x, k), lo = cover(x, k); if (t <= lo) { i -= q() < 0.7 ? 1 : 0; continue; } const f = pow(q(), 2.4), y = t - (t - lo) * f, lit = tri(x * (0.62 + k * 0.1) + k * 0.37 + 0.3) > tri((x - 0.02) * (0.62 + k * 0.1) + k * 0.37 + 0.3) ? 1 : 0.45;
+      if (i % 3) out.push(S(x, hz + y, 0, { c: 0.3 + k * 0.5, b: (0.75 - k * 0.12) * lit * (1 - 0.7 * f), s: 0.8 })); else out.push(S(x + 0.01 * sin(y * 120), hz - 0.03 - y * 0.85, 0, { c: 0.7 + k * 0.5, b: 0.42 * (1 - 0.6 * f), s: 0.8, d: [0.02, 0, 0], r: 0.3, w: 0.005 }));
+    }
+  }
+  flow(out, [[-X, hz - 0.012, 0], [X, hz - 0.012, 0]], floor(n * 0.03), { c: 0, b: 0.5, s: 0.7, r: 0.1 });
+  for (let j = 0; j < 9; j++) { const y = hz - 0.08 - j * j * 0.0085 * Y - j * 0.03, w = X * (0.25 + 0.07 * j), cx = X * 0.3 * sin(j * 2.3); flow(out, [[cx - w, y, 0], [cx + w, y, 0]], floor(n * 0.006), { c: 0.4, b: 0.35, s: 0.7, r: 0.15 }); }
+  const a = floor((n - out.length) * 0.8); for (let i = 0; i < a; i++) { const c = i % 2, x = -X + 2 * X * q(), y0 = Y * (0.56 + 0.12 * c) + 0.09 * sin(x * 2.2 + c * 2.4) + 0.03 * sin(x * 7 + c), h = pow(q(), 2) * 0.3 * Y; out.push(S(x, y0 + h, -0.4, { c: min(2, h * 9), b: (0.3 + 0.6 * pow(0.5 + 0.5 * sin(x * 31 + c), 2)) * exp(-h * 5), s: 0.95, w: 0.012 })); }
+  while (out.length < n) out.push(S((q() * 2 - 1) * X, hz + (0.5 + 0.6 * q()) * Y, -0.8, { c: 0, b: 0.2 + 0.5 * q(), s: q() > 0.95 ? 2.1 : 0.6, w: 0.004 }));
+  return out.slice(0, n);
+}
+
+/* Bits to Sound: bits switch on and off, line up as samples, and leave as a wave */
+export function bits(n, { X, Y }) {
+  const q = rng(64), out = [], f = (x) => 0.55 * Y * (0.72 * sin(x * 3.4) + 0.38 * sin(x * 6.8 + 0.6)) , x0 = -X * 0.96, x1 = -X * 0.42, x2 = X * 0.2, cols = 9, rows = 16;
+  const per = max(4, floor((n * 0.36) / (cols * rows * 0.55)));
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) if (q() < 0.55) { const cx = x0 + ((x1 - x0) * (i + 0.5)) / cols, cy = -Y * 0.72 + (1.44 * Y * (j + 0.5)) / rows, w = -(0.001 + q() * 0.99), on = q() > 0.45; for (let k = 0; k < per; k++) out.push(S(cx + (q() - 0.5) * 0.045, cy + (q() - 0.5) * 0.06, 0, { c: j < 5 ? 1 : 0, b: 0.6, s: 0.8, w: on ? w : 0 })); }
+  const T = 17; for (let i = 0; i < T; i++) { const x = x1 + ((x2 - x1) * (i + 0.7)) / T, y = f(x); flow(out, [[x, 0, 0], [x, y, 0]], floor(n * 0.008), { c: 1, b: 0.4, s: 0.7, r: 0.4 }); for (let k = 0; k < n * 0.005; k++) { const a = q() * TAU, r = 0.018 * sqrt(q()); out.push(S(x + r * cos(a), y + r * sin(a), 0, { c: 0, b: 0.8, s: 1.1 })); } }
+  const left = max(0, n - out.length); for (let k = 0; k < 5; k++) flow(out, line(100, (u) => { const x = x1 + (X * 1.02 - x1) * u; return [x, f(x) * (1 - k * 0.17), -k * 0.12]; }), floor(left / 5), { c: 1 + k * 0.25, b: (t) => (0.85 - k * 0.14) * min(1, 0.15 + t * 2), s: 1.05 - k * 0.08, r: 0.5 });
+  return out.slice(0, n);
+}
+
+export const FORMS = { galaxy: [galaxy, 0.95, 0.2], gargantua: [gargantua, 0, 0], globe: [globe, 0.32, 0.85], solar: [solar, 0.62, 0.15], streams: [streams, 0, 0.2], bhasha: [bhasha, 0, 0], mesh: [mesh, 0.2, 0.55], moon: [moon, 0, 0], city: [city, 0, 0], dusk: [dusk, 0, 0], racks: [racks, 0, 0], lake: [lake, 0, 0], bits: [bits, 0, 0] };
 
 // exactly n stars; if a form has fewer, the spare ones share a place with others so that none is lost on the way to the next form
 export function pack(name, n, box) {

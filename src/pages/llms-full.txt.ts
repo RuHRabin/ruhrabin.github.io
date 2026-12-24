@@ -16,7 +16,7 @@ ${site.description}
 ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 - GitHub activity: ${gh.total} contributions in the last year, ${repos.length} public projects (snapshot ${gh.updated})
 
-## Case studies
+## Project pages
 ${cases.map((c) => `### ${c.name}: ${site.url}/projects/${c.slug}
 ${c.lede}
 ${c.live ? `Live: ${c.live}\n` : ''}Source: ${site.github}/${c.repo}
@@ -31,7 +31,7 @@ The solution:
 ${c.solution.map((t) => `- ${t}`).join('\n')}
 
 Tech stack:
-${c.tech.map(([k, v]) => `- ${k}: ${v}`).join('\n')}`).join('\n\n')}
+${c.tech.map(([k, v]) => `- ${k}: ${v}`).join('\n')}${c.faq?.length ? `\n\nQuestions:\n${c.faq.map(([q, a]) => `- ${q} ${a}`).join('\n')}` : ''}`).join('\n\n')}
 
 ## All public projects (newest first, synced from GitHub, also at ${site.url}/work)
 ${repos.map((r) => `### ${r.name}\n${r.blurb}\nType: ${r.kind}${r.lang ? ` · Language: ${r.lang}` : ''}${r.tags.length ? ` · Built with: ${r.tags.join(', ')}` : ''} · Last pushed: ${r.updated || 'n/a'}\nSource: ${site.github}/${r.repo}${r.live ? `\nLive: ${r.live}` : ''}${r.case ? `\nCase study: ${site.url}/projects/${r.case}` : ''}`).join('\n\n')}

@@ -14,19 +14,15 @@ export const GET: APIRoute = () => {
   const caseOf = new Map(cases.map((c) => [c.repo.toLowerCase(), c]));
   const body = `# ${site.name}
 
-> ${site.name} (${site.alt}, @RuHRabin) is a Python and web developer and AI builder from Bangladesh. He builds browser games, interactive 3D simulations, live dashboards and Python tools, and is open to collaborations and freelance work. This file lists his case studies and open-source projects.
+> ${site.name} (${site.alt}, @RuHRabin) is a Python and web developer and AI builder from Bangladesh. He builds browser games, interactive 3D simulations, live dashboards and Python tools, and is open to collaborations and freelance work. This file lists his open-source projects, each with its own page.
 
 ${facts.map(([k, v]) => `- ${k}: ${v}`).join('\n')}
-
-## Case studies
-
-${cases.map((c) => `- [${c.name}](${site.url}/projects/${c.slug}): ${c.lede}`).join('\n')}
 
 ## Projects
 
 ${curated.map((p) => {
     const c = caseOf.get(p.repo.toLowerCase());
-    const links = [p.live && `live at ${p.live}`, `source at ${site.github}/${p.repo}`, c && `case study at ${site.url}/projects/${c.slug}`].filter(Boolean).join(', ');
+    const links = [p.live && `live at ${p.live}`, `source at ${site.github}/${p.repo}`, c && `full description at ${site.url}/projects/${c.slug}`].filter(Boolean).join(', ');
     return `- [${p.name}](${p.live || `${site.github}/${p.repo}`}): ${p.kind}. ${p.blurb} Built with ${p.tags.join(', ')}. ${links[0].toUpperCase()}${links.slice(1)}.`;
   }).join('\n')}
 
@@ -34,6 +30,7 @@ ${curated.map((p) => {
 
 - [Home](${site.url}/): who he is, selected work, the ideas behind it, tech stack, GitHub activity, FAQ and contact
 - [Work](${site.url}/work): every public project, synced from GitHub, with screenshots, live demos and READMEs
+- [The Atlas](${site.url}/atlas): an interactive star map in which every project is a constellation visitors draw star by star
 - [Profile as JSON](${site.url}/profile.json): the same facts, projects and FAQ in machine-readable form
 
 ## Profiles
@@ -43,7 +40,7 @@ ${curated.map((p) => {
 
 ## Optional
 
-- [Full context](${site.url}/llms-full.txt): everything on this site as plain text, including the full case studies and the FAQ
+- [Full context](${site.url}/llms-full.txt): everything on this site as plain text, including the full description of every project and the FAQ
 - [Science llms.txt](${site.url}/Science/llms.txt): details of the Science project's 3D modules and sources
 `;
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

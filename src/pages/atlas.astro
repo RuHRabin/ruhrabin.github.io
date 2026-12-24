@@ -1,0 +1,71 @@
+---
+// /atlas: every project as a constellation. the sky is src/scripts/atlas.js, the figures are src/data/atlas.js.
+// the list under the sky holds the same content as plain HTML, for readers without a pointer and for search engines.
+import Base from '../layouts/Base.astro';
+import Bar from '../components/Bar.astro';
+import Footer from '../components/Footer.astro';
+import gh from '../data/github.json';
+import { site, projects, isoDate } from '../data/site.js';
+import { cases } from '../data/cases.js';
+import { figures, figureSVG } from '../data/atlas.js';
+import { skyOf } from '../data/skies.js';
+import '../styles/work.css';
+import '../styles/atlas.css';
+
+const items = figures.map((f) => { const p = projects.find((x) => x.repo === f.repo); return { ...f, name: p.name, kind: p.kind, blurb: p.blurb, live: p.live || '', slug: p.case, what: cases.find((x) => x.repo === f.repo).facts[0][1], sky: skyOf(f.repo) }; });
+const url = `${site.url}/atlas`, title = `The Atlas: an interactive star map – ${site.name}`;
+const description = `Trace ${items.length} constellations, one for each project by ${site.alt}. An interactive star map drawn in code, with a postcard of your sky at the end.`;
+const ld = [
+  { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, description, inLanguage: 'en', dateModified: isoDate(gh.updated), isPartOf: { '@id': `${site.url}/#website` }, author: { '@id': `${site.url}/#person` }, breadcrumb: { '@id': `${url}#crumbs` }, mainEntity: { '@id': `${url}#art` }, primaryImageOfPage: `${site.url}/og/atlas.jpg` },
+  { '@type': 'BreadcrumbList', '@id': `${url}#crumbs`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` }, { '@type': 'ListItem', position: 2, name: 'The Atlas', item: url }] },
+  { '@type': ['VisualArtwork', 'WebApplication'], '@id': `${url}#art`, name: 'The Atlas', description, url, artform: 'Interactive generative art', applicationCategory: 'EntertainmentApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, image: `${site.url}/og/atlas.jpg`, creator: { '@id': `${site.url}/#person` }, author: { '@id': `${site.url}/#person` } },
+  { '@type': 'ItemList', '@id': `${url}#list`, name: `Constellations of ${site.name}`, numberOfItems: items.length, itemListElement: items.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: `${site.url}/projects/${c.slug}` })) },
+];
+const data = items.map(({ repo, name, kind, slug, live, figure, stars, route, sky }) => ({ repo, name, kind, slug, live, figure, stars, route, form: sky.form, colors: sky.colors, note: sky.note }));
+---
+<Base page="atlas" title={title} description={description} image="og/atlas.jpg" imageAlt="The Atlas: constellations for every project over a dark horizon" ld={ld}>
+  <a class="skip" href="#index">Skip to the list</a>
+  <div id="prog" aria-hidden="true"></div>
+  <Bar page="atlas" />
+  <main id="main" class="at">
+    <section class="at-sky" id="sky" aria-labelledby="at-h">
+      <canvas id="atlas" tabindex="0" aria-label="A night sky with twelve constellations. Left and right arrows move between them, Enter lights the next star. The same projects are listed below."></canvas>
+      <div class="at-hd">
+        <h1 id="at-h">The Atlas</h1>
+        <p id="at-hint">Twelve works, twelve constellations. Drag to look around, then follow the bright star to draw one.</p>
+      </div>
+      <p class="at-n"><b id="at-c">0</b> of {items.length} drawn</p>
+      <aside class="at-card" id="at-card" hidden aria-live="polite">
+        <button type="button" class="at-x" id="at-x" aria-label="Close">×</button>
+        <p class="pk" id="at-k"></p><h2 id="at-t"></h2><p class="at-note" id="at-note"></p>
+        <div class="row"><a class="btn main" id="at-go" href="/work">Open the project</a><a class="btn" id="at-live" target="_blank" rel="noopener">Try it live</a><button type="button" class="btn" id="at-auto">Draw it for me</button></div>
+      </aside>
+      <div class="at-ft"><button type="button" class="btn main" id="at-post" hidden>Postcard</button><button type="button" class="btn ghost" id="at-reset" hidden>Start over</button><a class="btn" href="#index">The list</a></div>
+    </section>
+
+    <section class="wrap at-idx" id="index" aria-labelledby="idx-h">
+      <h2 id="idx-h">The index</h2>
+      <p class="sub">Every constellation is a real project by <a href="/">{site.name}</a>. Draw it in the sky, or go straight to its page.</p>
+      <ol class="at-list">
+        {items.map((c) => (
+          <li class="glow" data-repo={c.repo} style={`--g:${c.sky.colors[1]}`}>
+            <button type="button" class="at-fig" data-find={c.slug} aria-label={`Find ${c.name} in the sky`} set:html={figureSVG(c.repo, c.sky.colors)} />
+            <div><p class="pk">{c.figure}</p><h3><a href={`/projects/${c.slug}`}>{c.name}</a></h3><p class="pd">{c.what}.</p></div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </main>
+  <Footer page="atlas" />
+  <dialog id="at-dlg" class="at-dlg" aria-labelledby="dl-h">
+    <h2 id="dl-h">You drew the whole sky.</h2>
+    <p>Put your name on it and keep it. The picture is made on your device and is not sent anywhere.</p>
+    <canvas id="at-pc" width="1600" height="1000" role="img" aria-label="Your postcard: all twelve constellations with your name and today’s date"></canvas>
+    <label for="at-name">Drawn by</label><input id="at-name" maxlength="28" autocomplete="nickname" placeholder="Your name" />
+    <div class="row"><button type="button" class="btn main" id="at-save">Save the picture</button><button type="button" class="btn" id="at-share" hidden>Share</button><button type="button" class="btn ghost" id="at-close">Back to the sky</button></div>
+  </dialog>
+  <script type="application/json" id="at-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  <script>
+    import '../scripts/atlas.js';
+  </script>
+</Base>
