@@ -67,14 +67,16 @@ export class Shell {
       const lit = s.replace(/\\(.)/g, '$1'), next = [];
       if (!/(^|[^\\])[*?[]/.test(s)) { for (const a of acc) { const p = a + (a && a !== '/' ? '/' : '') + lit; if (this.fs.has(this.path(p))) next.push(p); } }
       else {
-        const re = new RegExp('^' + s.replace(/\\(.)|([.+^${}()|])|(\*)|(\?)/g, (m, e, k, st, q) => (e ? '\\' + e : k ? '\\' + k : st ? '[^/]*' : q ? '[^/]' : m)) + '$');
+        const re = new RegExp('^' + s.replace(/\\(.)|\[([!^]?)(\]?(?:\\.|[^\]\\])*)\]|([.+^${}()|[\]])|(\*)|(\?)/g, (m, e, no, set, k, st) => (e ? '\\' + e : set ? `[${no && '^'}${set.replace(/^\]/, '\\]')}]` : k ? '\\' + k : st ? '[^/]*' : '[^/]')) + '$');
         for (const a of acc) { let l = []; try { l = this.fs.list(this.path(a || '.'), this.user) || []; } catch { /* unreadable */ } for (const k of l) if (re.test(k) && (k[0] !== '.' || s[0] === '.')) next.push(a + (a && a !== '/' ? '/' : '') + k); }
       }
       acc = next;
     }
     return acc.length ? acc : null;
   }
-  async capture(src, ctx) { let s = ''; await this.exec(src, { ...ctx, tty: false, out: (x) => { s += x; } }); return s; }
+  // $(...) and each part of a pipe run in a copy of the shell: a cd or a variable set there does not reach the prompt
+  async sub(fn) { const { cwd, prev, user } = this, env = { ...this.env }, alias = { ...this.alias }, stack = [...this.stack]; try { return await fn(); } finally { Object.assign(this, { cwd, prev, user, env, alias, stack }); } }
+  async capture(src, ctx) { let s = ''; await this.sub(() => this.exec(src, { ...ctx, tty: false, out: (x) => { s += x; } })); return s; }
 
   // history expansion (!!, !n, !text), then run and remember
   async run(line, sig) {
@@ -92,14 +94,14 @@ export class Shell {
       const op = T[i]?.op; i++;
       if (pipe.length > 1 && pipe.some((p) => !p.length)) throw new SyntaxError("syntax error near unexpected token `|'");
       if (go && pipe[0].length) await this.pipeline(pipe, ctx);
-      go = op === '&&' ? (go ? this.status === 0 : false) : op === '||' ? (go ? this.status !== 0 : true) : true;
+      go = op === '&&' ? this.status === 0 : op === '||' ? this.status !== 0 : true; // a skipped command leaves the status as it was
     }
   }
   async pipeline(stages, ctx) {
     let stdin = ctx.stdin;
     for (let k = 0; k < stages.length; k++) {
       if (ctx.sig?.aborted) throw new Abort(); const last = k === stages.length - 1; let buf = '';
-      const c = { ...ctx, stdin, tty: last && ctx.tty, out: last ? ctx.out : (s) => { buf += s; } }; await this.command(stages[k], c); stdin = strip(buf);
+      const c = { ...ctx, stdin, tty: last && ctx.tty, out: last ? ctx.out : (s) => { buf += s; } }; await (stages.length > 1 ? this.sub(() => this.command(stages[k], c)) : this.command(stages[k], c)); stdin = strip(buf);
     }
   }
   async command(toks, ctx) {
@@ -107,8 +109,8 @@ export class Shell {
     // aliases apply to the first plain word
     const f0 = words[0]; if (f0 && f0.length === 1 && !f0[0].q && this.alias[f0[0].s] && !ctx.noalias?.includes(f0[0].s)) { const a = lex(this.alias[f0[0].s]); return this.command([...a, ...toks.slice(toks.findIndex((t) => t.w === f0) + 1)], { ...ctx, noalias: [...(ctx.noalias || []), f0[0].s] }); }
     // NAME=value
-    const set = {}; while (words.length && words[0][0].s !== undefined && !words[0][0].q && /^[A-Za-z_]\w*=/.test(words[0][0].s)) { const w = words.shift(), k = w[0].s.slice(0, w[0].s.indexOf('=')); set[k] = (await this.word([{ s: w[0].s.slice(k.length + 1), q: 0 }, ...w.slice(1)].filter((p) => p.s !== ''), ctx)).join(' '); }
-    if (!words.length) { Object.assign(this.env, set); if (!red.length) { this.status = 0; return; } }
+    const set = {}; let ran = false; while (words.length && words[0][0].s !== undefined && !words[0][0].q && /^[A-Za-z_]\w*=/.test(words[0][0].s)) { const w = words.shift(), k = w[0].s.slice(0, w[0].s.indexOf('=')); ran ||= w.some((p) => p.cmd !== undefined); set[k] = (await this.word([{ s: w[0].s.slice(k.length + 1), q: 0 }, ...w.slice(1)].filter((p) => p.s !== ''), ctx)).join(' '); }
+    if (!words.length) { Object.assign(this.env, set); if (!red.length) { if (!ran) this.status = 0; return; } }
     const argv = []; for (const w of words) argv.push(...(await this.word(w, ctx)));
     let { out, err, stdin, tty } = ctx; const files = [];
     try {
