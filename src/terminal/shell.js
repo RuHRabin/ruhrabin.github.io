@@ -7,7 +7,7 @@ const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
 export { strip };
 
 function lex(src) {
-  const T = []; let i = 0, w = null; const add = (s, q) => { w = w || []; const l = w[w.length - 1]; if (l && l.q === q && !l.cmd) l.s += s; else w.push({ s, q }); }, end = () => { if (w) { T.push({ w }); w = null; } };
+  const T = []; let i = 0, w = null; const add = (s, q) => { w = w || []; const l = w[w.length - 1]; if (l && l.q === q && l.s !== undefined) l.s += s; else w.push({ s, q }); }, end = () => { if (w) { T.push({ w }); w = null; } };
   const until = (open, close) => { let d = 1, s = ''; while (i < src.length) { const c = src[i++]; if (open && c === open) d++; else if (c === close && --d === 0) return s; s += c; } throw new SyntaxError(`unexpected EOF while looking for matching \`${close}'`); };
   const dollar = (q) => { // after a $
     if (src[i] === '(') { i++; w = w || []; w.push({ cmd: until('(', ')'), q }); return; }
