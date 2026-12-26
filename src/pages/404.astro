@@ -57,6 +57,10 @@ import '../styles/game.css';
       <button type="button" class="h-boost" id="h-boost" tabindex="-1"><span>Boost</span><i class="track"><i id="h-bar"></i></i></button>
     </div>
 
+    <div class="film" id="film" hidden aria-live="polite"><p id="f-a"></p><p id="f-b"></p><p id="f-c"></p></div>
+    <button type="button" class="f-skip" id="f-skip" hidden>Skip</button>
+    <i class="lbx t" aria-hidden="true"></i><i class="lbx b" aria-hidden="true"></i>
+
     <section class="pause" id="s-pause" role="dialog" aria-modal="true" aria-labelledby="p-h" hidden><h2 id="p-h">Paused</h2><div class="acts"><button type="button" class="btn main" id="p-go">Keep racing</button><button type="button" class="btn" id="p-restart">Start again</button><button type="button" class="btn" id="p-quit">Leave the race</button></div></section>
   </main>
 
