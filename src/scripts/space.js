@@ -2,7 +2,7 @@
 import { $, reduce, SC, state, lite } from './lib.js';
 import { Sfx } from './sfx.js';
 
-const cv = $('#space'), inner = document.documentElement.dataset.page !== 'home', env = { W: innerWidth, H: innerHeight, dpr: devicePixelRatio || 1, inner, reduce, phone: lite };
+const cv = $('#space'), inner = document.documentElement.dataset.page !== 'home', env = { W: innerWidth, H: innerHeight, dpr: devicePixelRatio || 1, inner, reduce, phone: lite, base: new URL(import.meta.env.BASE_URL || '/', location.href).href, pics: !(navigator.connection || {}).saveData };
 let worker = null, local = null;
 if (cv.transferControlToOffscreen && 'OffscreenCanvas' in window) try { worker = new Worker(new URL('./space.worker.js', import.meta.url), { type: 'module' }); const off = cv.transferControlToOffscreen(); worker.postMessage({ cv: off, env, SC: { y: SC.y, p: SC.p, vel: 0 } }, [off]); worker.onmessage = (e) => { if (e.data === 'meteor') Sfx.meteor(); }; } catch { worker = null; }
 

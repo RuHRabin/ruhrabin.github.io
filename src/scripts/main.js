@@ -7,6 +7,7 @@ import './windows.js';
 import './smooth.js';
 import './scroll.js';
 import { Loader } from './boot.js';
+import { loadMaps } from './maps.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function webgl2() { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g; } catch { return false; } }
@@ -27,17 +28,17 @@ if (Sfx.on) music(); addEventListener('sfx:toggle', (e) => { if (e.detail) music
 /* ---------- start ---------- */
 (async function start() {
   const engine = want3d ? import('./scene3d.js') : null; engine?.catch(() => {});
-  let sky = null; if (want3d) { try { sky = new Promise((ok, no) => { const w = new Worker(new URL('./sky.worker.js', import.meta.url), { type: 'module' }); w.onmessage = (e) => { ok(e.data); w.terminate(); }; w.onerror = no; }); sky.catch(() => {}); } catch { sky = null; } } // the Milky Way is painted in a worker while the engine downloads
+  const maps = want3d ? loadMaps() : null; maps?.catch(() => {}); // the maps download next to the engine
   Loader.begin('fonts', 'Setting the type'); await Promise.race([document.fonts ? document.fonts.ready : 0, sleep(1200)]); Loader.done('fonts');
   if (want3d) {
     try {
       Loader.begin('engine', 'Folding space'); const m = await engine; Loader.done('engine');
-      Loader.begin('galaxy', 'Lighting 9,000 stars'); await m.init((p) => Loader.progress('galaxy', p), sky); Loader.done('galaxy');
+      Loader.begin('galaxy', 'Lighting 9,000 stars'); await m.init((p) => Loader.progress('galaxy', p), maps); Loader.done('galaxy');
       Loader.begin('shaders', 'Building the Earth'); await m.warmup(); Loader.done('shaders'); if (m.ok()) scene = m; else throw new Error('shader compile failed');
     } catch (e) { console.warn('3D disabled, using 2D space:', e); $('#gl')?.remove(); }
   }
   Loader.begin('sys', 'Almost there');
-  if (!scene && lite) { const go = () => import('./space.js').then(() => { state.warp = 1; }); addEventListener('load', () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)), { once: true }); } // phones draw the sky once the page is idle
+  if (!scene && lite) { const go = () => import('./space.js').then(() => { state.warp = 1; }), idle = () => ('requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 600)); if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true }); } // phones draw the sky once the page is idle
   else if (!scene) await import('./space.js');
   Loader.done('sys'); await Loader.finish(); if (scene) scene.jump(); else state.warp = 1; window.dispatchEvent(new Event('boot:done'));
 })();

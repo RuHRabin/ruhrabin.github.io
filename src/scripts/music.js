@@ -69,7 +69,9 @@ export function createMusic(ac, dest, verb, read, phone = false) {
   }
   const level = () => { const s = read(); return { p: s.p, inten: clamp(0.2 + s.p * 0.45 + s.vel * 0.12 + s.warp * 0.3, 0, 1) }; };
   function chordAt(t) { for (let i = chords.length - 1; i >= 0; i--) if (chords[i].t <= t + 0.001) return chords[i]; return null; }
+  const AHEAD = phone ? 1.6 : 0.6; // how far ahead notes are planned. phones stall for longer while scrolling
   function tick(limit) {
+    const now = ac.currentTime + 0.02; while (nextEighth < now) nextEighth += EIGHTH; if (nextChord < now) nextChord = now; // woke up late: drop the missed notes instead of playing them all at once
     while (nextChord < limit + 0.25) {
       const { p, inten } = level(), sc = p < 0.3 ? 0 : p < 0.68 ? 1 : 2, c = SCENES[sc][chordIdx % 4], t = nextChord;
       chords.push({ t, sc, c, p }); if (chords.length > 6) chords.shift();
@@ -92,7 +94,7 @@ export function createMusic(ac, dest, verb, read, phone = false) {
       bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(vol, t + 2.5);
       lp.frequency.cancelScheduledValues(t); lp.frequency.setValueAtTime(open ? 14000 : 380, t);
       if (sample) { sampleSrc = ac.createBufferSource(); sampleSrc.buffer = sample; sampleSrc.loop = true; sampleSrc.connect(bus); sampleSrc.start(); return; }
-      timer = setInterval(() => tick(ac.currentTime + 0.6), 150); tick(t + 0.6);
+      timer = setInterval(() => tick(ac.currentTime + AHEAD), 150); tick(t + AHEAD);
     },
     stop() {
       if (!running) return; running = false; clearInterval(timer); const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 1.2);

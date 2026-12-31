@@ -13,16 +13,16 @@ Live site: https://ruhrbin.site · GitHub: [@RuHRabin](https://github.com/RuHRab
 - **The Atlas.** At [/atlas](https://ruhrbin.site/atlas) every project is a constellation. You draw it star by star with a mouse, a finger or the keyboard, and its stars turn into a picture of the project. Finish the whole sky and you can save a postcard with your name on it. The figures are in `src/data/atlas.js`, the sky in `src/scripts/atlas.js`.
 - **A page for every project.** The problem, the solution, screenshots, the tech stack and common questions, at `/projects/<name>`. The text is in `src/data/cases.js`.
 - **The ideas underneath.** Three figures drawn from the equations behind the flagship projects: light paths around a black hole, the golden-angle sunflower (with a slider) and earthquake energy. They are computed at build time in `src/components/Ideas.astro`.
-- **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. It's all generated in code, with no texture downloads.
+- **3D scroll scene.** You fly from Earth orbit, past the Moon, to a black hole while you scroll. The Earth, Moon and Milky Way are real maps, so you arrive just before sunrise over the Bay of Bengal, with the city lights still on. Starlight bends around the black hole.
 - **A star-forged loader.** A galaxy opens, and a comet pulls stars out of its arms to write my name as the site loads. At 100% the name ignites, a shockwave clears the dark, and the star letters fly into place and become the page's real title.
 - **A working terminal.** A shell with its own file system: pipes, redirects, globs, variables, Tab completion, history search, `sudo`, `vim`, `nano`, `htop`, `man` and about 140 more. It behaves like bash on the Linux skin and zsh on the macOS skin. There is a small mystery to solve, starting in `mission.txt`.
 - **One command you should never run.** `sudo rm -rf /` brings the page down in an earthquake, with real physics, a kernel panic and a reboot. Nothing is actually deleted.
 - **Live GitHub section.** Real repositories, activity and a contribution heatmap drawn in ASCII.
 - **SIG, a visitor assistant.** It answers from live GitHub data and can open projects and pages.
-- **Generative music and sound effects.** Made with WebAudio, no audio files needed.
+- **Generative music and sound effects.** Made with WebAudio, no audio files needed. Phones get their own sounds, a longer audio buffer and a limiter (`mix.js`), so nothing crackles or clips on a small speaker.
 - **Command palette.** Press `Ctrl/⌘ + K` or `/`.
 - **/work page, synced from GitHub.** Every public repo you own shows up automatically (built daily, then refreshed live in the browser). Hover a card for a terminal peek and 3D tilt, click it to open the README in a window that zooms out of the card. Search, language filters and sorting included.
-- **Cinematic page transitions.** Moving between pages uses native view transitions: a slide on the Linux skin, a soft zoom with blur on macOS. The loader only plays when someone arrives from outside.
+- **Cinematic page transitions.** Moving between pages uses native view transitions: a slide on the Linux skin, a soft zoom with blur on macOS. The loader only plays when someone arrives from outside, and on phones only the first time.
 - **A race on the 404 page.** *The Long Way Home* is a 3D race in eight stages, from Neptune to the Earth, against Voyager, Cassini and Juno. Falling past a planet makes you faster and climbing away slows you down, as in real life. Questions appear on the road, and you answer by steering through a gate: the right one gives you a turbo. Answers you miss come back in later races. Every race opens with a short film, ends in slow motion, and is replayed behind the results by television cameras (`film.js`). `npm run check:game` drives every stage to make sure it can be finished, won and lost.
 
 ## Tech stack
@@ -63,13 +63,13 @@ If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, bu
 
 ## The 3D scene and loader
 
-- `src/scripts/scene3d.js` is the Three.js scene: a noise-based Earth, a baked Milky Way, instanced stars, a cratered asteroid, a cratered Moon and a black hole. Your scroll position flies the camera. It's a separate chunk (about 146 kB gzipped) that downloads while the loader runs.
+- `src/scripts/scene3d.js` is the Three.js scene: the Earth, the Moon and the Milky Way from real maps, 9,000 stars, a cratered asteroid and a black hole that bends the starlight behind it. `maps.js` downloads the maps (`public/sky`, about 340 kB) next to the engine. Your scroll position flies the camera. It's a separate chunk (about 146 kB gzipped) that downloads while the loader runs.
 - `src/scripts/bootfx.js` is the loader: about 20,000 stars drawn with WebGL2 in a Web Worker on an OffscreenCanvas, so it stays smooth while the main thread is busy. It reads the position and shape of the page's own title, so the stars land exactly on the real letters in any window size. `boot.js` handles progress, sound, skipping (`Esc` / `Enter`) and the hand-over.
 - `src/scripts/hole.js` is a ray-traced black hole. It plays only for people who solve the mission in the terminal.
-- The Milky Way is painted in a second worker (`sky.worker.js`) while the 3D engine downloads. While the scene is dimmed behind the works it draws at 30 frames a second.
-- Visitors with reduced motion, Save-Data or no WebGL2 automatically get a lighter 2D space background. It is painted in a worker (`space-core.js`, started by `space.js`), so it never blocks the page. The project pages use it too. The same happens if a shader fails to compile.
+- While the scene is dimmed behind the works it draws at 30 frames a second.
+- Visitors with reduced motion, Save-Data or no WebGL2 automatically get a lighter 2D space background. It draws the same Earth, Moon and Milky Way as still pictures, in a worker (`space-core.js`, started by `space.js`), so it never blocks the page. The project pages use it too. The same happens if a shader fails to compile.
 - Smooth scrolling comes from Lenis (`smooth.js`). Add `?nojump` to the URL to skip the intro jump while developing.
-- The asteroid (`makeRock`) and the Moon (`bakeMoon`) are generated once at load. If frames run slow, the pixel ratio and bloom drop automatically.
+- The asteroid (`makeRock`) is generated once at load. If frames run slow, the pixel ratio and bloom drop automatically.
 
 ## The terminal
 
