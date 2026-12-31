@@ -93,7 +93,8 @@ const spec = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href
       var lite = matchMedia('(max-width: 760px), (hover: none) and (pointer: coarse)').matches;
       if (lite) d.classList.add('lite');
       var net = navigator.connection || {}, slow = lite && (net.saveData || /2g/.test(net.effectiveType || '')); // phones get a short intro, unless the connection is slow or saving data
-      if (d.dataset.page === 'home' && !slow && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
+      var back = false; try { back = lite && localStorage.getItem('rr-seen') === '1'; } catch (e) {} // and only once: after that a phone opens the page straight away
+      if (d.dataset.page === 'home' && !slow && !back && !inside && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('boot');
     })(document.documentElement);
   </script>
 <style is:global>html,body{overflow-x:clip}</style>

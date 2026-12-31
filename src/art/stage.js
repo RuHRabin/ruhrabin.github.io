@@ -61,9 +61,10 @@ export function stage(canvas, { reduce = false, lite = false } = {}) {
   function size() { D = Math.min(devicePixelRatio || 1, cap); W = Math.round(canvas.clientWidth * D); H = Math.round(canvas.clientHeight * D); canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
   function rect(r) { const b = r.slot.getBoundingClientRect(), s = Math.max(1, Math.min(b.width, b.height) / 2); return { x: (b.left + b.width / 2) * D, y: (b.top + b.height / 2) * D, s: s * D, X: b.width / 2 / s, Y: b.height / 2 / s, t: b.top, b: b.bottom }; }
   function build(r, q) {
-    const key = q.X.toFixed(1) + '|' + q.Y.toFixed(1); if (r.vbo && r.key === key) return; r.key = key; bound = '';
-    r.vbo = r.vbo || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo); gl.bufferData(gl.ARRAY_BUFFER, pack(r.form, N, { X: q.X, Y: q.Y }), gl.STATIC_DRAW);
+    const key = keyOf(q); if (r.vbo && r.key === key) return; store(r, key, pack(r.form, N, { X: q.X, Y: q.Y }));
   }
+  const keyOf = (q) => q.X.toFixed(1) + '|' + q.Y.toFixed(1);
+  function store(r, key, data) { r.key = key; bound = ''; r.vbo = r.vbo || gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); }
   function bind(r, pre) { gl.bindBuffer(gl.ARRAY_BUFFER, r.vbo); for (let i = 0; i < 3; i++) { const l = gl.getAttribLocation(P, pre + i); if (l < 0) continue; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, STRIDE * 4, i * 16); } }
 
   let G = -1, t = 40, last = 0, raf = 0, near = false, mx = 0, my = 0; const ptr = { x: 0, y: 0, on: 0, s: 0 };
@@ -97,7 +98,12 @@ export function stage(canvas, { reduce = false, lite = false } = {}) {
   document.addEventListener('visibilitychange', kick);
   if (matchMedia('(hover:hover)').matches) { addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = 1; }, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { ptr.on = 0; }); }
   canvas.addEventListener('webglcontextlost', (e) => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { size(); setup(); });
-  // work the pictures out while the browser is idle, one at a time, so scrolling never waits for one
-  const queue = [...rooms], idle = window.requestIdleCallback || ((f) => setTimeout(f, 80)), prep = () => { const r = queue.shift(); if (!r) return; if (!gl.isContextLost()) build(r, rect(r)); idle(prep); }; idle(prep);
+  // work the pictures out ahead of time: in a worker, or where that fails while the browser is idle, one at a time
+  const queue = [...rooms], idle = window.requestIdleCallback || ((f) => setTimeout(f, 80)), prep = () => { const r = queue.shift(); if (!r) return; if (!gl.isContextLost()) build(r, rect(r)); idle(prep); };
+  try {
+    const w = new Worker(new URL('./forms.worker.js', import.meta.url), { type: 'module' }); let left = rooms.length;
+    w.onmessage = ({ data: m }) => { const r = rooms[m.id]; if (!gl.isContextLost() && !(r.vbo && r.key === m.key)) store(r, m.key, m.a); if (!--left) w.terminate(); };
+    w.onerror = () => { w.terminate(); idle(prep); }; rooms.forEach((r, id) => { const q = rect(r); w.postMessage({ id, form: r.form, n: N, box: { X: q.X, Y: q.Y }, key: keyOf(q) }); });
+  } catch { idle(prep); }
   return true;
 }

@@ -2,30 +2,28 @@
 // otherwise it makes the sounds live: keyboard switches, room reverb, drive/fan hum and a space drone.
 import { $, $$, lite as phone } from './lib.js';
 import { phoneSounds, phoneAmbience } from './sfx-phone.js';
+import { createMix } from './mix.js';
 
 const BASE = import.meta.env.BASE_URL || '/';
 const R = (a, b) => a + Math.random() * (b - a);
-let ac, mg, rv, nb, brown, amb = null, wind = null, on = false, lastH = 0, lastW = -1;
+let ac, mg, rv, nb, brown, amb = null, wind = null, on = false, lastH = 0, lastW = -1, ran = false, touched = -1e9;
 const samples = {};
 
 function init() {
   if (ac) return true;
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return false;
-  ac = new C();
-  const comp = ac.createDynamicsCompressor();
-  comp.threshold.value = -20; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
-  if (phone) { // small speakers: cut the bass they can only rattle at, lift the voice range, and even out the level
-    const hp = ac.createBiquadFilter(), pk = ac.createBiquadFilter(), out = ac.createGain(); hp.type = 'highpass'; hp.frequency.value = 330; hp.Q.value = 0.8; pk.type = 'peaking'; pk.frequency.value = 1500; pk.Q.value = 0.7; pk.gain.value = 3.5; out.gain.value = 1.5; comp.threshold.value = -26; comp.ratio.value = 8;
-    comp.connect(hp); hp.connect(pk); pk.connect(out); out.connect(ac.destination);
-  } else comp.connect(ac.destination);
-  mg = ac.createGain(); mg.gain.value = 0.9; mg.connect(comp);
+  // phones get a longer buffer: at the default 10 ms any busy moment on the page starves the speaker, which is heard as crackle
+  try { ac = new C({ latencyHint: phone ? 0.09 : 'interactive' }); } catch { ac = new C(); }
+  if (navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* older iOS */ }
+  const me = ac; ac.onstatechange = () => { if (ac === me && ac.state === 'running') { ran = true; if (on) { ambStart(); window.dispatchEvent(new Event('sfx:live')); } } };
+  mg = createMix(ac, phone);
   const n = ac.sampleRate * 2; nb = ac.createBuffer(1, n, ac.sampleRate);
   const d = nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   brown = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate);
   const e = brown.getChannelData(0); let l = 0; for (let i = 0; i < e.length; i++) { l = (l + 0.02 * (Math.random() * 2 - 1)) / 1.02; e[i] = l * 3.5; }
-  const len = Math.round(ac.sampleRate * (phone ? 1.1 : 2.4)), ir = ac.createBuffer(2, len, ac.sampleRate); // generated room/hall impulse response
-  for (let c = 0; c < 2; c++) { const x = ir.getChannelData(c); for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
+  const len = Math.round(ac.sampleRate * (phone ? 1.1 : 2.4)), ir = ac.createBuffer(phone ? 1 : 2, len, ac.sampleRate); // generated room/hall impulse response
+  for (let c = 0; c < ir.numberOfChannels; c++) { const x = ir.getChannelData(c); for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
   rv = ac.createConvolver(); rv.buffer = ir;
   const wet = ac.createGain(); wet.gain.value = 0.3; rv.connect(wet); wet.connect(mg);
   loadSamples();
@@ -42,7 +40,9 @@ async function loadSamples() {
     }
   } catch {}
 }
-function ctx() { if (!on || !init()) return null; if (ac.state !== 'running') ac.resume(); return ac; }
+// a context that hasn't started yet has a stopped clock, so every sound asked for would land on the same instant and burst out together
+// at the first tap. until it runs, only a sound made by a tap or key right now is let through.
+function ctx() { if (!on || !init()) return null; if (ac.state !== 'running') { if (document.hidden || performance.now() - touched > 400) return null; ac.resume(); } return ac; }
 function route(node, o) {
   let n = node;
   if (o.pan) { const p = ac.createStereoPanner(); p.pan.value = o.pan; n.connect(p); n = p; }
@@ -76,7 +76,7 @@ const BIG = new Set([' ', 'Enter', 'Backspace', 'Tab']);
 const typing = (k) => k && (k.length === 1 || BIG.has(k));
 
 function ambStart() {
-  const a = ctx(); if (!a || amb) return;
+  const a = ctx(); if (!a || a.state !== 'running' || amb) return;
   const g = a.createGain(), nodes = []; g.gain.value = 0; g.connect(mg);
   const send = a.createGain(); send.gain.value = 0.5; g.connect(send); send.connect(rv);
   g.gain.linearRampToValueAtTime(0.55, a.currentTime + 3);
@@ -105,7 +105,7 @@ function ambStop() {
   setTimeout(() => m.nodes.forEach((n) => { try { n.stop(); } catch {} }), 1800); amb = null; wind = null;
 }
 
-export function audioHandle() { if (!init()) return null; return { ac, out: mg, rv, samples, phone }; }
+export function audioHandle() { if (!init()) return null; return { live: ac.state === 'running', ac, out: mg, rv, samples, phone }; }
 export const Sfx = {
   set(v) { on = v; try { localStorage.setItem('rr-snd', v ? '1' : '0'); } catch {} if (v) { ctx(); ambStart(); } else ambStop(); window.dispatchEvent(new CustomEvent('sfx:toggle', { detail: v })); },
   get on() { return on; },
@@ -149,12 +149,13 @@ if (phone) Object.assign(Sfx, phoneSounds({ noise, tone, R, on: () => on }));
 
 // page changes: a sound-on visitor stays sound-on on the next page. browsers only let audio start after a click or key press,
 // so the engine is armed now and resumes on the first gesture (scrolling alone doesn't count as one).
+// iOS fixes a context's sample rate when it is made; one made before the first gesture can have the wrong one and plays rough. so if it never ran, make a new one.
+function wake() { touched = performance.now(); if (!on || !ac || ac.state === 'running' || document.hidden) return; if (!ran && phone) { const old = ac; ac = null; old.onstatechange = null; old.close().catch(() => {}); init(); } ac.resume().catch(() => {}); }
+['pointerup', 'keydown', 'touchend', 'click'].forEach((t) => addEventListener(t, wake, { capture: true, passive: true }));
 (function restore() {
   let pref = null; try { pref = localStorage.getItem('rr-snd'); } catch {}
   if (pref !== '1') return;
-  Sfx.set(true);
-  const wake = (e) => { if (ac && ac.state !== 'running' && document.visibilityState === 'visible') ac.resume(); };
-  ['pointerdown', 'keydown', 'touchend'].forEach((t) => addEventListener(t, wake, { capture: true, passive: true }));
+  Sfx.set(true); init();
 })();
 // pause everything while the tab is hidden: timers get throttled in the background, which made the music stutter, and it saves battery
 document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) { if (ac.state === 'running') ac.suspend(); } else if (on) ac.resume(); });
@@ -164,7 +165,7 @@ document.addEventListener('click', (e) => {
   const u = new URL(a.href, location.href); if (u.pathname !== location.pathname) Sfx.whoosh();
 }, true);
 export function syncSnd() { $$('#snd,.sndb').forEach((b) => { const t = $('span', b) || b; t.textContent = Sfx.on ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(Sfx.on)); }); }
-export function setSound(v) { if (v && navigator.audioSession) try { navigator.audioSession.type = 'playback'; } catch { /* older iOS */ } Sfx.set(v); syncSnd(); if (v) Sfx.chime(); }
+export function setSound(v) { Sfx.set(v); syncSnd(); if (v) Sfx.chime(); }
 syncSnd();
 $$('#snd,.sndb').forEach((b) => b.addEventListener('click', () => setSound(!Sfx.on)));
 document.addEventListener('click', (e) => { if (Sfx.on && e.target.closest && e.target.closest('button,a.btn,.nl,.qk a')) Sfx.click(); });

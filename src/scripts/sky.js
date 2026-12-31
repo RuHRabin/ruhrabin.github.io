@@ -1,4 +1,4 @@
-// paints the Milky Way panorama for the 3D scene (real galactic plane and centre). no imports, so it can run in a worker.
+// paints the Milky Way panorama for the Atlas and the 404 race (real galactic plane and centre). no imports, so it can run in a worker.
 const TAU = Math.PI * 2, DEG = Math.PI / 180;
 export function paintSky(W, H, mk) {
   const eq = (ra, d) => { const a = ra * 15 * DEG, e = d * DEG; return [Math.cos(e) * Math.cos(a), Math.sin(e), -Math.cos(e) * Math.sin(a)]; }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = (a) => { const l = Math.hypot(...a); return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

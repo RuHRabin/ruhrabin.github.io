@@ -1,6 +1,6 @@
 // the phone sound set. phone speakers are silent below about 300 Hz and harsh around 3 kHz, so nothing here is a scaled-down desktop sound:
-// everything is glass, wood and air between 400 Hz and 2.5 kHz, short, and in one key. each tap plays the next note of a small melody,
-// and Android phones add a light tap of vibration.
+// everything is glass, wood and air between 400 Hz and 2.5 kHz, short, and in one key. each tap plays the next note of a small melody.
+// Android phones vibrate on the big moments only: a motor running under every tap made the notes sound rattly.
 const NOTES = [659.25, 783.99, 880, 1046.5, 1174.66, 1046.5, 880, 783.99]; // A minor pentatonic, up and back down
 export function phoneSounds({ noise, tone, R, on }) {
   let step = 0, lastTick = 0; const buzz = (p) => { if (on()) try { navigator.vibrate?.(p); } catch { /* not allowed */ } };
@@ -13,7 +13,7 @@ export function phoneSounds({ noise, tone, R, on }) {
   return {
     keyDown(k) { if (!on() || !k) return; if (k === 'Enter') { wood(620, 0.16); return; } if (k === 'Backspace') { wood(720, 0.08); return; } if (k.length === 1 || k === 'Unidentified' || k === 'Process') tick(); }, // phone keyboards don't say which key it was
     keyUp() {}, key() { tick(); }, enter() { wood(620, 0.14); glass(1318.5, 0.05, 0.05, 0.3); },
-    click() { glass(NOTES[step++ % NOTES.length], 0.13, 0, 0.42); buzz(8); }, hover() {}, hdd() { wood(R(700, 1300), 0.07); },
+    click() { glass(NOTES[step++ % NOTES.length], 0.13, 0, 0.42); }, hover() {}, hdd() { wood(R(700, 1300), 0.07); },
     power() { [440, 659.25, 880, 1318.5].forEach((f, i) => glass(f, 0.1, i * 0.07, 0.8)); buzz([10, 40, 10]); }, chime() { [880, 1318.5, 1760].forEach((f, i) => glass(f, 0.12 / (i + 1), i * 0.1, 1.1)); }, reply() { glass(987.77, 0.07, 0, 0.3); glass(1318.5, 0.08, 0.08, 0.45); },
     whoosh() { air(500, 2600, 0.55, 0.13); air(2600, 800, 0.4, 0.05); buzz(14); }, meteor() { air(2600, 900, 0.5, 0.025); }, winClose() { wood(560, 0.15); air(1600, 600, 0.16, 0.05); buzz(10); }, winMin() { glass(880, 0.08); glass(659.25, 0.08, 0.07); }, winMax() { glass(659.25, 0.08); glass(880, 0.08, 0.07); },
     tick() { glass(R(1500, 1700), 0.035, 0, 0.12); }, chapter() { const a = NOTES[step % 5]; glass(a, 0.055, 0, 0.7); glass(a * 1.5, 0.035, 0.09, 0.7); },
@@ -22,8 +22,8 @@ export function phoneSounds({ noise, tone, R, on }) {
     thud(v, pan) { noise({ d: 0.18, f: 420 + v * 380, to: 300, q: 0.9, g: 0.08 + v * 0.16, pan }); if (v > 0.5) wood(R(420, 700), 0.16 * v); if (v > 0.8) buzz(18); }, powerDown() { deep(150, 0.7, 0.14); air(1600, 420, 0.6, 0.07); buzz(60); },
   };
 }
-// quiet air and far-away glass instead of the desktop's deep drone
+// quiet air and far-away glass instead of the desktop's deep drone. only open intervals: two notes a step apart beat against each other and buzz on a small speaker
 export function phoneAmbience(ac, out, { glassNote }) {
-  const nodes = []; [[329.63, 0.012], [440, 0.011], [493.88, 0.007], [659.25, 0.005]].forEach(([f, v], i) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f; g.gain.value = v; l.frequency.value = 0.05 + i * 0.023; a.gain.value = v * 0.7; l.connect(a); a.connect(g.gain); o.connect(g); g.connect(out); o.start(); l.start(); nodes.push(o, l); });
+  const nodes = []; [[329.63, 0.01], [440, 0.008], [659.25, 0.004]].forEach(([f, v], i) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), a = ac.createGain(); o.frequency.value = f; g.gain.value = v; l.frequency.value = 0.05 + i * 0.023; a.gain.value = v * 0.7; l.connect(a); a.connect(g.gain); o.connect(g); g.connect(out); o.start(); l.start(); nodes.push(o, l); });
   return { nodes, every: () => glassNote([1318.5, 1567.98, 1760, 2093][Math.floor(Math.random() * 4)]) };
 }
