@@ -1,7 +1,7 @@
 ---
 import gh from '../data/github.json';
 import banner from '../data/banner.json';
-import { site, isoDate } from '../data/site.js';
+import { site, isoDate, json } from '../data/site.js';
 let days = 0, best = 0, run = 0, long = 0;
 for (const wk of gh.w) for (const c of wk) { if (!c) continue; if (c[1] > 0) { days++; run++; long = Math.max(long, run); } else run = 0; best = Math.max(best, c[1]); }
 const recent = [...gh.list].sort((a, b) => b.u.localeCompare(a.u)).slice(0, 5);
@@ -34,5 +34,5 @@ const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Open-
       <div class="row"><a class="btn main mag" href="https://github.com/RuHRabin" target="_blank" rel="noopener">Open profile</a><a class="btn mag" href="https://github.com/RuHRabin?tab=repositories" target="_blank" rel="noopener">All repositories</a></div>
     </div>
   </div>
-  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script type="application/ld+json" set:html={json(ld)} />
 </section>

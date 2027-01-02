@@ -19,7 +19,8 @@ export function fmtDate(d) {
 export function ago(d) {
   if (!d) return '';
   const n = Math.max(0, Math.floor((Date.now() - new Date(d + 'T00:00:00Z')) / 864e5));
-  return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 31 ? n + ' days ago' : n < 365 ? Math.round(n / 30) + ' months ago' : Math.round(n / 365) + ' years ago';
+  const many = (x, unit) => x + ' ' + unit + (x === 1 ? '' : 's') + ' ago';
+  return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 31 ? n + ' days ago' : n < 365 ? many(Math.round(n / 30), 'month') : many(Math.round(n / 365), 'year');
 }
 
 // repos: normalised GitHub list ({n,d,l,u,s,f,h,t}); returns the merged, sorted list of projects shown on /work

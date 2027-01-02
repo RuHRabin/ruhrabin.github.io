@@ -1,5 +1,5 @@
 ---
-import { faq } from '../data/site.js';
+import { faq, json } from '../data/site.js';
 const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
 <div class="win glow rv faq" style="margin-top:var(--gap)">
@@ -8,5 +8,5 @@ const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: f
     <h3 class="faqh">Questions people ask</h3>
     {faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
   </div>
-  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+  <script type="application/ld+json" set:html={json(ld)} />
 </div>

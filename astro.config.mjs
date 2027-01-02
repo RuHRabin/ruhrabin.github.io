@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 import { projects } from './src/data/site.js';
 import { cases } from './src/data/cases.js';
+import csp from './scripts/csp.mjs';
 
 // GitHub snapshot (src/data/github.json): its date and each repo's last push give the sitemap real "last modified" dates
 let gh = {};
@@ -38,7 +39,7 @@ export default defineConfig({
       item.lastmod = lastmod(item.url);
       return item;
     },
-  })],
+  }), csp()],
   compressHTML: true,
   vite: { build: { sourcemap: false, target: ['edge88', 'firefox78', 'chrome87', 'safari14'] } },
   devToolbar: { enabled: false },

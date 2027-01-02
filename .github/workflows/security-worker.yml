@@ -1,0 +1,35 @@
+# publishes worker/security-headers.js to Cloudflare. it does nothing until the two CLOUDFLARE_ secrets exist (README, "Security").
+name: Deploy security headers
+on:
+  push:
+    branches: [main]
+    paths: ["worker/security-headers.js", "worker/wrangler.security.toml", ".github/workflows/security-worker.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-worker
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - id: has
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "keys=1" >> "$GITHUB_OUTPUT"
+          else echo "::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the security headers were not deployed."; fi
+      - if: steps.has.outputs.keys
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - if: steps.has.outputs.keys
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.has.outputs.keys
+        run: npx --yes wrangler@4.177.0 deploy --config worker/wrangler.security.toml
+      - if: steps.has.outputs.keys
+        name: Check the live site
+        run: sleep 20 && node scripts/check-headers.mjs
