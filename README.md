@@ -71,8 +71,8 @@ Two layers. The first works on GitHub Pages alone, the second needs Cloudflare.
 
 To turn it on, once:
 
-1. Add `ruhrbin.site` to Cloudflare and use its nameservers. In **DNS**, the records for `ruhrbin.site` and `www` must be **Proxied** (orange cloud). Leave mail records as they are.
-2. In **SSL/TLS**, set the mode to **Full (strict)**. "Flexible" causes a redirect loop.
+1. The domain already uses Cloudflare's nameservers. In **DNS**, switch the records for `ruhrbin.site` (four A records) and `www` from "DNS only" to **Proxied** (orange cloud). Leave `neon` and the mail records as they are. Do step 2 first if the SSL mode is "Flexible".
+2. In **SSL/TLS**, set the mode to **Full (strict)**. "Flexible" causes a redirect loop. GitHub renews its own certificate through the proxy; if a renewal ever fails and visitors see error 526, set the mode to **Full** until GitHub has a new one (Settings → Pages).
 3. Create an API token from the **Edit Cloudflare Workers** template, limited to this zone. Save it as the repository secret `CLOUDFLARE_API_TOKEN`, and the account ID as `CLOUDFLARE_ACCOUNT_ID` (Settings → Secrets and variables → Actions).
 4. Run **Deploy security headers** in the Actions tab. It publishes the Worker and then checks the live site. `npm run check:headers` does the same check.
 
