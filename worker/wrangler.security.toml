@@ -1,0 +1,8 @@
+name = "ruhrbin-security"
+main = "security-headers.js"
+compatibility_date = "2026-01-01"
+workers_dev = false
+routes = [
+  { pattern = "ruhrbin.site/*", zone_name = "ruhrbin.site" },
+  { pattern = "www.ruhrbin.site/*", zone_name = "ruhrbin.site" },
+]

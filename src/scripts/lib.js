@@ -11,6 +11,7 @@ export const state = { warp: 0, gh: { total: GH.total, repos: GH.repos, follower
 export const REPOS = [...GH.list].sort((a, b) => b.u.localeCompare(a.u)).slice(0, 8).map((r) => ({ n: r.n, l: r.l || 'code', u: r.u }));
 export function ago(s) {
   const d = Math.max(0, Math.floor((Date.now() - new Date(s)) / 864e5));
-  return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 31 ? d + ' days ago' : d < 365 ? Math.floor(d / 30) + ' months ago' : Math.floor(d / 365) + ' years ago';
+  const many = (x, unit) => x + ' ' + unit + (x === 1 ? '' : 's') + ' ago';
+  return d < 1 ? 'today' : d === 1 ? 'yesterday' : d < 31 ? d + ' days ago' : d < 365 ? many(Math.floor(d / 30), 'month') : many(Math.floor(d / 365), 'year');
 }
 export function lockScroll(v) { root.style.overflow = v ? 'hidden' : ''; const l = window.__lenis; if (l) { if (v) l.stop(); else l.start(); } }

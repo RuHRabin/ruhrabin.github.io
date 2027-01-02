@@ -2,7 +2,7 @@
 // project comes from `know`, which sig.js fills with live GitHub data (or the last snapshot, and then SIG says so).
 // answer(q, know, memory) -> { text, links: [[label, url]], next: [follow-up questions], do: action, project, miss }
 const DAY = 864e5;
-export function ago(d, now = Date.now()) { if (!d) return 'at an unknown date'; const n = Math.max(0, Math.floor(now / DAY) - Math.floor(new Date(d.length === 10 ? d + 'T00:00:00Z' : d) / DAY)); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? `${n} days ago` : n < 60 ? `${Math.round(n / 7)} weeks ago` : n < 365 ? `${Math.round(n / 30)} months ago` : `${Math.round(n / 365)} years ago`; }
+export function ago(d, now = Date.now()) { if (!d) return 'at an unknown date'; const n = Math.max(0, Math.floor(now / DAY) - Math.floor(new Date(d.length === 10 ? d + 'T00:00:00Z' : d) / DAY)); return n < 1 ? 'today' : n === 1 ? 'yesterday' : n < 14 ? `${n} days ago` : n < 60 ? `${Math.round(n / 7)} weeks ago` : n < 365 ? `${Math.round(n / 30)} months ago` : ((y) => `${y} year${y === 1 ? '' : 's'} ago`)(Math.round(n / 365)); }
 const list = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1)), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, clean = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').replace(/[^a-z0-9+#.\u0980-\u09ff ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const first = (s) => /^.*?[.!?](?=\s|$)/.exec(s)?.[0] || s;
 

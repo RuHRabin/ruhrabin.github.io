@@ -10,8 +10,10 @@ import { vt } from './shell.js';
 import { fetchRepos } from './live.js';
 import { mergeWork, cardHTML, esc, ago, fmtDate } from '../data/work.js';
 import { site } from '../data/site.js';
+import { clean } from './clean.js';
 
 const USER = 'RuHRabin';
+const fromHash = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; } }; // a broken link like #% must not stop the page
 
 const feat = $('#wk-feat'), all = $('#wk-all'), q = $('#wk-q'), sortSel = $('#wk-sort'), chipsBox = $('#wk-chips'), empty = $('#wk-empty');
 let lang = '', items = [];
@@ -112,22 +114,11 @@ function GH_UPDATED() { return GH.updated; }
 /* ---------- README window ---------- */
 const rd = $('#rd'), win = $('.rd-win', rd), body = $('#rd-body'), meta = $('#rd-meta'), links = $('#rd-links'), ttl = $('#rd-t');
 let from = null, lastFocus = null, openRepo = null;
-function clean(html, repo) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  doc.querySelectorAll('script,style,iframe,object,embed,form,input,button,link,meta,base').forEach((n) => n.remove());
-  const raw = `https://raw.githubusercontent.com/${USER}/${repo}/HEAD/`, blob = `https://github.com/${USER}/${repo}/blob/HEAD/`;
-  doc.querySelectorAll('*').forEach((el) => {
-    [...el.attributes].forEach((a) => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name); });
-    if (el.tagName === 'IMG') { const s = el.getAttribute('src') || ''; if (s && !/^(https?:|data:)/i.test(s)) el.src = raw + s.replace(/^\.?\//, ''); el.loading = 'lazy'; el.decoding = 'async'; el.removeAttribute('width'); el.removeAttribute('height'); }
-    if (el.tagName === 'A') { const hr = el.getAttribute('href') || ''; if (hr.startsWith('#')) { el.removeAttribute('href'); return; } if (!/^(https?:|mailto:)/i.test(hr)) el.href = blob + hr.replace(/^\.?\//, ''); el.target = '_blank'; el.rel = 'noopener'; }
-  });
-  return doc.body.innerHTML;
-}
 async function readme(repo) {
-  const key = 'rd:' + repo; try { const c = sessionStorage.getItem(key); if (c) return c; } catch {}
+  const key = 'rd:' + repo; try { const c = sessionStorage.getItem(key); if (c) return clean(c, USER, repo); } catch {}
   const r = await fetch(`https://api.github.com/repos/${USER}/${repo}/readme`, { headers: { Accept: 'application/vnd.github.html+json' } });
   if (!r.ok) throw new Error(String(r.status));
-  const out = clean(await r.text(), repo); try { sessionStorage.setItem(key, out); } catch {} return out;
+  const html = await r.text(); try { sessionStorage.setItem(key, html); } catch {} return clean(html, USER, repo); // cleaned on every read, so the cache is never trusted
 }
 function animateOpen(rect) {
   if (reduce) return;
@@ -150,8 +141,8 @@ async function open(repo, card) {
   rd.hidden = false; lockScroll(true); animateOpen(from); Sfx.winMax(); $('#rd-x').focus();
   if (history.state?.rd !== repo) history.pushState({ rd: repo }, '', '#' + encodeURIComponent(repo));
   try {
-    const html = await readme(repo); if (openRepo !== repo) return;
-    body.innerHTML = '<div class="md">' + html + '</div>'; body.scrollTop = 0;
+    const doc = await readme(repo); if (openRepo !== repo) return;
+    const md = document.createElement('div'); md.className = 'md'; md.append(doc); body.replaceChildren(md); body.scrollTop = 0;
   } catch (e) {
     if (openRepo !== repo) return;
     body.innerHTML = '<div class="rd-err"><p>Couldn’t load the README' + (e.message === '403' ? ' (GitHub’s hourly limit for this network was reached)' : e.message === '404' ? ' (this repository has no README yet)' : '') + '.</p><p>' + esc(p.blurb || '') + '</p></div>';
@@ -168,7 +159,7 @@ function close(fromHistory) {
   win.animate(kf, { duration: mac ? 380 : 200, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.then(() => { win.getAnimations().forEach((a) => a.cancel()); done(); });
   rd.animate([{ opacity: 1 }, { opacity: 0 }], { duration: mac ? 380 : 200, fill: 'forwards' }).finished.then(() => rd.getAnimations().forEach((a) => a.cancel()));
 }
-addEventListener('popstate', () => { const m = decodeURIComponent(location.hash.slice(1)); if (!rd.hidden && history.state?.rd !== openRepo) close(true); else if (m && items.some((p) => p.repo === m) && rd.hidden) open(m, $(`.wc[data-repo="${CSS.escape(m)}"]`)); });
+addEventListener('popstate', () => { const m = fromHash(); if (!rd.hidden && history.state?.rd !== openRepo) close(true); else if (m && items.some((p) => p.repo === m) && rd.hidden) open(m, $(`.wc[data-repo="${CSS.escape(m)}"]`)); });
 $('#rd-x').addEventListener('click', () => close());
 rd.addEventListener('pointerdown', (e) => { if (e.target === rd) close(); });
 document.addEventListener('keydown', (e) => {
@@ -186,5 +177,5 @@ document.addEventListener('click', (e) => {
 items = mergeWork(GH_LIST());
 reveal(document);
 apply(false);
-const deep = decodeURIComponent(location.hash.slice(1));
-if (deep && items.some((p) => p.repo === deep)) { history.replaceState({ rd: deep }, '', location.href); setTimeout(() => open(deep, $(`.wc[data-repo="${CSS.escape(deep)}"]`)), 400); }
+const deep = fromHash();
+if (deep && items.some((p) => p.repo === deep)) { history.replaceState(null, '', location.pathname + location.search); /* the README gets its own history entry, so closing it stays on this page */ setTimeout(() => open(deep, $(`.wc[data-repo="${CSS.escape(deep)}"]`)), 400); }

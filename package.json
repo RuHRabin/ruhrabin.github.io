@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "check:game": "node scripts/check-game.mjs",
+    "check:headers": "node scripts/check-headers.mjs",
     "dev": "astro dev",
     "prebuild": "node scripts/fetch-github.mjs",
     "build": "astro build",
@@ -20,5 +21,9 @@
     "lenis": "^1.3.27",
     "matter-js": "^0.20.0",
     "three": "^0.187.0"
+  },
+  "overrides": {
+    "domutils": "^4.2.0",
+    "css-what": "^8.1.0"
   }
 }

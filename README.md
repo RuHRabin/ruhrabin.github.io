@@ -61,6 +61,25 @@ To change the site's text, title or description, edit `src/data/site.js`. It als
 
 If you host at `https://<user>.github.io/<repo>/` instead of a custom domain, build with `BASE=/<repo>/ SITE=https://<user>.github.io`.
 
+## Security
+
+Two layers. The first works on GitHub Pages alone, the second needs Cloudflare.
+
+**In the page.** `scripts/csp.mjs` runs at the end of every build and writes a Content-Security-Policy into each page. Scripts run only from this site or when their SHA-256 hash is in the policy, so an injected script does nothing. The hashes come from the built HTML, so they never need updating by hand. READMEs from GitHub are rebuilt from a short list of allowed tags (`src/scripts/clean.js`), and data from other servers is reduced to plain numbers and dates before it reaches the page (`src/scripts/live.js`).
+
+**In the response.** GitHub Pages can't send its own headers. `worker/security-headers.js` is a small Cloudflare Worker in front of the site that adds HSTS, CSP (read from the page, plus `frame-ancestors`), X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy, and sends http to https. Other repos published under the domain, like `/WebVid/`, get a lighter policy that can't break them.
+
+To turn it on, once:
+
+1. Add `ruhrbin.site` to Cloudflare and use its nameservers. In **DNS**, the records for `ruhrbin.site` and `www` must be **Proxied** (orange cloud). Leave mail records as they are.
+2. In **SSL/TLS**, set the mode to **Full (strict)**. "Flexible" causes a redirect loop.
+3. Create an API token from the **Edit Cloudflare Workers** template, limited to this zone. Save it as the repository secret `CLOUDFLARE_API_TOKEN`, and the account ID as `CLOUDFLARE_ACCOUNT_ID` (Settings → Secrets and variables → Actions).
+4. Run **Deploy security headers** in the Actions tab. It publishes the Worker and then checks the live site. `npm run check:headers` does the same check.
+
+Keep **Rocket Loader** off, because it rewrites the scripts and their hashes stop matching. The free plan covers 100,000 requests a day; set the Worker's route to **Fail open**, so that past the limit the site still loads, just without the extra headers.
+
+If a new feature talks to another server or loads a picture from one, add that address to `scripts/csp.mjs`, or the browser will block it.
+
 ## The 3D scene and loader
 
 - `src/scripts/scene3d.js` is the Three.js scene: the Earth, the Moon and the Milky Way from real maps, 9,000 stars, a cratered asteroid and a black hole that bends the starlight behind it. `maps.js` downloads the maps (`public/sky`, about 340 kB) next to the engine. Your scroll position flies the camera. It's a separate chunk (about 146 kB gzipped) that downloads while the loader runs.
